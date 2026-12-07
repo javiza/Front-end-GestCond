@@ -1,0 +1,19 @@
+<ion-content fullscreen class="super-admin-content">
+  <main class="panel">
+    <header>
+      <h1>Panel de plataforma</h1>
+      <p>Sesión de super administrador<span *ngIf="nombre">: {{ nombre }}</span></p>
+    </header>
+
+    <section class="aviso">
+      <h2>Gestión de condominios</h2>
+      <p>
+        Esta sección estará disponible cuando el servidor exponga las operaciones de
+        plataforma (condominios, planes y suscripciones).
+      </p>
+    </section>
+
+    <button type="button" class="topbar-account" (click)="miCuenta()">Mi cuenta</button>
+    <button type="button" class="logout-btn" (click)="logout()">Salir</button>
+  </main>
+</ion-content>

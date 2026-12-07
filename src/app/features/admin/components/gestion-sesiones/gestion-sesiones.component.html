@@ -1,0 +1,66 @@
+<section class="rv">
+  <header class="rv-head">
+    <h3>Sesiones de acceso</h3>
+    <p>Habilita, activa o desactiva la sesión de locatarios y guardias, y cambia sus contraseñas.</p>
+  </header>
+
+  <!-- Locatarios / Guardias -->
+  <div class="sx-tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tipo === 'locatario'" [class.activo]="tipo === 'locatario'" (click)="cambiarTipo('locatario')">
+      Locatarios
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="tipo === 'guardia'" [class.activo]="tipo === 'guardia'" (click)="cambiarTipo('guardia')">
+      Guardias
+    </button>
+  </div>
+
+  <app-buscador-lista
+    placeholder="Buscar nombre, RUT o correo"
+    [texto]="busqueda"
+    [resultados]="filtradas.length"
+    [total]="filas.length"
+    (textoChange)="busqueda = $event"
+  ></app-buscador-lista>
+
+  <p *ngIf="cargando" class="text-sm text-gray-500">Cargando…</p>
+
+  <div *ngIf="!cargando" class="w-full overflow-x-auto">
+    <table class="tabla-lista min-w-full text-sm">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>RUT</th>
+          <th>Correo</th>
+          <th>Sesión</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of filtradas">
+          <td>{{ f.nombre }}</td>
+          <td>{{ f.rut }}</td>
+          <td>{{ f.email || '—' }}</td>
+          <td>
+            <span *ngIf="estado(f) === 'sin'" class="etiqueta-estado neutro">Sin sesión</span>
+            <span *ngIf="estado(f) === 'activa'" class="etiqueta-estado ok">Activa</span>
+            <span *ngIf="estado(f) === 'desactivada'" class="etiqueta-estado aviso">Desactivada</span>
+          </td>
+          <td>
+            <button type="button" class="btn-accion" *ngIf="estado(f) === 'sin'" [disabled]="!f.ficha_activa" (click)="habilitar(f)">
+              Habilitar sesión
+            </button>
+            <ng-container *ngIf="estado(f) !== 'sin'">
+              <button type="button" class="btn-accion" (click)="cambiarPassword(f)">Cambiar contraseña</button>
+              <button type="button" class="btn-accion" [class.ok]="!f.sesion_activa" [class.peligro]="f.sesion_activa" (click)="alternarEstado(f)">
+                {{ f.sesion_activa ? 'Desactivar' : 'Activar' }}
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+        <tr *ngIf="filtradas.length === 0">
+          <td colspan="5" class="text-gray-500">No hay registros.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

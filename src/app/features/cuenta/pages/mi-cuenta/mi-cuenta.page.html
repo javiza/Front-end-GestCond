@@ -1,0 +1,86 @@
+<ion-content fullscreen class="dashboard-content">
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="topbar-account" (click)="volver()" aria-label="Volver">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+          <span>Volver</span>
+        </button>
+        <div>
+          <h1>Mi cuenta</h1>
+          <p>Tus datos y tu contraseña</p>
+        </div>
+      </div>
+      <button type="button" class="topbar-account" (click)="salir()">Salir</button>
+    </header>
+
+    <section class="content-wrapper columnas">
+      <p class="sx-help" *ngIf="cargando">Cargando tu cuenta…</p>
+      <div class="sx-msg is-error" role="alert" *ngIf="errorCarga">
+        {{ errorCarga }}
+        <button type="button" class="sx-btn is-secondary" (click)="cargar()">Reintentar</button>
+      </div>
+
+      <ng-container *ngIf="cuenta">
+        <form class="content-card sx-form" (ngSubmit)="guardarDatos()">
+          <h2>Mis datos</h2>
+          <label class="sx-field">
+            <span>Nombre completo</span>
+            <input type="text" name="nombre" [(ngModel)]="datos.nombre" maxlength="100" autocomplete="name" />
+          </label>
+          <label class="sx-field">
+            <span>RUT</span>
+            <input type="text" name="rut" [value]="cuenta.rut" readonly />
+            <small>Si hay un error en tu RUT, pide al administrador que lo corrija.</small>
+          </label>
+          <label class="sx-field">
+            <span>Correo electrónico</span>
+            <input type="email" name="email" [(ngModel)]="datos.email" maxlength="100" autocomplete="email" />
+            <small>Con este correo inicias sesión y recuperas tu contraseña.</small>
+          </label>
+          <label class="sx-field" *ngIf="cuenta.tiene_telefono">
+            <span>Teléfono</span>
+            <input type="tel" name="telefono" [(ngModel)]="datos.telefono" maxlength="20" placeholder="+56 9 1234 5678"
+              autocomplete="tel" />
+          </label>
+          <label class="sx-field" *ngIf="cambiaCorreo">
+            <span>Contraseña actual (para cambiar el correo)</span>
+            <input type="password" name="passwordCorreo" [(ngModel)]="datos.password_actual"
+              autocomplete="current-password" />
+          </label>
+          <div class="sx-msg" role="status" *ngIf="avisoDatos" [class.is-ok]="avisoDatos.tipo === 'ok'"
+            [class.is-error]="avisoDatos.tipo === 'error'">{{ avisoDatos.texto }}</div>
+          <div class="sx-actions">
+            <button class="sx-btn" type="submit" [disabled]="guardandoDatos">
+              {{ guardandoDatos ? 'Guardando…' : 'Guardar datos' }}
+            </button>
+          </div>
+        </form>
+
+        <form class="content-card sx-form" (ngSubmit)="cambiarClave()">
+          <h2>Cambiar contraseña</h2>
+          <label class="sx-field">
+            <span>Contraseña actual</span>
+            <input type="password" name="actual" [(ngModel)]="clave.actual" autocomplete="current-password" />
+          </label>
+          <label class="sx-field">
+            <span>Contraseña nueva</span>
+            <input type="password" name="nueva" [(ngModel)]="clave.nueva" autocomplete="new-password" />
+            <small>{{ ayuda }}</small>
+          </label>
+          <label class="sx-field">
+            <span>Repite la contraseña nueva</span>
+            <input type="password" name="repetir" [(ngModel)]="clave.repetir" autocomplete="new-password" />
+          </label>
+          <div class="sx-msg" role="status" *ngIf="avisoClave" [class.is-ok]="avisoClave.tipo === 'ok'"
+            [class.is-error]="avisoClave.tipo === 'error'">{{ avisoClave.texto }}</div>
+          <div class="sx-actions">
+            <button class="sx-btn" type="submit" [disabled]="guardandoClave">
+              {{ guardandoClave ? 'Guardando…' : 'Cambiar contraseña' }}
+            </button>
+          </div>
+        </form>
+      </ng-container>
+    </section>
+  </main>
+</ion-content>

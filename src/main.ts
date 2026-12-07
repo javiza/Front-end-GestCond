@@ -7,10 +7,18 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { environment } from './environments/environment';
-import { authInterceptor } from './app/interceptors/auth.interceptor';
+import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 
 import { addIcons } from 'ionicons';
-import { createOutline, trashOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
+import {
+  createOutline, trashOutline, eyeOutline, eyeOffOutline,
+  peopleOutline, homeOutline, peopleCircleOutline, carOutline, documentTextOutline,
+  briefcaseOutline, clipboardOutline, folderOpenOutline, personOutline, personAddOutline,
+  shieldCheckmarkOutline, businessOutline, constructOutline, readerOutline, searchOutline,
+  timeOutline, menuOutline, logOutOutline, chevronDownOutline, mailOutline, lockClosedOutline,
+  checkmarkCircleOutline, qrCodeOutline, chatbubblesOutline, personCircleOutline, arrowBackOutline, bookOutline, settingsOutline,
+  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline
+} from 'ionicons/icons';
 
 import { provideServiceWorker } from '@angular/service-worker';
 
@@ -22,10 +30,13 @@ if (environment.production) {
 
 // Registrar iconos Ionicons
 addIcons({
-  createOutline,
-  trashOutline,
-  eyeOutline,
-  eyeOffOutline
+  createOutline, trashOutline, eyeOutline, eyeOffOutline,
+  peopleOutline, homeOutline, peopleCircleOutline, carOutline, documentTextOutline,
+  briefcaseOutline, clipboardOutline, folderOpenOutline, personOutline, personAddOutline,
+  shieldCheckmarkOutline, businessOutline, constructOutline, readerOutline, searchOutline,
+  timeOutline, menuOutline, logOutOutline, chevronDownOutline, mailOutline, lockClosedOutline,
+  checkmarkCircleOutline, qrCodeOutline, chatbubblesOutline, personCircleOutline, arrowBackOutline, bookOutline, settingsOutline,
+  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline
 });
 
 // Registrar componentes PWA (cámara, micrófono, etc.)

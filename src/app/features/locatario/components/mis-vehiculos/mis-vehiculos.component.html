@@ -1,0 +1,52 @@
+<div class="p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <h2 class="text-lg font-bold">Mis vehículos</h2>
+    <button
+      type="button"
+      class="rounded-md border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+      *ngIf="!formulario"
+      [disabled]="guardando"
+      (click)="nuevo()"
+    >
+      + Registrar vehículo
+    </button>
+  </div>
+
+  <app-vehiculo-form
+    *ngIf="formulario"
+    [vehiculo]="formulario.vehiculo"
+    [duenos]="duenos"
+    [duenoInicial]="formulario.clave"
+    [guardando]="guardando"
+    [error]="errorForm"
+    (guardar)="guardar($event)"
+    (cancelar)="cerrar()"
+  ></app-vehiculo-form>
+
+  <p *ngIf="mensaje" class="text-sm mb-3" [ngClass]="error ? 'text-red-600' : 'text-green-700'">
+    {{ mensaje | unidad }}
+  </p>
+
+  <h3 class="font-semibold text-gray-600 mb-2">
+    {{ 'Vehículos de mi casa' | unidad }} ({{ filas.length }})
+  </h3>
+  <p *ngIf="!filas.length" class="text-gray-500">Aún no hay vehículos registrados.</p>
+  <div class="flex flex-col gap-2">
+    <div
+      *ngFor="let f of filas"
+      class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 shadow-sm"
+    >
+      <div>
+        <div class="font-bold uppercase tracking-wide text-blue-700">{{ f.v.patente }}</div>
+        <div class="text-xs text-gray-600 capitalize">
+          {{ f.v.tipo_vehiculo }}<ng-container *ngIf="f.v.marca || f.v.modelo"> · {{ f.v.marca }} {{ f.v.modelo }}</ng-container><ng-container *ngIf="f.v.color"> · {{ f.v.color }}</ng-container>
+        </div>
+        <div class="text-xs text-gray-500">{{ f.dueno }}</div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="rounded-md border border-gray-300 px-3 py-1 text-sm font-semibold disabled:opacity-60" [disabled]="guardando" (click)="editar(f)">Editar</button>
+        <button type="button" class="rounded-md border border-gray-300 px-3 py-1 text-sm font-semibold text-red-600 disabled:opacity-60" [disabled]="guardando" (click)="eliminar(f)">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>

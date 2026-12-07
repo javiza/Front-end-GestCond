@@ -1,0 +1,8 @@
+.columnas {
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-content: start;
+  gap: 18px;
+}
+h2 { margin: 0; font-size: 1.25rem; }

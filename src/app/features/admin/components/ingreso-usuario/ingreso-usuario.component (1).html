@@ -1,0 +1,357 @@
+<div class="usuarios-page">
+
+  <!-- FORMULARIO -->
+  <div class="form-card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Registro de Usuarios</h2>
+        <p>Administra usuarios y permisos del sistema</p>
+      </div>
+
+    </div>
+
+    <form
+      (ngSubmit)="ingresarUsuario()"
+      class="form-grid"
+    >
+
+      <!-- NOMBRE -->
+      <ion-item class="custom-item">
+        <ion-icon
+          name="person-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="floating">
+          Nombre de Usuario
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="nombre"
+          name="nombre"
+          required
+        ></ion-input>
+      </ion-item>
+
+      <!-- RUT -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="card-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="floating">
+          RUT
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="rut"
+          name="rut"
+          required
+          (ionInput)="onRutInput($event)"
+        ></ion-input>
+
+      </ion-item>
+
+      <!-- EMAIL -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="mail-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="floating">
+          Email
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="email"
+          name="email"
+          required
+        ></ion-input>
+
+      </ion-item>
+
+      <!-- PASSWORD -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="lock-closed-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="floating">
+          Contraseña
+        </ion-label>
+
+        <ion-input
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          name="password"
+          required
+        ></ion-input>
+
+        <ion-icon
+          slot="end"
+          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+          (click)="togglePasswordVisibility()"
+        ></ion-icon>
+
+      </ion-item>
+
+      <small class="password-info">
+        Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo.
+      </small>
+
+      <!-- ROL -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="shield-checkmark-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label>
+          Rol
+        </ion-label>
+
+        <ion-select
+          [(ngModel)]="rol"
+          name="rol"
+          interface="popover"
+          required
+        >
+
+          <ion-select-option value="administrador">
+            Administrador
+          </ion-select-option>
+
+          <ion-select-option value="guardia">
+            Guardia
+          </ion-select-option>
+
+          <ion-select-option value="locatario">
+            Locatario
+          </ion-select-option>
+
+        </ion-select>
+
+      </ion-item>
+
+      <!-- BOTONES -->
+
+      <div class="button-group">
+
+        <ion-button
+          expand="block"
+          type="submit"
+          class="primary-btn"
+        >
+
+          {{ id ? 'Actualizar' : 'Registrar' }}
+
+        </ion-button>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          color="medium"
+          *ngIf="id"
+          (click)="cancelarEdicion()"
+        >
+
+          Cancelar edición
+
+        </ion-button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card" id="tablaUsuarios" >
+
+    <div class="card-header">
+
+      <div>
+        <h2>Lista de Usuarios</h2>
+        <p>Usuarios registrados en la plataforma</p>
+      </div>
+
+    </div>
+
+    <!-- TABLA DESKTOP -->
+    <div class="desktop-table">
+
+      <table>
+
+        <thead>
+
+          <tr>
+            <th>Nombre</th>
+            <th>RUT</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let usuario of paginatedUsuarios"
+          >
+
+            <td>{{ usuario.nombre }}</td>
+
+            <td>{{ usuario.rut }}</td>
+
+            <td>{{ usuario.email }}</td>
+
+            <td>
+              <span class="rol-badge">
+                {{ usuario.rol }}
+              </span>
+            </td>
+
+            <td>
+              {{ usuario.fecha_creacion | date:'short' }}
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  (click)="editarUsuario(usuario)"
+                >
+
+                  <ion-icon
+                    slot="icon-only"
+                    name="create-outline"
+                  ></ion-icon>
+
+                </ion-button>
+
+                <ion-button
+                  fill="clear"
+                  color="danger"
+                  size="small"
+                  (click)="eliminarUsuario(usuario)"
+                >
+
+                  <ion-icon
+                    slot="icon-only"
+                    name="trash-outline"
+                  ></ion-icon>
+
+                </ion-button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- MOBILE CARDS -->
+
+    <div class="mobile-cards">
+
+      <div
+        class="user-card"
+        *ngFor="let usuario of paginatedUsuarios"
+      >
+
+        <div class="user-top">
+
+          <h3>{{ usuario.nombre }}</h3>
+
+          <span class="rol-badge">
+            {{ usuario.rol }}
+          </span>
+
+        </div>
+
+        <p><strong>RUT:</strong> {{ usuario.rut }}</p>
+
+        <p><strong>Email:</strong> {{ usuario.email }}</p>
+
+        <p>
+          <strong>Fecha:</strong>
+          {{ usuario.fecha_creacion | date:'short' }}
+        </p>
+
+        <div class="actions">
+
+          <ion-button
+            fill="outline"
+            size="small"
+            (click)="editarUsuario(usuario)"
+          >
+            Editar
+          </ion-button>
+
+          <ion-button
+            fill="outline"
+            color="danger"
+            size="small"
+            (click)="eliminarUsuario(usuario)"
+          >
+            Eliminar
+          </ion-button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PAGINACION -->
+
+    <div
+      *ngIf="totalPages > 1"
+      class="pagination"
+    >
+
+      <ion-button
+        fill="outline"
+        (click)="prevPage()"
+        [disabled]="currentPage === 1"
+      >
+        Anterior
+      </ion-button>
+
+      <span>
+        Página {{ currentPage }}
+        de {{ totalPages }}
+      </span>
+
+      <ion-button
+        fill="outline"
+        (click)="nextPage()"
+        [disabled]="currentPage === totalPages"
+      >
+        Siguiente
+      </ion-button>
+
+    </div>
+
+  </div>
+
+</div>

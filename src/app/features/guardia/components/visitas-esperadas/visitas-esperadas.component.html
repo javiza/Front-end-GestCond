@@ -1,0 +1,31 @@
+<aside class="esperadas" aria-label="Visitas programadas para hoy" *ngIf="lista$ | async as lista">
+  <header>
+    <h3>
+      Visitas de hoy
+      <span class="contador" [class.vacio]="!lista.length" [attr.aria-label]="lista.length + ' pendientes'">{{ lista.length }}</span>
+    </h3>
+    <button type="button" class="act" (click)="actualizar()" aria-label="Actualizar">↻</button>
+  </header>
+
+  <p class="nota" *ngIf="ahora(lista) as n">
+    {{ n === 1 ? '1 visita dentro de su horario' : n + ' visitas dentro de su horario' }}
+  </p>
+  <p class="nada" *ngIf="!lista.length">No hay visitas programadas pendientes para hoy.</p>
+
+  <ul>
+    <li *ngFor="let v of lista; trackBy: trackId" [class.ahora]="v.estado_horario === 'dentro'" [class.atrasada]="v.estado_horario === 'despues'">
+      <span class="hora">
+        {{ hora(v.llegada_desde) }}<ng-container *ngIf="v.llegada_hasta"> – {{ hora(v.llegada_hasta) }}</ng-container>
+      </span>
+      <span class="quien">
+        <strong>{{ v.nombre_visita }}</strong>
+        <small>
+          {{ v.total_personas }} {{ v.total_personas === 1 ? 'persona' : 'personas' }}
+          <ng-container *ngIf="v.lugar_destino"> · {{ v.lugar_destino }}</ng-container>
+          <ng-container *ngIf="v.patente"> · {{ v.patente }}</ng-container>
+        </small>
+      </span>
+      <span class="estado">{{ etiqueta(v) }}</span>
+    </li>
+  </ul>
+</aside>

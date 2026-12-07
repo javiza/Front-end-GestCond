@@ -1,0 +1,51 @@
+:host { display: block; }
+h2 { margin: 0 0 4px; }
+
+.pestanas { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0 20px; border-bottom: 1px solid var(--sentri-line); }
+.pestanas button {
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--sentri-muted);
+  font: 600 14.5px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pestanas button.activa { border-bottom-color: var(--sentri-blue); color: var(--sentri-blue-600); }
+
+.aviso { margin-bottom: 16px; }
+.prueba, .copiable { flex: 1 1 280px; }
+.filtro { min-width: 160px; }
+.sx-actions { align-items: flex-end; }
+
+.redactar { padding: 16px; border: 1px solid var(--sentri-line); border-radius: var(--r-card); }
+
+.mensajes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.mensajes li { border: 1px solid var(--sentri-line); border-radius: var(--r-card); overflow: hidden; }
+.mensajes li.nuevo { border-left: 4px solid var(--sentri-blue); }
+.resumen {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--sentri-text);
+  font: 14px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.etiqueta { padding: 2px 8px; border-radius: 999px; background: var(--sentri-blue-50); color: var(--sentri-blue-600); font-size: 12px; font-weight: 600; }
+.quien { font-weight: 600; overflow-wrap: anywhere; }
+.nuevo .quien, .nuevo .asunto { font-weight: 800; }
+.fecha { margin-left: auto; color: var(--sentri-muted); font-size: 12.5px; }
+.asunto { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.estado { color: var(--sentri-muted); font-size: 12px; font-weight: 600; }
+.estado.fallido { color: var(--sentri-danger); }
+.detalle { padding: 0 14px 14px; }
+.detalle p { margin: 0; }
+// El contenido recibido se muestra como texto, nunca como HTML
+.cuerpo { max-height: 320px; overflow: auto; padding: 12px; border-radius: var(--r-control); background: var(--sentri-paper); white-space: pre-wrap; overflow-wrap: anywhere; }

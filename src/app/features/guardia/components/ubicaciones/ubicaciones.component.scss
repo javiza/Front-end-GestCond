@@ -1,0 +1,14 @@
+.ub { display: grid; gap: 1.25rem; color: #1f2937; }
+section { display: grid; gap: .6rem; }
+h3 { margin: 0; font-size: 1.05rem; color: #001b87; }
+label { display: flex; gap: .6rem; align-items: center; min-height: 40px; }
+input[type='checkbox'] { width: 20px; height: 20px; flex: none; }
+.principal { background: #2457f5; color: #fff; border-radius: 10px; padding: .85rem; font-weight: 600; }
+.principal:disabled { opacity: .5; }
+.vivo { border-top: 1px solid #e5e7eb; padding-top: .75rem; }
+.nota, small { color: #6b7280; font-size: .8rem; margin: 0; }
+.msg { margin: 0; font-size: .85rem; color: #047857; }
+.msg.error { color: #b91c1c; }
+article { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border: 1px solid #e5e7eb; border-radius: 10px; padding: .7rem; }
+article small { display: block; }
+a { color: #2457f5; font-weight: 600; white-space: nowrap; }

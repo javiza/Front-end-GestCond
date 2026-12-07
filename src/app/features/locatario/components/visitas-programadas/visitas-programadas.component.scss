@@ -1,0 +1,75 @@
+:host { display: block; }
+.encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.titulo { margin: 0 0 4px; }
+.resumen { margin: 0; color: var(--sentri-muted); font-size: 14px; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.filtros button {
+  padding: 5px 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: 999px;
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.filtros button.activo { border-color: var(--sentri-blue); background: var(--sentri-blue); color: #fff; }
+
+.estado { display: flex; justify-content: center; padding: 20px 0; }
+.error { margin: 0 0 10px; color: var(--sentri-danger); }
+.vacio { margin: 0; color: var(--sentri-muted); }
+
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.ficha { min-width: 0; padding: 14px; border: 1px solid var(--sentri-line); border-radius: var(--r-card); }
+.ficha.usada { opacity: .75; }
+.ficha h3 { margin: 0 0 8px; font-size: 1.02rem; overflow-wrap: anywhere; }
+
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.etiqueta { padding: 2px 10px; border-radius: 999px; background: var(--sentri-blue-50); color: var(--sentri-blue-600); font-size: 12.5px; font-weight: 600; text-transform: capitalize; }
+.etiqueta.pend { background: #fff4de; color: var(--sentri-warn); }
+.etiqueta.ok { background: #e3f6ec; color: var(--sentri-ok); }
+
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0 0 10px; font-size: 14px; }
+dt { color: var(--sentri-muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.tipo { text-transform: capitalize; }
+
+.acompanantes { margin-bottom: 10px; padding-top: 8px; border-top: 1px solid var(--sentri-line); font-size: 13.5px; }
+.acompanantes ul { margin: 4px 0 0; padding-left: 18px; }
+
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { padding: 6px 14px; border: 1px solid var(--sentri-line-strong); border-radius: 8px; background: var(--sentri-surface); color: var(--sentri-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--sentri-blue); color: var(--sentri-blue); }
+
+.qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+.qr img { width: 180px; height: 180px; padding: 6px; border: 1px solid var(--sentri-line); border-radius: 8px; background: #fff; }
+.qr code { font-size: 12px; color: var(--sentri-muted); }
+
+.horario { font-weight: 600; }
+
+/* Edición */
+.edicion { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.edicion label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: var(--sentri-muted); }
+.edicion input, .edicion select, .edicion textarea {
+  padding: 5px 9px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: 8px;
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font: inherit; font-size: 13.5px; font-weight: 400;
+}
+.edicion input:focus, .edicion select:focus, .edicion textarea:focus { outline: 2px solid var(--sentri-blue); }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adicionales { margin: 0; padding: 10px; border: 1px dashed var(--sentri-line-strong); border-radius: 8px; }
+.adicionales legend { padding: 0 6px; font-size: 13px; font-weight: 700; }
+.adicionales ul { margin: 0 0 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.adicionales li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.nueva { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.btn.primario { border-color: var(--sentri-blue); background: var(--sentri-blue); color: #fff; }
+.btn.chico { padding: 3px 10px; font-size: 12.5px; }
+.btn.peligro { color: var(--sentri-danger); }
+.btn:disabled { opacity: .6; cursor: default; }
+
+.etiqueta.venc { background: #fdeaea; color: var(--sentri-danger, #d92d4a); }
+.ficha.vencida { border-style: dashed; }
+.aviso-vencida { margin: 0 0 10px; font-size: 13px; color: var(--sentri-muted); }
+.filtros .n { font-weight: 700; }

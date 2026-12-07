@@ -1,0 +1,237 @@
+// Componentes compartidos: botones, campos, tablas, overlays.
+// Los componentes usan clases utilitarias heredadas; aquí se unifican sin tocar cada plantilla.
+
+/* ---------- Botones ---------- */
+ion-button {
+  --border-radius: var(--r-control);
+  --box-shadow: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 44px;
+}
+ion-button[size='small'] { min-height: 36px; font-size: 14px; }
+ion-button[fill='outline'] { --border-width: 1.5px; }
+ion-button[expand='block'] { margin-top: 4px; margin-bottom: 4px; }
+ion-button[color='medium'][fill='solid'] {
+  --background: var(--sentri-surface);
+  --color: var(--sentri-text);
+  --border-color: var(--sentri-line-strong);
+  --border-width: 1px;
+  --border-style: solid;
+}
+
+/* ---------- Campos de formulario ---------- */
+ion-item {
+  --background: var(--sentri-surface);
+  --color: var(--sentri-text);
+  --border-color: transparent;
+  --border-radius: var(--r-control);
+  --highlight-color-focused: var(--sentri-blue);
+  --min-height: 56px;
+  --padding-start: 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  margin-bottom: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+ion-item:focus-within {
+  border-color: var(--sentri-blue);
+  box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15);
+}
+ion-item ion-label { --color: var(--sentri-muted); }
+ion-item ion-icon[slot='start'] { color: var(--sentri-blue); }
+ion-input, ion-select, ion-textarea {
+  --color: var(--sentri-text);
+  --placeholder-color: #8b95ad;
+  font-size: 15px;
+}
+ion-item ion-select::part(text) { color: var(--sentri-text); }
+ion-item ion-select::part(icon) { color: var(--sentri-muted); }
+ion-datetime { border-radius: var(--r-card); max-width: 100%; }
+
+/* ---------- Tarjeta de contenido ---------- */
+.content-card h2, .content-card h3 {
+  color: var(--sentri-text);
+  font-weight: 700;
+}
+.content-card h3 { font-size: 1.15rem; margin: 0 0 16px; }
+.content-card h2 { font-size: 1.4rem; }
+// Evita tarjetas dentro de tarjetas: los formularios heredados traen su propio fondo y sombra.
+.content-card .container {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  max-width: none;
+}
+.content-card [class*='shadow-'] { box-shadow: none; }
+.content-card .formulario { max-width: 560px; }
+.content-card .divider-gradient {
+  background: var(--sentri-line);
+  height: 1px;
+  margin: 24px 0;
+}
+.content-card .no-data, .content-card .text-gray-500 { color: var(--sentri-muted); }
+.espaciador { height: 24px; background: transparent; }
+
+/* ---------- Tablas ---------- */
+.content-card .overflow-x-auto,
+.content-card .desktop-table {
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-card);
+  background: var(--sentri-surface);
+}
+
+.content-card table {
+  width: 100%;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  color: var(--sentri-text);
+  text-align: left;
+}
+.content-card thead { background: #f6f8fc; color: var(--sentri-muted); }
+.content-card th {
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--sentri-line);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--sentri-muted);
+}
+.content-card td {
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--sentri-line);
+  text-align: left;
+  vertical-align: middle;
+}
+.content-card tbody tr { background: transparent; }
+.content-card tbody tr:last-child td { border-bottom: 0; }
+.content-card tbody tr:hover { background: var(--sentri-blue-50); }
+.content-card td ion-button { margin: 0; }
+
+// En pantallas angostas cada fila pasa a ser una ficha; app.component.ts rellena data-label.
+@media (max-width: 640px) {
+  .content-card .overflow-x-auto,
+  .content-card .desktop-table { border: 0; background: transparent; overflow: visible; }
+
+  .content-card table.is-stackable,
+  .content-card table.is-stackable tbody,
+  .content-card table.is-stackable tr,
+  .content-card table.is-stackable td { display: block; width: 100%; }
+
+  .content-card table.is-stackable thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  }
+  .content-card table.is-stackable tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--sentri-line);
+    border-radius: var(--r-card);
+    background: var(--sentri-surface);
+    overflow: hidden;
+  }
+  .content-card table.is-stackable tbody tr:hover { background: var(--sentri-surface); }
+  .content-card table.is-stackable td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--sentri-line);
+  }
+  .content-card table.is-stackable tbody tr:last-child td { border-bottom: 1px solid var(--sentri-line); }
+  .content-card table.is-stackable tr td:last-child { border-bottom: 0; }
+  .content-card table.is-stackable td::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sentri-muted);
+  }
+  .content-card table.is-stackable td:not([data-label])::before,
+  .content-card table.is-stackable td[data-label='']::before { content: none; }
+  // Celda de acciones: botones juntos a la derecha, nombre de columna a la izquierda.
+  .content-card table.is-stackable td:has(ion-button) { justify-content: flex-start; gap: 4px; }
+  .content-card table.is-stackable td:has(ion-button)::before { margin-right: auto; }
+  .content-card table.is-stackable td:not([data-label]),
+  .content-card table.is-stackable td[data-label=''] { justify-content: flex-end; }
+}
+
+/* Paginación */
+.content-card .gap-4 { gap: 12px; }
+.content-card .gap-4 span { color: var(--sentri-muted); font-size: 14px; }
+
+/* ---------- Overlays ---------- */
+ion-alert {
+  --background: var(--sentri-surface);
+  --border-radius: var(--r-sheet);
+  --backdrop-opacity: 0.5;
+}
+ion-alert .alert-title { font-family: var(--font-display); color: var(--sentri-text); }
+ion-alert .alert-message, ion-alert .alert-radio-label, ion-alert .alert-checkbox-label {
+  color: var(--sentri-muted);
+}
+ion-alert .alert-button { font-weight: 600; }
+ion-toast { --border-radius: var(--r-control); font-family: var(--font-body); }
+ion-modal { --border-radius: var(--r-sheet); }
+ion-select-popover, ion-popover { --border-radius: var(--r-card); }
+
+/* ---------- Alineación de formularios y listas heredados ---------- */
+// Las plantillas antiguas centran todo con utilidades; se alinea a la izquierda para un ritmo consistente.
+.content-card .container { align-items: stretch; gap: 32px; }
+.content-card .formulario { margin: 0; width: 100%; }
+.content-card .lista { align-items: stretch; margin-top: 0; }
+.content-card h3.text-center, .content-card .lista > h3 { text-align: left; width: 100%; }
+.content-card .max-w-4xl { max-width: none; }
+.content-card .lista > p { text-align: left; }
+
+
+/* ---------- Sesión del administrador: mismos botones que la sesión del guardia ---------- */
+// Referencia: «Registrar visita» (principal sólido compacto, secundario en contorno, acciones de fila en píldora).
+.rol-admin .content-card {
+  ion-button { --padding-start: 18px; --padding-end: 18px; min-height: 40px; margin: 0; }
+  ion-button[size='small'] { --padding-start: 14px; --padding-end: 14px; min-height: 36px; }
+  ion-button[slot='icon-only'], ion-button[fill='clear'] { --padding-start: 10px; --padding-end: 10px; }
+
+  // Secundarios: contorno neutro, igual que «Limpiar»
+  ion-button[fill='outline']:not([color='danger']) {
+    --background: transparent;
+    --color: var(--sentri-muted);
+    --border-color: var(--sentri-line-strong);
+    --border-width: 1.5px;
+    --border-style: solid;
+  }
+  ion-button[fill='outline']:not([color='danger']):hover { --color: var(--sentri-text); }
+  // Cualquier acción principal sólida usa el azul de la marca (sin verdes ni amarillos sueltos)
+  ion-button:not([fill]):is([color='success'], [color='warning'], [color='secondary'], [color='tertiary']) {
+    --background: var(--sentri-blue);
+    --background-hover: var(--sentri-blue-600);
+    --color: #fff;
+  }
+  ion-button[expand='block'] { width: auto; }
+}
+
+/* Utilidad que faltaba: las filas de botones y filtros pasan a la línea siguiente en pantallas angostas */
+.flex-wrap { flex-wrap: wrap; }
+
+/* Etiquetas largas de casillas e interruptores: pasan a la línea siguiente en vez de cortarse */
+ion-checkbox::part(label), ion-toggle::part(label), ion-radio::part(label) { white-space: normal; }
+
+// Los textos de ayuda de los campos nunca se cortan a medias: si no caben, terminan en «…»
+ion-input .native-input::placeholder,
+ion-textarea .native-textarea::placeholder,
+.sx-field input::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

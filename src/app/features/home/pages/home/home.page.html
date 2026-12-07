@@ -1,0 +1,69 @@
+<ion-content fullscreen="true" class="home-content">
+  <div class="main-layout">
+    <!-- MARCA -->
+    <section class="branding-panel">
+      <div class="branding-content">
+        <img src="assets/img/logo1.png" class="brand-logo" alt="SENTRI, controles de accesos" />
+
+        <div class="brand-copy">
+          <span class="brand-kicker">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            Seguridad y orden para tu comunidad
+          </span>
+
+          <h1>Gestión para tu conjunto habitacional</h1>
+
+          <ul class="unit-chips" aria-label="Tipos de propiedad">
+            <li><ion-icon name="home-outline"></ion-icon>Casas</li>
+            <li><ion-icon name="bed-outline"></ion-icon>Habitaciones</li>
+            <li><ion-icon name="business-outline"></ion-icon>Departamentos</li>
+          </ul>
+
+          <p>
+            Registra visitas, turnos y rondas, autoriza ingresos con código QR y coordina las
+            labores de tus trabajadores. Todo en un solo lugar, desde el
+            celular o el computador.
+          </p>
+        </div>
+
+        <ul class="role-list">
+          <li>
+            <ion-icon name="qr-code-outline"></ion-icon>
+            <span><strong>Locatarios</strong> autorizan visitas con un código QR.</span>
+          </li>
+          <li>
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span><strong>Guardias</strong> registran visitas, turnos y rondas.</span>
+          </li>
+          <li>
+            <ion-icon name="home-outline"></ion-icon>
+            <span><strong>Administradores</strong> gestionan {{ 'casas' | unidad }}, residentes y vehículos.</span>
+          </li>
+          <li>
+            <ion-icon name="briefcase-outline"></ion-icon>
+            <span><strong>Trabajadores y empresas</strong> quedan registrados, con sus trabajos coordinados.</span>
+          </li>
+          <li>
+            <ion-icon name="analytics-outline"></ion-icon>
+            <span><strong>Informes</strong> de visitas e ingresos, listos para descargar en Excel.</span>
+          </li>
+          <li>
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+            <span><strong>Notificaciones</strong> a la comunidad por correo y WhatsApp.</span>
+          </li>
+        </ul>
+
+        <ul class="trust-strip" aria-label="Por qué confiar en SENTRI">
+          <li><ion-icon name="lock-closed-outline"></ion-icon>Acceso según el rol de cada persona</li>
+          <li><ion-icon name="time-outline"></ion-icon>Cada ingreso queda registrado</li>
+          <li><ion-icon name="phone-portrait-outline"></ion-icon>Úsalo desde el celular o el computador</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INICIO DE SESIÓN -->
+    <section class="login-panel">
+      <app-inicio-sesion></app-inicio-sesion>
+    </section>
+  </div>
+</ion-content>

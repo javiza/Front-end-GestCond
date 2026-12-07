@@ -1,0 +1,51 @@
+<form class="form" (ngSubmit)="enviar()" #f="ngForm">
+  <h3>{{ vehiculo ? 'Editar vehículo' : 'Registrar vehículo' }}</h3>
+
+  <div class="campos">
+    <label>
+      Patente
+      <input name="patente" [(ngModel)]="patente" maxlength="10" required autocomplete="off" />
+    </label>
+
+    <label>
+      Tipo de vehículo
+      <select name="tipo" [(ngModel)]="tipo_vehiculo">
+        <option value="auto">Auto</option>
+        <option value="moto">Moto</option>
+        <option value="camioneta">Camioneta</option>
+        <option value="otro">Otro</option>
+      </select>
+    </label>
+
+    <label>
+      A nombre de
+      <select name="dueno" [(ngModel)]="dueno" required>
+        <option *ngFor="let d of duenos" [value]="d.clave">{{ d.etiqueta }}</option>
+      </select>
+    </label>
+
+    <label>
+      Marca
+      <input name="marca" [(ngModel)]="marca" maxlength="50" />
+    </label>
+
+    <label>
+      Modelo
+      <input name="modelo" [(ngModel)]="modelo" maxlength="50" />
+    </label>
+
+    <label>
+      Color
+      <input name="color" [(ngModel)]="color" maxlength="30" />
+    </label>
+  </div>
+
+  <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+
+  <div class="acciones">
+    <button type="submit" class="btn primario" [disabled]="guardando">
+      {{ guardando ? 'Guardando...' : vehiculo ? 'Guardar cambios' : 'Registrar vehículo' }}
+    </button>
+    <button type="button" class="btn" (click)="cancelar.emit()" [disabled]="guardando">Cancelar</button>
+  </div>
+</form>

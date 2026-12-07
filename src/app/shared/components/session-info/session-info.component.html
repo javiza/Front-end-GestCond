@@ -1,0 +1,19 @@
+<div class="session-info" *ngIf="nombre || condominio">
+  <div class="session-condo" *ngIf="condominio" [attr.title]="condominio">
+    <span class="condo-icon"><ion-icon name="business-outline"></ion-icon></span>
+    <span class="session-text">
+      <small>Condominio</small>
+      <strong>{{ condominio }}</strong>
+    </span>
+  </div>
+
+  <span class="session-divider" *ngIf="condominio && nombre"></span>
+
+  <div class="session-user" *ngIf="nombre" [attr.title]="nombre">
+    <span class="user-avatar">{{ iniciales }}</span>
+    <span class="session-text">
+      <small>{{ rol || 'Usuario' }}</small>
+      <strong>{{ nombre }}</strong>
+    </span>
+  </div>
+</div>

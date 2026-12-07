@@ -1,0 +1,4 @@
+<ng-container [ngSwitch]="seccionActiva">
+  <app-analytics-dashboard *ngSwitchCase="'analytics'"></app-analytics-dashboard>
+  <p *ngSwitchDefault class="no-data">Selecciona una opción para comenzar.</p>
+</ng-container>

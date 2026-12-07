@@ -1,0 +1,14 @@
+<div class="aviso-plan" role="alert" *ngIf="est">
+  <ion-icon class="icono" name="warning-outline" aria-hidden="true"></ion-icon>
+  <div class="texto">
+    <strong>{{ titulo }}</strong>
+    <p>Fecha de término: {{ fecha }}. {{ detalle }}</p>
+    <div class="acciones">
+      <button type="button" class="ver" (click)="verPlan()" *ngIf="est.pasarela_configurada">Ver mi plan</button>
+      <button type="button" class="entendido" (click)="cerrar()">Cerrar</button>
+    </div>
+  </div>
+  <button type="button" class="equis" (click)="cerrar()" aria-label="Cerrar aviso">
+    <ion-icon name="close-outline"></ion-icon>
+  </button>
+</div>

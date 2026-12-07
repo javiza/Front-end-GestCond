@@ -1,0 +1,35 @@
+:host { display: block; }
+
+.at { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.at-head h4 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.at-head p { margin: 4px 0 0; font-size: 13px; color: var(--sentri-muted); }
+
+.at-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.at-fila {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+  padding: 10px 14px; border: 1px solid var(--sentri-line); border-radius: var(--r-control); background: var(--sentri-paper);
+}
+.at-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.at-horas { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--sentri-text); }
+.at-horas small { display: block; font-size: 11.5px; color: var(--sentri-muted); }
+
+.chip { padding: 2px 9px; border-radius: 999px; background: var(--sentri-line); color: var(--sentri-muted); font-size: 12px; font-weight: 600; }
+.chip-azul { background: var(--sentri-blue-50); color: var(--sentri-blue-600); }
+.chip-ok { background: #eaf8f0; color: #0b6b36; }
+.chip-aviso { background: #fff4de; color: #8a4a06; }
+
+.at-form { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--sentri-line); }
+.at-form h5 { margin: 0; font-size: 1rem; font-weight: 700; }
+.at-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+@media (max-width: 640px) { .at-grid { grid-template-columns: minmax(0, 1fr); } }
+.at-form ion-item { margin: 0; --min-height: 52px; }
+.at-nota { margin: 0; font-size: 12.5px; color: var(--sentri-muted); }
+.at-acciones { display: flex; justify-content: flex-end; ion-button { margin: 0; min-height: 40px; } }
+
+.at-historial { border-top: 1px solid var(--sentri-line); padding-top: 10px; }
+.at-historial summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--sentri-blue-600); }
+.at-historial ol { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.at-historial li { display: grid; grid-template-columns: 130px 1fr; gap: 2px 12px; font-size: 13.5px; }
+.at-historial time { color: var(--sentri-muted); }
+.at-historial small { grid-column: 2; color: var(--sentri-muted); font-size: 12.5px; }
+@media (max-width: 520px) { .at-historial li { grid-template-columns: 1fr; } .at-historial small { grid-column: 1; } }

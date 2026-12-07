@@ -1,0 +1,124 @@
+<header class="encabezado">
+  <div>
+    <h2 class="titulo">Ingresos de visitas</h2>
+    <p class="resumen" *ngIf="alcance">
+      {{ (alcance === 'casa' ? 'Ingresos de tu casa' : 'Visitas que autorizaste con código QR') | unidad }}
+    </p>
+  </div>
+  <ion-button fill="outline" size="small" (click)="actualizar()">Actualizar</ion-button>
+</header>
+
+<div class="buscador" role="search">
+  <ion-item class="ancho">
+    <ion-icon name="search-outline" slot="start"></ion-icon>
+    <ion-input type="search" aria-label="Buscar ingresos" [maxlength]="100"
+               placeholder="Buscar nombre, RUT o patente"
+               [(ngModel)]="filtros.texto" (ionInput)="filtros.texto = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
+  </ion-item>
+
+  <ion-item class="amplio">
+    <ion-label position="stacked">Fecha de entrada</ion-label>
+    <ion-input type="date" [(ngModel)]="filtros.fecha"
+               (ionInput)="filtros.fecha = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label position="stacked">Desde la hora</ion-label>
+    <ion-input type="time" [(ngModel)]="filtros.desde"
+               (ionInput)="filtros.desde = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-label position="stacked">Hasta la hora</ion-label>
+    <ion-input type="time" [(ngModel)]="filtros.hasta"
+               (ionInput)="filtros.hasta = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
+  </ion-item>
+  <ion-item class="amplio">
+    <ion-label position="stacked">Tipo de visita</ion-label>
+    <ion-select interface="popover" [(ngModel)]="filtros.tipo_visita" (ionChange)="filtros.tipo_visita = $any($event).detail.value; actualizar()">
+      <ion-select-option value="">Todos</ion-select-option>
+      <ion-select-option value="visita">Visita</ion-select-option>
+      <ion-select-option value="delivery">Delivery</ion-select-option>
+      <ion-select-option value="trabajador">Trabajador</ion-select-option>
+    </ion-select>
+  </ion-item>
+</div>
+
+<div class="barra">
+  <span class="resumen" aria-live="polite">
+    <ng-container *ngIf="!cargando && !mensaje && alcance">
+      Mostrando {{ ingresos.length }} de {{ total }}
+      {{ buscando ? (total === 1 ? 'resultado' : 'resultados') : (total === 1 ? 'ingreso' : 'ingresos') }}
+    </ng-container>
+  </span>
+  <ion-button *ngIf="buscando" fill="clear" size="small" (click)="limpiar()">Limpiar búsqueda</ion-button>
+</div>
+
+<p class="error" *ngIf="mensaje" role="alert">{{ mensaje | unidad }}</p>
+
+<p class="vacio" *ngIf="!cargando && !mensaje && alcance && !ingresos.length">
+  {{ buscando ? 'Ningún ingreso coincide con la búsqueda.' : 'Aún no hay ingresos registrados.' }}
+</p>
+
+<div class="lista">
+  <article class="ficha" *ngFor="let i of ingresos; trackBy: clave" [class.dentro]="!i.fecha_hora_salida">
+    <h3>{{ i.nombre || 'Sin nombre' }}</h3>
+    <div class="etiquetas">
+      <span class="etiqueta tipo">{{ i.tipo_visita }}</span>
+      <span class="etiqueta" [class.destacada]="!i.fecha_hora_salida">
+        {{ i.fecha_hora_salida ? 'Finalizada' : 'Sin salida registrada' }}
+      </span>
+      <span class="etiqueta" *ngIf="i.con_qr">Código QR</span>
+    </div>
+
+    <dl class="horas">
+      <dt>Entrada</dt>
+      <dd>{{ i.fecha_hora_ingreso | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      <dt>Salida</dt>
+      <dd>
+        <ng-container *ngIf="i.fecha_hora_salida; else sinSalida">
+          {{ i.fecha_hora_salida | date: 'dd/MM/yyyy HH:mm' }}
+        </ng-container>
+      </dd>
+      <ng-container *ngIf="permanencia(i)">
+        <dt>Permanencia</dt>
+        <dd>{{ permanencia(i) }}</dd>
+      </ng-container>
+    </dl>
+
+    <dl>
+      <dt>RUT</dt>
+      <dd>{{ i.rut || 'No registrado' }}</dd>
+      <dt>Vehículo</dt>
+      <dd>
+        <ng-container *ngIf="i.tipo_vehiculo || i.patente; else sinVehiculo">
+          <span class="tipo" *ngIf="i.tipo_vehiculo">{{ i.tipo_vehiculo }}</span>
+          <span *ngIf="i.tipo_vehiculo && i.patente"> · </span>
+          <span class="patente" *ngIf="i.patente">{{ i.patente }}</span>
+        </ng-container>
+      </dd>
+      <dt>Destino</dt>
+      <dd>{{ i.lugar_destino }}</dd>
+      <dt>Autorizó</dt>
+      <dd>{{ i.autorizado_por }}</dd>
+      <dt>Guardia</dt>
+      <dd>{{ i.guardia || 'No registrado' }}</dd>
+      <ng-container *ngIf="i.motivo">
+        <dt>Motivo</dt>
+        <dd>{{ i.motivo }}</dd>
+      </ng-container>
+    </dl>
+  </article>
+</div>
+
+<div class="estado" *ngIf="cargando" role="status">
+  <ion-spinner name="crescent"></ion-spinner>
+  <span>Cargando...</span>
+</div>
+
+<div class="estado" *ngIf="!cargando && total > 5">
+  <ion-button fill="outline" *ngIf="filtros.limite === 5" (click)="verHasta(10)">Ver hasta 10</ion-button>
+  <ion-button fill="outline" *ngIf="filtros.limite === 10" (click)="verHasta(5)">Ver solo 5</ion-button>
+  <p class="vacio" *ngIf="filtros.limite === 10 && total > 10">Para encontrar ingresos anteriores, usa la búsqueda.</p>
+</div>
+
+<ng-template #sinSalida><span class="vacio">Sin registrar</span></ng-template>
+<ng-template #sinVehiculo><span class="vacio">Sin vehículo</span></ng-template>

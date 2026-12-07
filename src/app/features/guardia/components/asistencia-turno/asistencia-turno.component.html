@@ -1,0 +1,85 @@
+<section class="at" *ngIf="asistencia">
+  <header class="at-head">
+    <h4>Asistencia del turno</h4>
+    <p>Cada llegada, salida o ausencia queda registrada con su hora, quién la anotó y el compañero responsable. No se puede editar ni borrar.</p>
+  </header>
+
+  <ul class="at-lista">
+    <li *ngFor="let g of asistencia.guardias; trackBy: porIdGuardia" class="at-fila">
+      <div class="at-nombre">
+        <strong>{{ g.nombre }}</strong>
+        <span class="chip chip-azul" *ngIf="g.es_encargado">A cargo</span>
+        <span class="chip" [ngClass]="{
+          'chip-ok': g.estado === 'presente',
+          'chip-aviso': g.estado === 'se_retiro' || g.estado === 'ausente'
+        }">{{ etiquetaEstado(g) }}</span>
+        <span class="chip chip-aviso" *ngIf="g.llego_tarde">Llegó {{ g.minutos_tarde }} min tarde</span>
+      </div>
+      <div class="at-horas">
+        <span><small>Llegada</small> {{ g.hora_llegada ? (g.hora_llegada | date: 'dd/MM HH:mm') : '—' }}</span>
+        <span><small>Salida</small> {{ g.hora_salida ? (g.hora_salida | date: 'dd/MM HH:mm') : '—' }}</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Registrar un cambio -->
+  <form class="at-form" *ngIf="puedeRegistrar && (asistencia.abierto || esAdmin)" (ngSubmit)="registrar()">
+    <h5>Registrar un cambio</h5>
+    <div class="at-grid">
+      <ion-item>
+        <ion-label position="stacked">¿Qué ocurrió?</ion-label>
+        <ion-select [(ngModel)]="tipo" name="tipo" (ionChange)="alCambiarTipo()" interface="popover">
+          <ion-select-option value="salida">Se retira antes</ion-select-option>
+          <ion-select-option value="llegada">Llega después / se suma</ion-select-option>
+          <ion-select-option value="ausencia">No asistió</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Guardia</ion-label>
+        <ion-select [(ngModel)]="id_guardia" name="id_guardia" (ionChange)="alCambiarGuardia()" interface="popover" placeholder="Selecciona">
+          <ion-select-option *ngFor="let c of candidatos; trackBy: porId" [value]="c.id" [disabled]="!!c.ocupado">{{ c.nombre }}{{ c.ocupado ? ' (' + c.ocupado + ')' : '' }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">{{ seRetiraElEncargado ? 'Queda a cargo del turno' : 'Compañero responsable' }}</ion-label>
+        <ion-select [(ngModel)]="id_responsable" name="id_responsable" interface="popover" placeholder="Selecciona">
+          <ion-select-option *ngFor="let r of responsables; trackBy: porId" [value]="r.id">{{ r.nombre }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item *ngIf="esAdmin">
+        <ion-label position="stacked">Hora real (solo si se anota con retraso)</ion-label>
+        <ion-input type="datetime-local" [(ngModel)]="fecha_hora_evento" name="fecha_hora_evento"></ion-input>
+      </ion-item>
+    </div>
+
+    <textarea class="at-motivo w-full border border-gray-300 rounded-lg p-3 bg-white text-gray-800" [(ngModel)]="motivo" name="motivo" rows="3" maxlength="300" placeholder="Motivo" aria-label="Motivo"></textarea>
+
+    <p class="at-nota">La hora la registra el sistema{{ esAdmin ? '; si indicas otra, queda marcada como corregida por el administrador' : '' }}. El compañero responsable debe estar presente en el turno.</p>
+
+    <div class="at-acciones">
+      <ion-button type="submit" [disabled]="cargando">{{ cargando ? 'Registrando...' : 'Registrar cambio' }}</ion-button>
+    </div>
+  </form>
+
+  <div class="sx-msg" *ngIf="mensaje" [ngClass]="mensajeOk ? 'is-ok' : 'is-error'" role="status">{{ mensaje }}</div>
+
+  <!-- Historial -->
+  <details class="at-historial">
+    <summary>Historial de cambios ({{ asistencia.eventos.length }})</summary>
+    <ol>
+      <li *ngFor="let e of asistencia.eventos; trackBy: porEvento">
+        <time>{{ e.fecha_hora_evento | date: 'dd/MM/yyyy HH:mm' }}</time>
+        <span><b>{{ etiquetaTipo(e.tipo) }}</b> · {{ e.guardia }}</span>
+        <small>
+          {{ e.motivo }}
+          <ng-container *ngIf="e.responsable"> · Responsable: {{ e.responsable }}</ng-container>
+          <ng-container *ngIf="e.registrado_por_rol !== 'sistema'"> · Anotó: {{ e.registrado_por_nombre || e.registrado_por_rol }} el {{ e.fecha_hora_registro | date: 'dd/MM HH:mm' }}</ng-container>
+          <ng-container *ngIf="e.hora_corregida"> · <em>hora corregida por el administrador</em></ng-container>
+        </small>
+      </li>
+    </ol>
+  </details>
+</section>

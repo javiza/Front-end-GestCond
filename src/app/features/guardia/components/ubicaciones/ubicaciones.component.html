@@ -1,0 +1,40 @@
+<div class="ub">
+  <section>
+    <h3>Guardias en turno</h3>
+    <p class="nota">Marca quién puede ver tu ubicación.</p>
+    <label *ngFor="let g of guardias; trackBy: porGuardia">
+      <input type="checkbox" [disabled]="!g.recibe" [checked]="elegidos.has(g.id)" (change)="alternar(g.id, $any($event.target).checked)" />
+      <span><b>{{ g.nombre }}</b><small> · {{ g.rol }}<ng-container *ngIf="g.porteria"> · {{ g.porteria }}</ng-container><ng-container *ngIf="g.yo"> (tú)</ng-container></small></span>
+    </label>
+    <label>
+      <input type="checkbox" [(ngModel)]="paraTodos" (ngModelChange)="aplicarAlRecorrido()" />
+      <span><b>Todos los guardias</b> en turno</span>
+    </label>
+
+    <button type="button" class="principal" [disabled]="!haySeleccion || enviando" (click)="enviarAhora()">
+      {{ enviando ? 'Obteniendo GPS...' : 'Enviar mi ubicación ahora' }}
+    </button>
+    <p class="msg" [class.error]="fallo" *ngIf="mensaje" role="status">{{ mensaje }}</p>
+
+    <label class="vivo">
+      <input type="checkbox" [checked]="ubicacion.activo" [disabled]="!ubicacion.activo && !haySeleccion"
+             (change)="recorrido($any($event.target).checked)" />
+      <span><b>Compartir mi recorrido en vivo</b> (opcional)</span>
+    </label>
+    <p class="nota">Se actualiza cada 30 segundos mientras la app esté abierta y la pantalla encendida. Al desactivarlo dejan de verlo.</p>
+    <p class="msg" *ngIf="ubicacion.activo && ubicacion.ultimoEnvio">Último envío: {{ ubicacion.ultimoEnvio | date: 'HH:mm:ss' }}</p>
+    <p class="msg error" *ngIf="ubicacion.error" role="alert">{{ ubicacion.error }}</p>
+  </section>
+
+  <section>
+    <h3>Ubicaciones que me comparten</h3>
+    <p class="nota" *ngIf="!recibidas.length">Nadie te está compartiendo su ubicación.</p>
+    <article *ngFor="let u of recibidas; trackBy: porId">
+      <div>
+        <b>{{ u.nombre }}</b>
+        <small>{{ u.origen === 'seguimiento' ? 'En vivo' : 'Enviada' }} · {{ hace(u.fecha_hora) }}<ng-container *ngIf="u.precision_m"> · ±{{ u.precision_m | number: '1.0-0' }} m</ng-container></small>
+      </div>
+      <a [href]="mapa(u)" target="_blank" rel="noopener">Ver en mapa</a>
+    </article>
+  </section>
+</div>

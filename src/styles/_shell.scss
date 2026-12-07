@@ -1,0 +1,296 @@
+// Carcasa de las vistas autenticadas (administrador, guardia, locatario):
+// menú lateral fijo en escritorio, cajón deslizable en móvil, barra superior y contenido centrado.
+
+:root { --sidebar-w: 272px; }
+
+.dashboard-content { --background: var(--sentri-paper); }
+
+.dashboard-layout { display: flex; min-height: 100%; }
+
+/* ---------- Menú lateral ---------- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sentri-ink);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 1000;
+  padding-top: env(safe-area-inset-top);
+}
+.sidebar-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sidebar-header img { width: 168px; max-width: 100%; height: auto; object-fit: contain; }
+
+.sidebar-menu { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+.sidebar-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); background-clip: content-box; }
+
+.menu-group { margin-bottom: 4px; }
+
+.menu-button,
+.submenu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.menu-button {
+  padding: 11px 12px;
+  border-radius: var(--r-control);
+  color: #c9d1e6;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.menu-button > span { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.menu-button > span ion-icon { font-size: 19px; flex: none; color: #8fa0c8; }
+.menu-button > ion-icon { margin-left: auto; font-size: 16px; flex: none; transition: transform 0.2s; color: #7585ab; }
+.menu-button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+/* Acción principal (p. ej. «Registrar visita» del guardia): se distingue del resto del menú
+   con un acento sobrio (fondo azul translúcido y barra lateral), sin degradado ni resplandor. */
+.menu-button.activo,
+.submenu button.activo { background: rgba(36, 87, 245, 0.45); color: #fff; box-shadow: inset 3px 0 0 var(--sentri-cyan); }
+.menu-button.activo > span ion-icon,
+.submenu button.activo > ion-icon { color: var(--sentri-cyan); }
+.menu-button.destacado {
+  margin-bottom: 6px;
+  background: rgba(36, 87, 245, 0.22);
+  box-shadow: inset 3px 0 0 var(--sentri-blue);
+  color: #fff;
+}
+.menu-button.destacado > span ion-icon { color: #9db6ff; }
+.menu-button.destacado:hover { background: rgba(36, 87, 245, 0.32); }
+.menu-button:has(+ .submenu) { background: rgba(36, 87, 245, 0.2); color: #fff; }
+.menu-button:has(+ .submenu) > span ion-icon { color: var(--sentri-cyan); }
+.rotate { transform: rotate(180deg); }
+
+.submenu {
+  margin: 4px 0 8px 22px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.submenu button {
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #98a5c6;
+  font-size: 14px;
+  font-weight: 500;
+}
+.submenu button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.submenu .submenu-title { font-weight: 600; color: #c9d1e6; }
+.submenu button:not(.submenu-title) > ion-icon { font-size: 17px; color: #8fa0c8; flex: none; }
+.submenu button:not(.submenu-title):hover > ion-icon { color: var(--sentri-cyan); }
+.submenu .submenu-title ion-icon:not(:last-child) { font-size: 17px; color: #8fa0c8; flex: none; }
+.submenu .submenu-title > ion-icon:last-child { margin-left: auto; font-size: 15px; transition: transform 0.2s; }
+.nested-submenu { margin-left: 10px; margin-bottom: 4px; }
+
+.sidebar-footer {
+  padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.logout-btn {
+  width: 100%;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: var(--r-control);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #e4e9f6;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.logout-btn:hover { background: rgba(217, 45, 74, 0.18); border-color: rgba(217, 45, 74, 0.5); }
+.logout-btn ion-icon { font-size: 18px; }
+
+/* ---------- Contenido ---------- */
+.dashboard-layout .main-content { margin-left: var(--sidebar-w); }
+.main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100%; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: calc(8px + env(safe-area-inset-top)) 28px 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--sentri-line);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; flex: none; max-width: 100%; }
+.topbar-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+// Con poco espacio se recortan los nombres de la sesión, no el título ni los botones
+.topbar app-session-info { flex: 0 1 auto; min-width: 0; }
+.topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.topbar p { margin: 0; font-size: 13px; color: var(--sentri-muted); }
+
+.user-badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sentri-blue-50);
+  color: var(--sentri-blue-600);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topbar .logout-btn {
+  width: auto;
+  height: 38px;
+  border-color: var(--sentri-line-strong);
+  color: var(--sentri-text);
+}
+.topbar .logout-btn:hover { background: #fdecef; border-color: var(--sentri-danger); color: var(--sentri-danger); }
+
+.mobile-menu-btn {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  cursor: pointer;
+}
+.mobile-menu-btn ion-icon { font-size: 22px; }
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(10, 18, 41, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.content-wrapper { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 28px 8px; flex: 1; }
+
+.content-card {
+  background: var(--sentri-surface);
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-card);
+  padding: 24px;
+}
+
+/* ---------- Inicio del panel ---------- */
+.welcome-card h2 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
+.welcome-card > p { margin: 0 0 22px; color: var(--sentri-muted); max-width: 56ch; }
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+}
+.quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-card);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.quick-tile:hover { border-color: var(--sentri-blue); box-shadow: 0 6px 20px rgba(36, 87, 245, 0.1); }
+.quick-tile .tile-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--sentri-blue-50);
+  color: var(--sentri-blue);
+  font-size: 22px;
+}
+.quick-tile strong { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+.quick-tile span.tile-text { font-size: 13.5px; color: var(--sentri-muted); }
+
+/* ---------- Pie ---------- */
+.app-footer {
+  padding: 28px 28px calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--sentri-muted);
+}
+
+/* ---------- Tablet y móvil ---------- */
+@media (max-width: 992px) {
+  .sidebar {
+    width: min(86vw, 304px);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+  }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-pop); }
+  .dashboard-layout .main-content { margin-left: 0; }
+  .mobile-menu-btn { display: grid; }
+  .topbar { padding-left: 16px; padding-right: 16px; }
+  .content-wrapper { padding: 16px 16px 8px; }
+}
+
+@media (max-width: 560px) {
+  // Teléfono: título y botones arriba; condominio y usuario en una segunda línea a todo el ancho
+  .topbar { flex-wrap: wrap; }
+  .topbar-left { flex: 1 1 auto; }
+  .topbar-right { display: contents; }
+  .topbar app-session-info { order: 1; flex: 1 0 100%; }
+  .content-card { padding: 16px; border-radius: 14px; }
+  .topbar p { display: none; }
+  .topbar .logout-btn span { display: none; }
+  .welcome-card h2 { font-size: 1.35rem; }
+  .app-footer { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ---------- Teléfonos muy angostos (320–360 px): sesiones del administrador, guardia y locatario ---------- */
+@media (max-width: 360px) {
+  .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .topbar-left { min-width: 0; gap: 8px; }
+  .topbar-left > div { min-width: 0; }
+  .topbar h1 { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content-wrapper { padding: 12px 12px 8px; }
+  .content-card { padding: 14px 12px; }
+  .quick-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .quick-tile { padding: 14px; }
+  .welcome-card h2 { font-size: 1.2rem; }
+}
+
+// Textos largos (correos, direcciones, observaciones) bajan de línea en vez de ensanchar la pantalla
+.content-card { overflow-wrap: break-word; }
+.content-card img, .content-card svg, .content-card video, .content-card canvas { max-width: 100%; }

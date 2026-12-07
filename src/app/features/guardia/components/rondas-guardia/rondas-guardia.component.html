@@ -1,0 +1,51 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-6 items-center">
+  <h3 class="text-xl font-semibold mb-4 text-center">
+    Registro de Rondas de Guardia
+  </h3>
+
+  <form *ngIf="!rondaActiva"
+        (ngSubmit)="iniciarRonda()"
+        class="flex flex-col gap-3 w-full">
+
+    <!-- Quién hace la ronda: el guardia a cargo o alguno de apoyo del turno -->
+    <ion-item>
+      <ion-label position="stacked">Guardia que hace la ronda</ion-label>
+      <ion-select [(ngModel)]="id_guardia" name="id_guardia" required>
+        <ion-select-option *ngFor="let g of integrantes; let i = index" [value]="g.id">
+          {{ g.nombre }}{{ i === 0 ? ' (a cargo)' : '' }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Observación de Rondas</ion-label>
+      <ion-input [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" color="primary" [disabled]="cargando">
+      {{ cargando ? 'Registrando...' : 'Registrar' }}
+    </ion-button>
+  </form>
+
+  <form *ngIf="rondaActiva"
+        (ngSubmit)="cerrarRonda()"
+        class="flex flex-col gap-3 w-full">
+
+    <!-- <ion-item>
+      <ion-label position="stacked">Observación de término</ion-label>
+      <ion-input [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
+    </ion-item> -->
+
+    <!--
+    <ion-button expand="block" color="danger" type="submit" [disabled]="cargando">
+      {{ cargando ? 'Cerrando...' : 'Cerrar Ronda' }}
+    </ion-button>
+    -->
+  </form>
+
+  <div *ngIf="mensaje" class="text-center text-sm text-gray-600 mt-2">
+    {{ mensaje }}
+  </div>
+</div>
+
+<div class="espaciador"></div>

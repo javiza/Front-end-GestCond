@@ -1,0 +1,40 @@
+<section class="rv">
+  <header class="rv-head">
+    <h3>Descargar datos en Excel</h3>
+    <p>
+      Un solo archivo con todos los datos ingresados: <strong>{{ 'Casas y dueños' | unidad }}</strong> (las mismas columnas del Excel de carga),
+      <strong>Residentes</strong>, <strong>Vehículos</strong>, <strong>Personas y vehículos</strong> (tabla plana de residentes y
+      familiares con sus vehículos, ideal para tablas dinámicas), <strong>Familiares</strong> y <strong>Registros de ingreso</strong> de los guardias.</p>
+  </header>
+
+  <div class="rv-bloque">
+      <p class="text-sm font-medium text-gray-700 mb-2">
+        Registros de ingreso: rango de fechas
+        <span class="font-normal text-gray-500">(opcional, vacío = todos)</span>
+      </p>
+      <div class="flex flex-wrap items-end gap-4">
+        <label class="text-sm text-gray-700 flex flex-col gap-1">
+          Desde
+          <input type="date" [(ngModel)]="desde" name="desde" class="border border-gray-300 rounded px-2 py-1" />
+        </label>
+        <label class="text-sm text-gray-700 flex flex-col gap-1">
+          Hasta
+          <input type="date" [(ngModel)]="hasta" name="hasta" class="border border-gray-300 rounded px-2 py-1" />
+        </label>
+        <ion-button fill="outline" color="medium" size="small" *ngIf="desde || hasta" (click)="limpiarFechas()">Limpiar</ion-button>
+      </div>
+      <p *ngIf="rangoInvalido" class="text-sm text-red-600 mt-2">La fecha "desde" no puede ser posterior a "hasta".</p>
+      <p class="text-xs text-gray-500 mt-2">
+        {{ 'Las hojas de casas, residentes y vehículos siempre incluyen todos los registros.' | unidad }}
+      </p>
+    </div>
+
+  <div class="sx-msg is-error" *ngIf="error">{{ error }}</div>
+
+  <div class="rv-acciones">
+    <ion-button [disabled]="descargando || rangoInvalido" (click)="descargar()">
+      <ion-icon slot="start" name="download-outline"></ion-icon>
+      {{ descargando ? 'Generando…' : 'Descargar Excel' }}
+    </ion-button>
+  </div>
+</section>

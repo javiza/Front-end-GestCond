@@ -1,0 +1,68 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { AuthService } from '../auth/auth.service';
+
+export interface Cuenta {
+  id: number;
+  nombre: string;
+  rut: string;
+  email: string;
+  rol: string;
+  telefono: string | null;
+  tiene_telefono: boolean;
+}
+
+export interface CambiosCuenta {
+  nombre?: string;
+  email?: string;
+  telefono?: string;
+  password_actual?: string;
+}
+
+interface SesionRenovada {
+  message: string;
+  access_token: string;
+  user: { nombre: string; email: string };
+}
+
+/** Mensaje de la regla de contraseña (la misma que exige el servidor). */
+export const AYUDA_PASSWORD = 'Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.';
+export const passwordSegura = (p: string): boolean =>
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,128}$/.test(p);
+
+@Injectable({ providedIn: 'root' })
+export class CuentaService {
+  private api = environment.apiUrl;
+
+  constructor(private http: HttpClient, private auth: AuthService) {}
+
+  ver(): Observable<Cuenta> {
+    return this.http.get<Cuenta>(`${this.api}/cuenta`);
+  }
+
+  actualizar(cambios: CambiosCuenta): Observable<SesionRenovada & { cuenta: Cuenta }> {
+    return this.http
+      .patch<SesionRenovada & { cuenta: Cuenta }>(`${this.api}/cuenta`, cambios)
+      .pipe(tap((r) => this.auth.renovarSesion(r.access_token, r.user)));
+  }
+
+  cambiarPassword(password_actual: string, password_nueva: string): Observable<SesionRenovada> {
+    return this.http
+      .put<SesionRenovada>(`${this.api}/cuenta/password`, { password_actual, password_nueva })
+      .pipe(tap((r) => this.auth.renovarSesion(r.access_token, r.user)));
+  }
+
+  solicitarCodigo(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.api}/auth/recuperar`, { email });
+  }
+
+  restablecer(email: string, codigo: string, password_nueva: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.api}/auth/restablecer`, {
+      email,
+      codigo,
+      password_nueva,
+    });
+  }
+}

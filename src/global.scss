@@ -24,49 +24,12 @@
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-ion-toolbar,
-ion-title,
+@import "./styles/utilities";
 
-
-
-
-ion-title{
-    color: #faf3f3 !important;
-}
-/* --- Corrección de visibilidad para botones Ionic --- */
-ion-button {
- 
-  --color: #121213 !important;      /* texto blanco */
-  --border-radius: 10px;
-  --box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-body {
-  --ion-background-color: #ffffff !important;
-  --ion-text-color: #6d6c6c !important;
-  background: #f8fafc;
-}
-/* texto de las opciones */
-ion-alert .alert-radio-label {
-  color: #333 !important;
-}
-
-/* opción seleccionada */
-ion-alert .alert-radio-icon {
-  border-color: #001b87 !important;
-}
-
-/* fondo del alert */
-ion-alert .alert-wrapper {
-  background: #ffffff !important;
-
-  * {
-  font-family: 'Inter', sans-serif;
-  box-sizing: border-box;
-}
-
-
-}
+/* Sistema de diseño SENTRI */
+@import "./styles/base";
+@import "./styles/components";
+@import "./styles/listas";
+@import "./styles/shell";
+@import "./styles/forms";
+@import "./styles/formulario";

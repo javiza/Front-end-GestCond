@@ -1,0 +1,367 @@
+<ion-content fullscreen class="dashboard-content">
+  <!-- OVERLAY MOBILE -->
+  <div
+    class="mobile-overlay"
+    *ngIf="sidebarOpen"
+    (click)="sidebarOpen = false"
+  ></div>
+
+  <!-- Sala de espera: sin turno propio ni asignación del responsable no se usa la app -->
+  <div class="espera" *ngIf="enEspera; else panel">
+    <div class="espera-tarjeta">
+      <img src="assets/img/logo1.png" alt="SENTRI" />
+      <h2>Esperando asignación</h2>
+      <p *ngIf="estado.turnoApoyo as t; else sinAsignar">
+        Tu salida del turno de <strong>{{ t.guardia?.nombre }}</strong><ng-container *ngIf="t.porteria"> ({{ t.porteria.nombre }})</ng-container> quedó registrada.
+        Si vuelves, el responsable debe registrar tu llegada.
+      </p>
+      <ng-template #sinAsignar>
+        <p>El guardia responsable debe registrar tu llegada al turno. Esta pantalla se actualiza sola.</p>
+      </ng-template>
+      <button type="button" class="primario" (click)="actualizarEstado()">Revisar ahora</button>
+      <button type="button" *ngIf="!estado.turnoApoyo" (click)="iniciarComoResponsable()">Soy el responsable: iniciar turno</button>
+      <button type="button" (click)="miCuenta()">Mi cuenta</button>
+      <button type="button" (click)="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <ng-template #panel>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" [class.open]="sidebarOpen">
+      <!-- BODY -->
+      <div class="sidebar-body">
+        <!-- HEADER -->
+        <div class="sidebar-header">
+          <img src="assets/img/logo1.png" />
+        </div>
+
+        <!-- MENU -->
+        <div class="sidebar-menu">
+
+          <!-- REGISTRAR VISITA (acción principal del guardia) -->
+          <div class="menu-group">
+            <button
+              class="menu-button destacado" [class.activo]="seccionActiva === 'registrarVisitas'"
+              (click)="mostrarSeccion('registrarVisitas'); sidebarOpen=false"
+            >
+              <span><ion-icon name="log-in-outline"></ion-icon>Registrar visita</span>
+              <span class="aviso-hoy" *ngIf="pendientesHoy$ | async as n" [attr.aria-label]="n + ' visitas esperadas hoy'">{{ n }}</span>
+            </button>
+          </div>
+
+          <!-- LISTA DE VISITAS -->
+          <div class="menu-group">
+            <button
+              class="menu-button" [class.activo]="seccionActiva === 'listarVisitas'"
+              (click)="mostrarSeccion('listarVisitas'); sidebarOpen=false"
+            >
+              <span><ion-icon name="list-outline"></ion-icon>Lista visitas</span>
+              <span class="aviso-hoy" *ngIf="alertasDelivery$ | async as n" [attr.aria-label]="n + ' deliveries con más de 20 minutos'">{{ n }}</span>
+            </button>
+          </div>
+
+          <!-- OBSERVACIONES DE LA GUARDIA -->
+          <div class="menu-group">
+            <button class="menu-button" [class.activo]="seccionActiva === 'observacionesTurno'"
+              (click)="mostrarSeccion('observacionesTurno'); sidebarOpen=false">
+              <span><ion-icon name="create-outline"></ion-icon>Observaciones de la guardia</span>
+            </button>
+          </div>
+
+          <!-- INFORMACIÓN DEL TURNO -->
+          <div class="menu-group">
+            <button class="menu-button" [class.activo]="seccionActiva === 'registrarTurnos' || seccionActiva === 'listarTurnos'"
+              (click)="toggleMenu('registrarTurnos')">
+              <span><ion-icon name="time-outline"></ion-icon>Información del turno</span>
+              <ion-icon name="chevron-down-outline" [class.rotate]="openMenu === 'registrarTurnos'"></ion-icon>
+            </button>
+
+            <div class="submenu" *ngIf="openMenu === 'registrarTurnos'">
+              <button [class.activo]="seccionActiva === 'registrarTurnos'"
+                (click)="mostrarSeccion('registrarTurnos'); sidebarOpen=false">
+                <ion-icon name="time-outline"></ion-icon>
+                Turno actual
+              </button>
+              <button [class.activo]="seccionActiva === 'listarTurnos'"
+                (click)="mostrarSeccion('listarTurnos'); sidebarOpen=false">
+                <ion-icon name="list-outline"></ion-icon>
+                Historial de turnos
+              </button>
+            </div>
+          </div>
+
+          <!-- RONDAS -->
+          <div class="menu-group">
+            <button
+              class="menu-button"
+              [class.activo]="seccionActiva === 'registrarRondas' || seccionActiva === 'listarRondas'"
+              (click)="toggleMenu('registrarRondas')"
+            >
+              <span><ion-icon name="search-outline"></ion-icon>Gestión Rondas</span>
+
+              <ion-icon
+                name="chevron-down-outline"
+                [class.rotate]="openMenu === 'registrarRondas'"
+              >
+              </ion-icon>
+            </button>
+
+            <div
+              class="submenu"
+              *ngIf="openMenu === 'registrarRondas'"
+            >
+              <button
+                [class.activo]="seccionActiva === 'registrarRondas'"
+                (click)="mostrarSeccion('registrarRondas'); sidebarOpen=false"
+              >
+                <ion-icon name="add-circle-outline"></ion-icon>
+                Registrar ronda
+              </button>
+
+              <button
+                [class.activo]="seccionActiva === 'listarRondas'"
+                (click)="mostrarSeccion('listarRondas'); sidebarOpen=false"
+              >
+                <ion-icon name="list-outline"></ion-icon>
+                Lista rondas
+              </button>
+            </div>
+          </div>
+
+          <!-- UBICACIONES GPS -->
+          <div class="menu-group">
+            <button class="menu-button" [class.activo]="seccionActiva === 'ubicaciones'" (click)="mostrarSeccion('ubicaciones'); sidebarOpen=false">
+              <span><ion-icon name="walk-outline"></ion-icon>Ubicaciones</span>
+            </button>
+          </div>
+
+          <!-- PROTOCOLOS -->
+          <div class="menu-group">
+            <button class="menu-button" [class.activo]="seccionActiva === 'protocolos'" (click)="mostrarSeccion('protocolos'); sidebarOpen=false">
+              <span><ion-icon name="book-outline"></ion-icon>Protocolos</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="sidebar-footer">
+        <button class="account-btn" (click)="miCuenta(); sidebarOpen=false">
+          <ion-icon name="person-circle-outline"></ion-icon>
+          Mi cuenta
+        </button>
+        <button class="logout-btn" (click)="logout()">
+          <ion-icon name="log-out-outline"></ion-icon>
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            class="mobile-menu-btn"
+            (click)="sidebarOpen = !sidebarOpen"
+          >
+            <ion-icon name="menu-outline"></ion-icon>
+          </button>
+
+          <div>
+            <h1>{{ cabecera.titulo }}</h1>
+            <p>{{ cabecera.detalle }}</p>
+            <span class="chip-porteria" *ngIf="(miPorteria$ | async)?.porteria as p" role="status">
+              <ion-icon name="location-outline"></ion-icon>
+              Portería: <strong>{{ p.nombre }}</strong>
+            </span>
+          </div>
+        </div>
+
+        <app-session-info></app-session-info>
+      </header>
+
+      <!-- CONTENT -->
+      <section class="content-wrapper">
+
+        <button type="button" class="volver-espera" *ngIf="quiereSerResponsable && !tieneTurno" (click)="volverAEsperar()">
+          ← No soy el responsable, volver a esperar
+        </button>
+
+        <!-- TURNO: quién está a cargo; sin turno no se registra nada -->
+        <ng-container *ngIf="turno$ | async as t">
+          <div class="banner-turno ok" *ngIf="t.turno" role="status">
+            <span>Turno en curso<ng-container *ngIf="t.turno.porteria"> · {{ t.turno.porteria.nombre }}</ng-container>· Guardia a cargo: <strong>{{ t.turno.guardia?.nombre || t.guardia?.nombre }}</strong>
+              <ng-container *ngIf="t.turno.guardias_apoyo?.length"> · Ronda: {{ nombresApoyo(t.turno) }}</ng-container>
+              <ng-container *ngIf="t.turno.observaciones?.length"> · Observaciones: {{ t.turno.observaciones?.length }}</ng-container>
+            </span>
+          </div>
+          <div class="banner-turno sin" *ngIf="t.cargado && !t.turno" role="alert">
+            <span>
+              <strong>Sin turno iniciado.</strong>
+              {{ t.guardia ? 'Guardia: ' + t.guardia.nombre + '. ' : '' }}Inicia tu turno para registrar visitas, rondas e ingresos.
+            </span>
+            <button type="button" (click)="mostrarSeccion('registrarTurnos')">Iniciar turno</button>
+          </div>
+        </ng-container>
+
+        <ng-container [ngSwitch]="seccionActiva">
+
+          <!-- REGISTRAR VISITAS -->
+          <div
+            *ngSwitchCase="'registrarVisitas'"
+            class="content-card"
+          >
+            <ng-container *ngIf="tieneTurno; else sinTurno">
+            <div class="formulario-y-esperadas">
+              <app-registro-visitas></app-registro-visitas>
+              <app-visitas-esperadas class="panel-esperadas"></app-visitas-esperadas>
+            </div>
+
+            <div class="mt-6">
+              <app-lector-qr></app-lector-qr>
+            </div>
+            </ng-container>
+          </div>
+
+          <!-- LISTAR VISITAS -->
+          <div
+            *ngSwitchCase="'listarVisitas'"
+            class="content-card"
+          >
+            <ng-container *ngIf="tieneTurno; else sinTurno">
+              <app-delivery-alertas></app-delivery-alertas>
+
+              <div class="mt-6">
+                <app-lista-visitas></app-lista-visitas>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- REGISTRAR TURNOS -->
+          <div
+            *ngSwitchCase="'registrarTurnos'"
+            class="content-card"
+          >
+            <app-turnos-guardias></app-turnos-guardias>
+          </div>
+
+          <!-- OBSERVACIONES DE LA GUARDIA -->
+          <div *ngSwitchCase="'observacionesTurno'" class="content-card">
+            <app-observaciones-turno
+              *ngIf="estado.turno as t; else sinTurno"
+              [turno]="t"
+              [puedeAgregar]="true"
+              (cambio)="actualizarEstado()"
+            ></app-observaciones-turno>
+          </div>
+
+          <!-- LISTAR TURNOS -->
+          <div
+            *ngSwitchCase="'listarTurnos'"
+            class="content-card"
+          >
+            <app-lista-turnos *ngIf="tieneTurno; else sinTurno"></app-lista-turnos>
+          </div>
+
+          <!-- REGISTRAR RONDAS -->
+          <div
+            *ngSwitchCase="'registrarRondas'"
+            class="content-card"
+          >
+            <app-rondas-guardia *ngIf="tieneTurno; else sinTurno"></app-rondas-guardia>
+          </div>
+
+          <!-- LISTAR RONDAS -->
+          <div
+            *ngSwitchCase="'listarRondas'"
+            class="content-card"
+          >
+            <app-lista-rondas *ngIf="tieneTurno; else sinTurno"></app-lista-rondas>
+          </div>
+
+          <!-- DEFAULT -->
+          <div *ngSwitchCase="'autorizacionesAcceso'" class="content-card">
+            <app-solicitudes-acceso *ngIf="tieneTurno; else sinTurno"></app-solicitudes-acceso>
+          </div>
+
+          <div *ngSwitchCase="'ubicaciones'" class="content-card">
+            <app-ubicaciones *ngIf="tieneTurno; else sinTurno"></app-ubicaciones>
+          </div>
+
+          <div *ngSwitchCase="'protocolos'" class="content-card">
+            <app-protocolos-guardia></app-protocolos-guardia>
+          </div>
+
+          <div *ngSwitchDefault class="welcome-card">
+            <h2>Bienvenido a SENTRI</h2>
+
+            <p>
+              Plataforma moderna para administración y control de accesos.
+            </p>
+            <div class="quick-grid">
+              <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarVisitas')">
+                <span class="tile-icon"><ion-icon name="person-add-outline"></ion-icon></span>
+                <strong>Registrar visita</strong>
+                <span class="tile-text">Registra el ingreso de una visita.</span>
+              </button>
+              <button type="button" class="quick-tile" (click)="mostrarSeccion('listarVisitas')">
+                <span class="tile-icon"><ion-icon name="clipboard-outline"></ion-icon></span>
+                <strong>Lista de visitas</strong>
+                <span class="tile-text">Revisa los ingresos y alertas de delivery.</span>
+              </button>
+              <button type="button" class="quick-tile" (click)="mostrarSeccion('observacionesTurno')">
+                <span class="tile-icon"><ion-icon name="create-outline"></ion-icon></span>
+                <strong>Observaciones de la guardia</strong>
+                <span class="tile-text">Anota las novedades de tu turno.</span>
+              </button>
+              <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarRondas')">
+                <span class="tile-icon"><ion-icon name="search-outline"></ion-icon></span>
+                <strong>Registrar ronda</strong>
+                <span class="tile-text">Anota las observaciones de tu ronda.</span>
+              </button>
+            </div>
+          </div>
+
+        </ng-container>
+
+      </section>
+
+    
+    <ng-template #sinTurno>
+      <div class="sin-turno-bloque" *ngIf="estado.cargado">
+        <h3>Necesitas iniciar tu turno</h3>
+        <p>Nadie puede registrar visitas, rondas ni ingresos sin un turno iniciado a nombre del guardia a cargo.</p>
+        <button type="button" (click)="mostrarSeccion('registrarTurnos')">Iniciar turno</button>
+      </div>
+    </ng-template>
+
+    <!-- Ventana emergente: sin turno no se registra ni se consulta nada sensible -->
+    <div class="aviso-overlay" *ngIf="avisoSinTurno" (click)="cerrarAviso()">
+      <div class="aviso-tarjeta" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" (click)="$event.stopPropagation()">
+        <div class="aviso-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3 id="aviso-titulo">Debes iniciar turno</h3>
+        <p>Para registrar una visita o una ronda, primero inicia tu turno como guardia a cargo.</p>
+        <p class="aviso-sub">Mientras no lo hagas, las listas y la información de visitas permanecen ocultas.</p>
+        <div class="aviso-acciones">
+          <button type="button" class="aviso-primario" (click)="cerrarAviso(true)">Iniciar turno</button>
+          <button type="button" class="aviso-secundario" (click)="cerrarAviso()">Ahora no</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      © 2025 Jonathan Bustos Ramos. Todos los derechos reservados.<br />
+      Sistema de Gestión de Condominios · Versión 1.0
+    </footer>
+  </main>
+  </div>
+  </ng-template>
+
+</ion-content>

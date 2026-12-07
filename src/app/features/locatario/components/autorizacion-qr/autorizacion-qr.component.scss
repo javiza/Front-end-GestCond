@@ -1,0 +1,102 @@
+/* Estilos compartidos: src/styles/_components.scss */
+
+.formulario-visita {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Una columna en el teléfono; dos en pantallas anchas */
+.campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 12px;
+}
+.campos ion-item { min-width: 0; }
+
+@media (min-width: 640px) {
+  .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campos .ancho { grid-column: 1 / -1; }
+}
+
+/* Campos: mismo tamaño y espaciado que «Registrar visita» del guardia */
+.formulario-visita { gap: 12px; margin-top: 12px; max-width: 680px; }
+.campos { column-gap: 12px; row-gap: 10px; }
+.campos ion-item { --min-height: 44px; min-width: 0; }
+.formulario-visita ion-button { min-height: 36px; font-size: 14px; }
+
+.rut-mensaje { margin: 2px 4px 6px; font-size: 12px; color: var(--sentri-danger, #d92d4a); }
+.campos ion-input.rut-error { color: var(--sentri-danger, #d92d4a); }
+.campos ion-input.rut-ok { color: var(--sentri-ok, #12a150); }
+@media (min-width: 640px) { .rut-mensaje { grid-column: 1 / -1; } }
+
+/* Visitas adicionales */
+.adicionales { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--sentri-line-strong, #cdd5e5); border-radius: 10px; }
+.adicionales-cab { display: flex; flex-direction: column; font-size: 14px; }
+.adicionales-ayuda { font-size: 12px; color: var(--sentri-muted, #5a6683); }
+.adicional {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sentri-line, #e2e7f1);
+}
+.adicional ion-item { --min-height: 44px; min-width: 0; }
+.adicional ion-input.rut-error { color: var(--sentri-danger, #d92d4a); }
+.adicional .rut-mensaje { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .adicional { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+}
+.quitar, .agregar {
+  padding: 6px 14px;
+  border: 1px solid var(--sentri-line-strong, #cdd5e5);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quitar { color: var(--sentri-danger, #d92d4a); justify-self: start; margin-bottom: 4px; }
+.agregar { align-self: flex-start; color: var(--sentri-blue, #2457f5); border-color: var(--sentri-blue, #2457f5); }
+.agregar:disabled { opacity: .5; cursor: default; }
+
+.ayuda-horario { color: var(--sentri-muted, #5a6683); }
+
+/* ── Versión compacta: campos, etiquetas y bloques más pequeños ── */
+h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; }
+.formulario-visita ion-item,
+.adicional ion-item {
+  --padding-start: 12px;
+  --inner-padding-end: 8px;
+  --border-radius: 10px;
+  font-size: 14px;
+}
+.formulario-visita ion-item ion-label,
+.adicional ion-item ion-label {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 12.5px;
+}
+.formulario-visita ion-item ion-input,
+.formulario-visita ion-item ion-select,
+.adicional ion-item ion-input {
+  min-height: 30px;
+  font-size: 14px;
+  --padding-top: 2px;
+  --padding-bottom: 4px;
+}
+.formulario-visita ion-item ion-textarea {
+  min-height: 44px;
+  font-size: 14px;
+  --padding-top: 2px;
+  --padding-bottom: 4px;
+}
+.rut-mensaje { margin: 0 2px 2px; font-size: 11.5px; }
+.ayuda-horario { font-size: 11.5px; line-height: 1.4; }
+.adicionales { gap: 6px; padding: 8px 10px; border-radius: 10px; }
+.adicionales-cab { font-size: 13px; }
+.adicionales-ayuda { font-size: 11.5px; }
+.adicional { gap: 8px 12px; padding-bottom: 8px; }
+.quitar, .agregar { padding: 4px 12px; font-size: 12.5px; }

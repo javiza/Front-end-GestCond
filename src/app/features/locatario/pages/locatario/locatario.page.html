@@ -1,0 +1,110 @@
+<ion-content fullscreen class="dashboard-content">
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <div>
+          <h1>Dashboard</h1>
+          <p>Bienvenido locatario</p>
+        </div>
+
+      </div>
+
+      <div class="topbar-right">
+
+        <app-session-info></app-session-info>
+
+        <button type="button" class="topbar-account" (click)="miCuenta()" aria-label="Mi cuenta">
+          <ion-icon name="person-circle-outline"></ion-icon>
+          <span>Mi cuenta</span>
+        </button>
+
+        <button
+          class="logout-btn"
+          (click)="logout()"
+        >
+          <ion-icon name="log-out-outline"></ion-icon>
+          Salir
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- CONTENT -->
+    <section class="content-wrapper">
+
+      <!-- INICIO: un botón por cada cosa que se puede ver o hacer -->
+      <div class="content-card welcome-card" *ngIf="seccion === 'inicio'">
+        <h2>¿Qué necesitas?</h2>
+        <p>Elige una opción para continuar.</p>
+
+        <nav class="quick-grid" aria-label="Opciones del locatario">
+          <button type="button" class="quick-tile" (click)="abrir('visita')">
+            <span class="tile-icon"><ion-icon name="qr-code-outline"></ion-icon></span>
+            <strong>Visitas e ingresos</strong>
+            <span class="tile-text">Autoriza una visita con código QR y revisa entradas y salidas.</span>
+          </button>
+
+          <button type="button" class="quick-tile" *ngIf="puedeVerIntegrantes" (click)="abrir('integrantes')">
+            <span class="tile-icon"><ion-icon name="people-outline"></ion-icon></span>
+            <strong>{{ 'Integrantes de mi casa' | unidad }}</strong>
+            <span class="tile-text">Agrega, edita o elimina residentes y familiares.</span>
+          </button>
+
+          <button type="button" class="quick-tile" *ngIf="puedeVerIntegrantes" (click)="abrir('vehiculos')">
+            <span class="tile-icon"><ion-icon name="car-outline"></ion-icon></span>
+            <strong>Mis vehículos</strong>
+            <span class="tile-text">Registra, edita o elimina los vehículos de tu casa.</span>
+          </button>
+
+          <button type="button" class="quick-tile" (click)="miCuenta()">
+            <span class="tile-icon"><ion-icon name="person-circle-outline"></ion-icon></span>
+            <strong>Mi cuenta</strong>
+            <span class="tile-text">Revisa tus datos y cambia tu contraseña.</span>
+          </button>
+        </nav>
+      </div>
+
+      <button type="button" class="back-btn" *ngIf="seccion !== 'inicio'" (click)="volver()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Volver al menú
+      </button>
+
+      <!-- Se oculta sin destruirse: el código QR generado no se pierde al volver al menú -->
+      <div class="content-card" *ngIf="visitaAbierta" [hidden]="seccion !== 'visita'">
+        <app-autorizacion-qr (autorizacionCreada)="qrCreado()"></app-autorizacion-qr>
+      </div>
+
+      <div class="content-card" *ngIf="seccion === 'visita'">
+        <app-visitas-programadas></app-visitas-programadas>
+      </div>
+
+      <div class="content-card ingresos" *ngIf="seccion === 'visita'">
+        <app-mis-ingresos></app-mis-ingresos>
+      </div>
+
+      <!-- Se crean al abrirlas para mostrar siempre los datos al día -->
+      <div class="content-card" *ngIf="seccion === 'integrantes'">
+        <app-integrantes-casa></app-integrantes-casa>
+      </div>
+
+      <div class="content-card" *ngIf="seccion === 'vehiculos'">
+        <app-mis-vehiculos></app-mis-vehiculos>
+      </div>
+
+    </section>
+
+  
+    <footer class="app-footer">
+      © 2025 Jonathan Bustos Ramos. Todos los derechos reservados.<br />
+      Sistema de Gestión de Condominios · Versión 1.0
+    </footer>
+  </main>
+
+</ion-content>

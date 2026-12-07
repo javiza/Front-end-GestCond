@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { RoleGuard } from './guards/role.guard';
+import { RoleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
 
@@ -7,7 +7,26 @@ export const routes: Routes = [
  
   {
     path: 'home',
-    loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage),
+    loadComponent: () => import('./features/home/pages/home/home.page').then((m) => m.HomePage),
+  },
+
+  {
+    path: 'registro',
+    loadComponent: () => import('./features/auth/pages/registro/registro.page').then((m) => m.RegistroPage),
+  },
+
+  // Recuperación de contraseña (sin sesión)
+  {
+    path: 'recuperar',
+    loadComponent: () => import('./features/auth/pages/recuperar/recuperar.page').then((m) => m.RecuperarPage),
+  },
+
+  // Datos y contraseña de la propia cuenta (todos los roles)
+  {
+    path: 'mi-cuenta',
+    loadComponent: () => import('./features/cuenta/pages/mi-cuenta/mi-cuenta.page').then((m) => m.MiCuentaPage),
+    canActivate: [RoleGuard],
+    data: { roles: ['administrador', 'guardia', 'locatario', 'super_admin'] },
   },
 
   // Redirección por defecto
@@ -21,40 +40,48 @@ export const routes: Routes = [
  
   {
     path: 'gestion-locatarios',
-    loadComponent: () => import('./pages/admin/gestion-locatarios/gestion-locatarios.page').then( m => m.GestionLocatariosPage),
+    loadComponent: () => import('./features/admin/pages/gestion-locatarios/gestion-locatarios.page').then( m => m.GestionLocatariosPage),
     canActivate: [RoleGuard],
     data: { roles: ['administrador'] },
   },
   {
     path: 'registros-guardia',
-    loadComponent: () => import('./pages/guardia/registros-guardia/registros-guardia.page').then( m => m.RegistrosGuardiaPage),
+    loadComponent: () => import('./features/guardia/pages/registros-guardia/registros-guardia.page').then( m => m.RegistrosGuardiaPage),
+    canActivate: [RoleGuard],
+    data: { roles: ['guardia'] },
+  },
+
+  {
+    path: 'ronda-guardia',
+    loadComponent: () => import('./features/guardia/pages/ronda-guardia/ronda-guardia.page').then( m => m.RondaGuardiaPage),
     canActivate: [RoleGuard],
     data: { roles: ['guardia'] },
   },
 
   {
     path: 'locatario',
-    loadComponent: () => import('./pages/locatario/locatario.page').then( m => m.LocatarioPage),
+    loadComponent: () => import('./features/locatario/pages/locatario/locatario.page').then( m => m.LocatarioPage),
     canActivate: [RoleGuard],
     data: { roles: ['locatario'] },
   },
+
   {
-    path: 'observaciones',
-    loadComponent: () => import('./pages/admin/observaciones/observaciones.page').then( m => m.ObservacionesPage),
+    path: 'suscripcion',
+    loadComponent: () => import('./features/suscripcion/pages/suscripcion/suscripcion.page').then((m) => m.SuscripcionPage),
     canActivate: [RoleGuard],
     data: { roles: ['administrador'] },
   },
-  {
-    path: 'registros',
-    loadComponent: () => import('./pages/admin/registros/registros.page').then( m => m.RegistrosPage),
-    canActivate: [RoleGuard],
-    data: { roles: ['administrador'] },
-  }
-  
- 
-  
-  
 
-  
-   
+  {
+    path: 'super-admin',
+    loadComponent: () => import('./features/super-admin/pages/super-admin/super-admin.page').then((m) => m.SuperAdminPage),
+    canActivate: [RoleGuard],
+    data: { roles: ['super_admin'] },
+  },
+
+  // Ruta comodín: cualquier URL desconocida vuelve al inicio (debe ir al final).
+  {
+    path: '**',
+    redirectTo: 'home',
+  },
 ];

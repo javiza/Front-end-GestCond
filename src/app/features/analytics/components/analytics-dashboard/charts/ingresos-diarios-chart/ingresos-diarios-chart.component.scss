@@ -1,0 +1,19 @@
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 360px;
+  padding: 16px;
+  background: var(--sentri-surface);
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.chart-container h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; text-align: center; }
+// El lienzo ocupa el alto que queda; Chart.js lo redimensiona sin deformarse
+.chart-area { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; }
+.chart-area canvas { display: block; max-width: 100%; }
+
+@media (max-width: 560px) {
+  .chart-container { height: 320px; padding: 12px; }
+}

@@ -1,0 +1,248 @@
+<h2>Configuración de comunicaciones</h2>
+<p class="sx-help">Correo y WhatsApp de tu condominio: configúralos, pruébalos y responde los mensajes que lleguen.</p>
+
+<nav class="pestanas" role="tablist">
+  <button type="button" role="tab" *ngFor="let p of pestanas" [class.activa]="pestana === p.id"
+    [attr.aria-selected]="pestana === p.id" (click)="abrirPestana(p.id)">{{ p.nombre }}</button>
+</nav>
+
+<div class="sx-msg aviso" role="status" *ngIf="aviso" [class.is-ok]="aviso.tipo === 'ok'"
+  [class.is-error]="aviso.tipo === 'error'">{{ aviso.texto }}</div>
+
+<p class="sx-help" *ngIf="ocupado === 'cargar'">Cargando…</p>
+<button type="button" class="sx-btn is-secondary" *ngIf="!config && !ocupado" (click)="cargar()">Reintentar</button>
+
+<!-- ═════════════ CORREO ═════════════ -->
+<form class="sx-form" *ngIf="pestana === 'correo' && config" (ngSubmit)="guardarCorreo()" autocomplete="off">
+  <div class="sx-actions">
+    <button type="button" class="sx-btn is-secondary" (click)="usarGmail()">Completar con datos de Gmail</button>
+    <span class="sx-help">Para el correo de tu hosting, pide a tu proveedor los datos SMTP e IMAP.</span>
+  </div>
+
+  <section class="sx-form sx-section">
+    <div>
+      <h3>Envío de correos (SMTP)</h3>
+      <p class="sx-help">Se usa para los códigos de recuperación de contraseña, avisos y tus respuestas.</p>
+    </div>
+    <label class="sx-check">
+      <input type="checkbox" name="email_activo" [(ngModel)]="correo.email_activo" />
+      Activar el envío de correos
+    </label>
+    <div class="sx-grid">
+      <label class="sx-field"><span>Servidor SMTP</span>
+        <input name="smtp_host" [(ngModel)]="correo.smtp_host" placeholder="smtp.tudominio.cl" autocapitalize="off" /></label>
+      <label class="sx-field"><span>Seguridad</span>
+        <select name="smtp_seguridad" [(ngModel)]="correo.smtp_seguridad" (change)="ajustarPuertoSmtp()">
+          <option value="STARTTLS">STARTTLS (puerto 587)</option>
+          <option value="SSL">SSL/TLS (puerto 465)</option>
+        </select></label>
+      <label class="sx-field"><span>Puerto</span>
+        <input type="number" name="smtp_puerto" [(ngModel)]="correo.smtp_puerto" min="1" max="65535" /></label>
+      <label class="sx-field"><span>Usuario SMTP</span>
+        <input name="smtp_usuario" [(ngModel)]="correo.smtp_usuario" autocomplete="off" autocapitalize="off" /></label>
+      <label class="sx-field"><span>Contraseña SMTP</span>
+        <input type="password" name="smtp_password" [(ngModel)]="correo.smtp_password" autocomplete="new-password"
+          [placeholder]="config.correo.tiene_smtp_password ? 'Guardada (escribe para cambiarla)' : ''" /></label>
+      <label class="sx-field"><span>Nombre del remitente</span>
+        <input name="remitente_nombre" [(ngModel)]="correo.remitente_nombre" maxlength="100"
+          placeholder="Administración Condominio" /></label>
+      <label class="sx-field"><span>Correo remitente</span>
+        <input type="email" name="remitente_email" [(ngModel)]="correo.remitente_email" placeholder="avisos@tudominio.cl" /></label>
+      <label class="sx-field"><span>Responder a (opcional)</span>
+        <input type="email" name="responder_a" [(ngModel)]="correo.responder_a" /></label>
+    </div>
+    <label class="sx-field"><span>Firma de tus correos (opcional)</span>
+      <textarea name="firma" [(ngModel)]="correo.firma" rows="3" maxlength="1000"></textarea></label>
+  </section>
+
+  <section class="sx-form sx-section">
+    <div>
+      <h3>Recepción de correos (IMAP)</h3>
+      <p class="sx-help">Los correos que lleguen aparecen en la bandeja. Se revisan cada 5 minutos o cuando tú lo pidas.</p>
+    </div>
+    <label class="sx-check">
+      <input type="checkbox" name="imap_activo" [(ngModel)]="correo.imap_activo" />
+      Activar la recepción de correos
+    </label>
+    <div class="sx-grid">
+      <label class="sx-field"><span>Servidor IMAP</span>
+        <input name="imap_host" [(ngModel)]="correo.imap_host" placeholder="imap.tudominio.cl" autocapitalize="off" /></label>
+      <label class="sx-field"><span>Seguridad</span>
+        <select name="imap_seguridad" [(ngModel)]="correo.imap_seguridad" (change)="ajustarPuertoImap()">
+          <option value="SSL">SSL/TLS (puerto 993)</option>
+          <option value="STARTTLS">STARTTLS (puerto 143)</option>
+        </select></label>
+      <label class="sx-field"><span>Puerto</span>
+        <input type="number" name="imap_puerto" [(ngModel)]="correo.imap_puerto" min="1" max="65535" /></label>
+      <label class="sx-field"><span>Usuario IMAP</span>
+        <input name="imap_usuario" [(ngModel)]="correo.imap_usuario" autocomplete="off" autocapitalize="off" /></label>
+      <label class="sx-field"><span>Contraseña IMAP</span>
+        <input type="password" name="imap_password" [(ngModel)]="correo.imap_password" autocomplete="new-password"
+          [placeholder]="config.correo.tiene_imap_password ? 'Guardada (escribe para cambiarla)' : ''" /></label>
+      <label class="sx-field"><span>Carpeta</span>
+        <input name="imap_carpeta" [(ngModel)]="correo.imap_carpeta" placeholder="INBOX" /></label>
+    </div>
+    <p class="sx-help" *ngIf="config.correo.imap_ultima_sync">
+      Última revisión correcta: {{ config.correo.imap_ultima_sync | date: 'dd/MM/yyyy HH:mm' }}
+    </p>
+    <div class="sx-msg is-error" *ngIf="config.correo.imap_ultimo_error">
+      La última revisión falló: {{ config.correo.imap_ultimo_error }}
+    </div>
+  </section>
+
+  <div class="sx-actions">
+    <button class="sx-btn" type="submit" [disabled]="!!ocupado">
+      {{ ocupado === 'guardar' ? 'Guardando…' : 'Guardar correo' }}
+    </button>
+  </div>
+
+  <section class="sx-form sx-section">
+    <div>
+      <h3>Probar</h3>
+      <p class="sx-help">Las pruebas usan la configuración guardada: guarda antes de probar.</p>
+    </div>
+    <div class="sx-actions">
+      <label class="sx-field prueba"><span>Enviar correo de prueba a</span>
+        <input type="email" name="correoPrueba" [(ngModel)]="correoPrueba" /></label>
+      <button type="button" class="sx-btn is-secondary" (click)="probarEnvio()" [disabled]="!!ocupado || !correoPrueba.trim()">
+        Probar envío
+      </button>
+      <button type="button" class="sx-btn is-secondary" (click)="probarRecepcion()" [disabled]="!!ocupado">
+        Probar recepción
+      </button>
+    </div>
+  </section>
+</form>
+
+<!-- ═════════════ WHATSAPP ═════════════ -->
+<form class="sx-form" *ngIf="pestana === 'whatsapp' && config" (ngSubmit)="guardarWhatsApp()" autocomplete="off">
+  <div class="sx-msg is-info">
+    Se usa la API oficial de WhatsApp Business (Meta Cloud API). Los datos están en
+    developers.facebook.com, en tu app, sección WhatsApp. Un número personal o la app WhatsApp Business del
+    teléfono no sirven por sí solos.
+  </div>
+
+  <label class="sx-check">
+    <input type="checkbox" name="wa_activo" [(ngModel)]="wa.wa_activo" />
+    Usar el número de WhatsApp de este condominio
+  </label>
+  <p class="sx-help" *ngIf="config.whatsapp.wa_numero_visible">
+    Número verificado: <strong>{{ config.whatsapp.wa_numero_visible }}</strong>
+  </p>
+
+  <div class="sx-grid">
+    <label class="sx-field"><span>ID del número de teléfono</span>
+      <input name="wa_phone_number_id" [(ngModel)]="wa.wa_phone_number_id" inputmode="numeric" />
+      <small>"Phone number ID" (no es el número telefónico).</small></label>
+    <label class="sx-field"><span>ID de la cuenta de WhatsApp Business (opcional)</span>
+      <input name="wa_business_account_id" [(ngModel)]="wa.wa_business_account_id" inputmode="numeric" /></label>
+    <label class="sx-field"><span>Token de acceso</span>
+      <input type="password" name="wa_token" [(ngModel)]="wa.wa_token" autocomplete="new-password"
+        [placeholder]="config.whatsapp.tiene_wa_token ? 'Guardado (escribe para cambiarlo)' : ''" />
+      <small>Usa un token permanente de usuario del sistema; el temporal vence en horas.</small></label>
+    <label class="sx-field"><span>Clave secreta de la app</span>
+      <input type="password" name="wa_app_secret" [(ngModel)]="wa.wa_app_secret" autocomplete="new-password"
+        [placeholder]="config.whatsapp.tiene_wa_app_secret ? 'Guardada (escribe para cambiarla)' : ''" />
+      <small>"App secret": comprueba que los mensajes recibidos vienen de Meta.</small></label>
+    <label class="sx-field"><span>Nombre de la plantilla de solicitud de ingreso</span>
+      <input name="wa_plantilla" [(ngModel)]="wa.wa_plantilla" placeholder="solicitud_ingreso" autocapitalize="off" />
+      <small>Plantilla aprobada con 2 botones de respuesta rápida. Necesaria para escribir fuera de las 24 horas.</small></label>
+    <label class="sx-field"><span>Idioma de la plantilla</span>
+      <input name="wa_plantilla_idioma" [(ngModel)]="wa.wa_plantilla_idioma" placeholder="es" /></label>
+  </div>
+
+  <section class="sx-form sx-section">
+    <div>
+      <h3>Recibir mensajes (webhook)</h3>
+      <p class="sx-help">Guarda primero. Luego copia estos dos datos en Meta (WhatsApp &gt; Configuración &gt; Webhook)
+        y suscríbete al campo "messages".</p>
+    </div>
+    <div class="sx-actions">
+      <label class="sx-field copiable"><span>URL de devolución de llamada</span>
+        <input name="webhook" [value]="webhookUrl" readonly /></label>
+      <button type="button" class="sx-btn is-secondary" (click)="copiar(webhookUrl)">Copiar</button>
+    </div>
+    <div class="sx-actions" *ngIf="config.whatsapp.wa_verify_token as verificacion">
+      <label class="sx-field copiable"><span>Token de verificación</span>
+        <input name="verificacionActual" [value]="verificacion" readonly /></label>
+      <button type="button" class="sx-btn is-secondary" (click)="copiar(verificacion)">Copiar</button>
+    </div>
+    <label class="sx-field"><span>Cambiar token de verificación (opcional)</span>
+      <input name="wa_verify_token" [(ngModel)]="wa.wa_verify_token" autocomplete="off"
+        placeholder="Si lo dejas vacío se genera uno automáticamente" /></label>
+  </section>
+
+  <div class="sx-actions">
+    <button class="sx-btn" type="submit" [disabled]="!!ocupado">
+      {{ ocupado === 'guardar' ? 'Guardando…' : 'Guardar WhatsApp' }}
+    </button>
+  </div>
+
+  <section class="sx-form sx-section">
+    <h3>Probar</h3>
+    <div class="sx-actions">
+      <label class="sx-field prueba"><span>Teléfono para mensaje de prueba (opcional)</span>
+        <input type="tel" name="telefonoPrueba" [(ngModel)]="telefonoPrueba" placeholder="+56912345678" /></label>
+      <button type="button" class="sx-btn is-secondary" (click)="probarWhatsApp()" [disabled]="!!ocupado">
+        Probar conexión
+      </button>
+    </div>
+  </section>
+</form>
+
+<!-- ═════════════ BANDEJA ═════════════ -->
+<div class="sx-form" *ngIf="pestana === 'bandeja'">
+  <div class="sx-actions">
+    <label class="sx-field filtro"><span>Canal</span>
+      <select name="canal" [(ngModel)]="canal" (change)="filtrar()">
+        <option value="">Todos</option>
+        <option value="EMAIL">Correo</option>
+        <option value="WHATSAPP">WhatsApp</option>
+      </select></label>
+    <button type="button" class="sx-btn" (click)="revisarCorreo()" [disabled]="!!ocupado">
+      {{ ocupado === 'sincronizar' ? 'Revisando…' : 'Revisar correo' }}
+    </button>
+    <button type="button" class="sx-btn is-secondary" (click)="cargarMensajes()" [disabled]="!!ocupado">Actualizar</button>
+    <button type="button" class="sx-btn is-secondary" (click)="redactando = !redactando">Nuevo correo</button>
+  </div>
+
+  <form class="sx-form redactar" *ngIf="redactando" (ngSubmit)="enviarNuevo()">
+    <label class="sx-field"><span>Para</span><input type="email" name="para" [(ngModel)]="nuevo.para" /></label>
+    <label class="sx-field"><span>Asunto</span><input name="asunto" [(ngModel)]="nuevo.asunto" maxlength="300" /></label>
+    <label class="sx-field"><span>Mensaje</span>
+      <textarea name="texto" [(ngModel)]="nuevo.texto" rows="6" maxlength="10000"></textarea></label>
+    <div class="sx-actions"><button class="sx-btn" type="submit" [disabled]="!!ocupado">Enviar correo</button></div>
+  </form>
+
+  <p class="sx-help">{{ total }} mensaje(s), {{ sinLeer }} sin leer.</p>
+  <p class="sx-help" *ngIf="!mensajes.length && !ocupado">Todavía no hay mensajes.</p>
+
+  <ul class="mensajes">
+    <li *ngFor="let m of mensajes" [class.nuevo]="m.direccion === 'ENTRANTE' && !m.leido">
+      <button type="button" class="resumen" (click)="abrir(m)" [attr.aria-expanded]="abierto === m.id">
+        <span class="etiqueta">{{ m.canal === 'EMAIL' ? 'Correo' : 'WhatsApp' }}</span>
+        <span class="quien">{{ m.direccion === 'ENTRANTE' ? 'De' : 'Para' }}:
+          {{ m.contraparte_nombre || m.contraparte }}</span>
+        <span class="fecha">{{ m.fecha | date: 'dd/MM/yy HH:mm' }}</span>
+        <span class="asunto">{{ m.asunto || m.cuerpo }}</span>
+        <span class="estado" *ngIf="m.direccion === 'SALIENTE'" [class.fallido]="m.estado === 'FALLIDO'">{{ m.estado }}</span>
+      </button>
+      <div class="detalle sx-form" *ngIf="abierto === m.id">
+        <p class="sx-help">{{ m.contraparte }}</p>
+        <div class="cuerpo">{{ m.cuerpo }}</div>
+        <div class="sx-msg is-error" *ngIf="m.error">{{ m.error }}</div>
+        <ng-container *ngIf="m.direccion === 'ENTRANTE'">
+          <label class="sx-field"><span>Tu respuesta</span>
+            <textarea [name]="'r' + m.id" [(ngModel)]="respuesta" rows="4" maxlength="4000"></textarea></label>
+          <div class="sx-actions">
+            <button type="button" class="sx-btn" (click)="responder(m)" [disabled]="!!ocupado || !respuesta.trim()">
+              {{ ocupado === 'responder' ? 'Enviando…' : 'Responder' }}
+            </button>
+          </div>
+        </ng-container>
+      </div>
+    </li>
+  </ul>
+  <button type="button" class="sx-btn is-secondary" *ngIf="mensajes.length < total" (click)="cargarMensajes(true)"
+    [disabled]="!!ocupado">Ver más</button>
+</div>

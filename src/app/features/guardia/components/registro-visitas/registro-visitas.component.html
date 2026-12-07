@@ -1,0 +1,171 @@
+<section class="rv">
+  <header class="rv-head">
+    <h3>Registrar visita</h3>
+    <p>Completa los datos de quien ingresa. Todo se puede editar antes de registrar.</p>
+  </header>
+
+  <form (ngSubmit)="registrarIngreso()" class="rv-form">
+    <div class="rv-grid">
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Nombre visitante</ion-label>
+          <ion-input
+            [(ngModel)]="nombre"
+            name="nombre"
+            autocomplete="off"
+            (ionInput)="onNombreInput($event)"
+            (ionFocus)="enfocar('nombre')"
+            (ionBlur)="desenfocar()"
+          ></ion-input>
+        </ion-item>
+        <ul class="sugerencias" *ngIf="campoActivo === 'nombre' && sugerencias.length">
+          <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
+            <strong>{{ s.titulo }}</strong>
+            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">RUT visitante</ion-label>
+          <ion-input
+            [(ngModel)]="rut"
+            name="rut"
+            (ionInput)="onRutInput($event)"
+            (ionFocus)="enfocar('rut')"
+            (ionBlur)="desenfocar()"
+            autocomplete="off"
+            placeholder="12345678-9"
+          ></ion-input>
+        </ion-item>
+        <ul class="sugerencias" *ngIf="campoActivo === 'rut' && sugerencias.length">
+          <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
+            <strong>{{ s.titulo }}</strong>
+            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Patente (opcional)</ion-label>
+          <ion-input
+            [(ngModel)]="patente"
+            name="patente"
+            autocomplete="off"
+            (ionInput)="onPatenteInput($event)"
+            (ionFocus)="enfocar('patente')"
+            (ionBlur)="desenfocar()"
+          ></ion-input>
+        </ion-item>
+        <ul class="sugerencias" *ngIf="campoActivo === 'patente' && sugerencias.length">
+          <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
+            <strong>{{ s.titulo }}</strong>
+            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Tipo de vehículo</ion-label>
+          <ion-select
+            [(ngModel)]="tipo_vehiculo"
+            name="tipo_vehiculo"
+            placeholder="Seleccione una opción"
+          >
+            <ion-select-option value="auto">Auto</ion-select-option>
+            <ion-select-option value="camioneta">Camioneta</ion-select-option>
+            <ion-select-option value="moto">Moto</ion-select-option>
+            <ion-select-option value="bicicleta">Bicicleta</ion-select-option>
+            <ion-select-option value="camion">Camión</ion-select-option>
+            <ion-select-option value="bus">Bus</ion-select-option>
+            <ion-select-option value="peatonal">Peatonal</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Autorizado por</ion-label>
+          <ion-input
+            [(ngModel)]="autorizado_por"
+            name="autorizado_por"
+            required
+            autocomplete="off"
+            (ionInput)="onAutorizadoInput($event)"
+            (ionFocus)="enfocar('autorizado')"
+            (ionBlur)="desenfocar()"
+          ></ion-input>
+        </ion-item>
+        <ul class="sugerencias" *ngIf="campoActivo === 'autorizado' && sugerencias.length">
+          <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
+            <strong>{{ s.titulo }}</strong>
+            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Lugar o destino</ion-label>
+          <ion-input
+            [(ngModel)]="lugar_destino"
+            name="lugar_destino"
+            required
+            autocomplete="off"
+            (ionInput)="onDestinoInput($event)"
+            (ionFocus)="enfocar('destino')"
+            (ionBlur)="desenfocar()"
+          ></ion-input>
+        </ion-item>
+        <ul class="sugerencias" *ngIf="campoActivo === 'destino' && sugerencias.length">
+          <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
+            <strong>{{ s.titulo }}</strong>
+            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+          </li>
+        </ul>
+        <div class="destinos-por-nombre" *ngIf="destinosPorNombre.length && campoActivo !== 'destino'">
+          <span>Según el nombre:</span>
+          <button type="button" class="chip" *ngFor="let d of destinosPorNombre" (click)="elegirDestinoPorNombre(d)">{{ d }}</button>
+        </div>
+      </div>
+
+      <div class="campo">
+        <ion-item>
+          <ion-label position="stacked">Tipo de visita</ion-label>
+          <ion-select [(ngModel)]="tipo_visita" name="tipo_visita" required>
+            <ion-select-option value="visita">Visita</ion-select-option>
+            <ion-select-option value="delivery">Delivery</ion-select-option>
+            <ion-select-option value="trabajador">Trabajador</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
+
+    </div>
+
+    <!-- El condominio exige autorización previa: debe estar en ON para poder registrar -->
+    <div class="rv-autorizado" *ngIf="requiereAutorizado" [class.is-on]="autorizadoResponsable">
+      <ion-toggle [(ngModel)]="autorizadoResponsable" name="autorizado_responsable" labelPlacement="end" justify="start">
+        <span class="t-titulo">Autorizado</span>
+        <span class="t-nota">El responsable autorizó este ingreso, de palabra o por teléfono</span>
+      </ion-toggle>
+    </div>
+
+    <div class="sx-msg is-info" *ngIf="aviso">{{ aviso }}</div>
+    <div class="sx-msg" *ngIf="mensaje" [ngClass]="mensajeEsExito ? 'is-ok' : 'is-error'" role="status">{{ mensaje }}</div>
+
+    <div class="rv-acciones">
+      <ion-button type="button" fill="outline" color="medium" size="small" (click)="limpiar()" [disabled]="cargando">
+        Limpiar
+      </ion-button>
+      <ion-button type="submit" color="primary" class="btn-registrar"
+        [disabled]="cargando || (requiereAutorizado && !autorizadoResponsable)">
+        <ion-icon slot="start" name="log-in-outline"></ion-icon>
+        {{ cargando ? 'Registrando...' : 'Registrar ingreso' }}
+      </ion-button>
+    </div>
+  </form>
+</section>

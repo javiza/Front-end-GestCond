@@ -1,0 +1,106 @@
+// Formularios de "Mi cuenta", recuperación de contraseña y configuración de comunicaciones.
+
+.sx-form { display: flex; flex-direction: column; gap: 16px; }
+.sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+
+.sx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sx-field > span { font-size: 13.5px; font-weight: 600; color: var(--sentri-text); }
+.sx-field input,
+.sx-field select,
+.sx-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  font-size: 16px; // evita el zoom automático de iOS
+}
+.sx-field textarea { resize: vertical; }
+.sx-field input:focus,
+.sx-field select:focus,
+.sx-field textarea:focus {
+  outline: 0;
+  border-color: var(--sentri-blue);
+  box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15);
+}
+.sx-field input[readonly] { background: var(--sentri-paper); color: var(--sentri-muted); }
+.sx-field small, .sx-help { font-size: 13px; color: var(--sentri-muted); line-height: 1.45; }
+
+.sx-check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.sx-check input { width: 20px; height: 20px; flex: none; accent-color: var(--sentri-blue); }
+
+.sx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.sx-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--sentri-blue);
+  border-radius: var(--r-control);
+  background: var(--sentri-blue);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sx-btn:hover:not(:disabled) { background: var(--sentri-blue-600); }
+.sx-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.sx-btn.is-secondary { background: transparent; color: var(--sentri-muted); border: 1.5px solid var(--sentri-line-strong); }
+.sx-btn.is-secondary:hover:not(:disabled) { background: var(--sentri-paper); color: var(--sentri-text); }
+
+.sx-msg { padding: 12px 14px; border: 1px solid; border-radius: var(--r-control); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.sx-msg.is-ok { border-color: #b5e3c8; background: #eaf8f0; color: #0b6b36; }
+.sx-msg.is-error { border-color: #f3c1ca; background: #fdecef; color: #9d1c33; }
+.sx-msg.is-info { border-color: var(--sentri-line-strong); background: var(--sentri-blue-50); color: var(--sentri-text); }
+
+.sx-section { padding-top: 20px; border-top: 1px solid var(--sentri-line); }
+.sx-section h3 { margin: 0 0 4px; font-size: 1.1rem; }
+
+.sx-forgot { margin: -8px 0 16px; text-align: right; font-size: 14px; }
+.sx-forgot a { color: var(--sentri-blue); font-weight: 600; text-decoration: none; }
+.sx-forgot a:hover { text-decoration: underline; }
+
+// Botón "Mi cuenta" en el pie del menú lateral y en la barra superior
+.account-btn {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-control);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e4e9f6;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account-btn:hover { background: rgba(36, 87, 245, 0.25); }
+.account-btn ion-icon { font-size: 18px; }
+
+.topbar-account {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.topbar-account:hover { border-color: var(--sentri-blue); color: var(--sentri-blue-600); }
+.topbar-account ion-icon { font-size: 18px; }
+@media (max-width: 560px) {
+  .topbar .topbar-account span { display: none; }
+}

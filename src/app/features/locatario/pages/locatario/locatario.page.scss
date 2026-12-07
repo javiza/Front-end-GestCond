@@ -1,0 +1,22 @@
+/* Los estilos de la carcasa viven en src/styles/_shell.scss */
+
+.ingresos { margin-top: 16px; }
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding: 0 16px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.back-btn:hover { border-color: var(--sentri-blue); color: var(--sentri-blue); }
+.back-btn ion-icon { font-size: 18px; }

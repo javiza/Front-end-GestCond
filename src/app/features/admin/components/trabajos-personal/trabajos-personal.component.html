@@ -1,0 +1,174 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center">
+  <!-- FORMULARIO -->
+  <div class="formulario w-full max-w-lg">
+    <h3 class="text-xl font-semibold text-center w-full block">
+      Registro de Trabajos del Personal Interno
+    </h3>
+    <p class="form-intro">Describe el trabajo y asígnalo a una persona. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarTrabajo()" class="flex flex-col gap-3">
+      <ion-item>
+        <ion-icon name="construct-outline" slot="start" color="primary"></ion-icon>
+        <ion-input
+          label="Trabajo Realizado"
+          labelPlacement="stacked"
+          placeholder="Describe el trabajo"
+          [(ngModel)]="trabajo_realizado"
+          name="trabajo_realizado"
+          required
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-icon name="time-outline" slot="start" color="primary"></ion-icon>
+        <ion-input
+          label="Fecha Inicio"
+          labelPlacement="stacked"
+          [(ngModel)]="fecha_inicio"
+          name="fecha_inicio"
+          type="datetime-local"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-icon name="time-outline" slot="start" color="primary"></ion-icon>
+        <ion-input
+          label="Fecha Término"
+          labelPlacement="stacked"
+          [(ngModel)]="fecha_termino"
+          name="fecha_termino"
+          type="datetime-local"
+        ></ion-input>
+      </ion-item>
+
+      <!-- Selector de Personal Interno -->
+      <ion-item>
+        <ion-icon name="people-outline" slot="start" color="primary"></ion-icon>
+        <ion-select
+          label="Personal Interno"
+          labelPlacement="stacked"
+          [(ngModel)]="id_personal_interno"
+          name="id_personal_interno"
+          interface="popover"
+          placeholder="Selecciona personal"
+        >
+          <ion-select-option *ngFor="let p of personalInterno" [value]="p.id">
+            {{ p.nombre }} — {{ p.cargo }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-checkbox [(ngModel)]="notificar" name="notificar" labelPlacement="end" justify="start">
+          {{ id ? 'Volver a avisar al trabajador por WhatsApp' : 'Avisar al trabajador por WhatsApp' }}
+        </ion-checkbox>
+      </ion-item>
+
+      <!-- Botones -->
+      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- TABLA DE TRABAJOS -->
+    <app-lista-admin
+    id="tablaTrabajos"
+    titulo="Lista de Trabajos"
+    placeholder="Buscar trabajo o personal"
+    [texto]="busqueda"
+    [resultados]="trabajosFiltrados.length"
+    [total]="trabajos.length"
+    [hayFilas]="paginatedTrabajos.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay trabajos registrados.'"
+    anchoMax="max-w-6xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <ng-container ngProjectAs="[antesTabla]">
+<div class="flex flex-wrap gap-2 mb-4">
+      <button
+        type="button"
+        *ngFor="let e of estados"
+        class="chip-filtro border"
+        [class.activo]="filtroEstado === e.valor"
+        [ngClass]="e.clase"
+        (click)="cambiarFiltroEstado(e.valor)"
+      >
+        {{ e.etiqueta }}: {{ cuantos(e.valor) }}
+      </button>
+    </div>
+    </ng-container>
+    <table class="tabla-lista min-w-full text-sm">      
+        <thead>
+          <tr>
+            <th class="py-2 px-3">Trabajo Realizado</th>
+            <th class="py-2 px-3">Fecha Inicio</th>
+            <th class="py-2 px-3">Fecha Término</th>
+            <th class="py-2 px-3">Personal Interno</th>
+            <th class="py-2 px-3">Estado</th>
+            <th class="py-2 px-3">Observación del trabajador</th>
+            <th class="py-2 px-3">Aviso WhatsApp</th>
+            <th class="py-2 px-3">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let trabajo of paginatedTrabajos; let i = index"
+          >
+            <td class="py-2 px-3">{{ trabajo.trabajo_realizado }}</td>
+            <td class="py-2 px-3">
+              {{ trabajo.fecha_inicio | date: 'short' }}
+            </td>
+            <td class="py-2 px-3">
+              {{ trabajo.fecha_termino ? (trabajo.fecha_termino | date: 'short') : '-' }}
+            </td>
+            <td class="py-2 px-3">
+               {{ trabajo.personal_interno?.nombre || 'Sin asignar' }}
+            </td>
+            <td class="py-2 px-3">
+              <span class="px-2 py-1 rounded-full text-xs font-medium" [ngClass]="claseEstado(trabajo.estado)">
+                {{ etiquetaEstado(trabajo.estado) }}
+              </span>
+              <div *ngIf="trabajo.fecha_respuesta" class="text-xs text-gray-500 mt-1">
+                {{ trabajo.fecha_respuesta | date: 'short' }}
+              </div>
+            </td>
+            <td class="py-2 px-3 text-left max-w-xs whitespace-pre-line">
+              {{ trabajo.observacion_trabajador || '-' }}
+            </td>
+            <td class="py-2 px-3 text-xs">
+              <span [ngClass]="aviso(trabajo).clase">{{ aviso(trabajo).etiqueta }}</span>
+              <div *ngIf="trabajo.aviso_estado === 'FALLIDO' && trabajo.aviso_error" class="text-gray-500">
+                {{ trabajo.aviso_error }}
+              </div>
+              <div class="mt-1 flex flex-wrap gap-1" *ngIf="trabajo.personal_interno">
+                <button type="button" class="btn-accion" title="Reenviar aviso" (click)="reenviar(trabajo)">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Reenviar</span>
+                </button>
+                <a
+                  *ngIf="enlaceWhatsapp(trabajo) as link"
+                  [href]="link"
+                  target="_blank"
+                  rel="noopener"
+                  title="Avisar desde mi WhatsApp"
+                >
+                  <span class="btn-accion ok">
+                    <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon><span>WhatsApp</span>
+                  </span>
+                </a>
+              </div>
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" class="btn-accion" (click)="editarTrabajo(trabajo)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+              <button type="button" class="btn-accion peligro" (click)="eliminarTrabajo(trabajo)" aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+
+<div class="espaciador"></div>

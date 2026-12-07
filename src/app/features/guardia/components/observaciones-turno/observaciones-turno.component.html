@@ -1,0 +1,69 @@
+<div class="w-full text-sm text-gray-700 obs-contenedor">
+  <!-- Registro de auditoría: las observaciones solo se agregan; no se editan ni se eliminan -->
+  <div class="obs-layout">
+
+    <!-- Inicio y término: a un costado en pantallas anchas, arriba en pantallas angostas -->
+    <aside class="obs-extremos">
+      <div class="obs-extremo">
+        <span class="obs-extremo-titulo">Inicio del turno</span>
+        <time>{{ turno.fecha_hora_inicio | date : 'dd/MM/yyyy HH:mm' }}</time>
+        <p [class.recorte-obs]="recortada('inicio', turno.observacion_inicio)">{{ turno.observacion_inicio || '—' }}</p>
+        <button type="button" class="btn-ver-completo" *ngIf="resumido && esLarga(turno.observacion_inicio)" (click)="alternar('inicio')" [attr.aria-expanded]="estaAbierta('inicio')">{{ estaAbierta('inicio') ? 'Ver menos' : 'Ver completo' }}</button>
+      </div>
+
+      <div class="obs-extremo" *ngIf="turno.fecha_hora_termino || turno.observacion_termino">
+        <span class="obs-extremo-titulo">Término del turno</span>
+        <time>{{ turno.fecha_hora_termino | date : 'dd/MM/yyyy HH:mm' }}</time>
+        <p [class.recorte-obs]="recortada('termino', turno.observacion_termino)">{{ turno.observacion_termino || '—' }}</p>
+        <button type="button" class="btn-ver-completo" *ngIf="resumido && esLarga(turno.observacion_termino)" (click)="alternar('termino')" [attr.aria-expanded]="estaAbierta('termino')">{{ estaAbierta('termino') ? 'Ver menos' : 'Ver completo' }}</button>
+      </div>
+    </aside>
+
+    <!-- Observaciones durante el turno -->
+    <div class="obs-principal">
+      <!-- Búsqueda por fecha y hora -->
+      <div class="flex flex-wrap items-end gap-3 mb-4" *ngIf="turno.observaciones?.length">
+        <label class="flex flex-col text-xs text-gray-600 gap-1">
+          Fecha
+          <input type="date" [(ngModel)]="filtroFecha" name="filtroFecha" (change)="alFiltrar()" class="border rounded px-2 py-1 text-sm" />
+        </label>
+        <label class="flex flex-col text-xs text-gray-600 gap-1">
+          Desde la hora
+          <input type="time" [(ngModel)]="filtroHora" name="filtroHora" (change)="alFiltrar()" class="border rounded px-2 py-1 text-sm" />
+        </label>
+        <ion-button color="medium" size="small" (click)="limpiarFiltros()" *ngIf="hayFiltro">Limpiar</ion-button>
+        <span class="text-xs text-gray-500 ml-auto">{{ filtradas.length }} de {{ turno.observaciones?.length }} observaciones</span>
+      </div>
+
+      <ol class="linea-tiempo" *ngIf="paginadas.length">
+        <li *ngFor="let o of paginadas; trackBy: porObs">
+          <time>{{ o.fecha_hora | date : 'dd/MM/yyyy HH:mm' }}</time>
+          <p [class.recorte-obs]="recortada(o.id, o.observacion)">{{ o.observacion }}</p>
+          <small class="obs-autor" *ngIf="resumido && o.guardia?.nombre">Anotó: {{ o.guardia?.nombre }}</small>
+          <button type="button" class="btn-ver-completo" *ngIf="resumido && esLarga(o.observacion)" (click)="alternar(o.id)" [attr.aria-expanded]="estaAbierta(o.id)">{{ estaAbierta(o.id) ? 'Ver menos' : 'Ver completo' }}</button>
+        </li>
+      </ol>
+
+      <p class="vacio-obs" *ngIf="!turno.observaciones?.length">Aún no hay observaciones durante el turno.</p>
+      <p class="vacio-obs" *ngIf="turno.observaciones?.length && !filtradas.length">Ninguna observación coincide con la fecha u hora indicada.</p>
+
+      <div class="flex justify-center items-center gap-4 mt-4" *ngIf="totalPages > 1">
+        <ion-button fill="outline" size="small" (click)="prevPage()" [disabled]="currentPage === 1">Anterior</ion-button>
+        <span class="text-sm font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+        <ion-button fill="outline" size="small" (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</ion-button>
+      </div>
+    </div>
+  </div>
+
+  <p class="detalle-aviso">Las observaciones quedan registradas con su hora y no se pueden editar ni eliminar.</p>
+
+  <!-- Nueva observación -->
+  <form *ngIf="puedeAgregar" (ngSubmit)="agregar()" class="flex flex-col gap-2 mt-4">
+    <textarea [(ngModel)]="nueva" name="nueva" placeholder="Nueva observación del turno" aria-label="Nueva observación del turno" class="w-full border border-gray-300 rounded-lg p-3 bg-white text-gray-800" rows="3" maxlength="500"></textarea>
+    <ion-button type="submit" expand="block" [disabled]="guardando">
+      {{ guardando ? 'Guardando...' : 'Agregar observación' }}
+    </ion-button>
+  </form>
+
+  <p *ngIf="mensaje" class="text-center text-red-700 mt-2">{{ mensaje }}</p>
+</div>

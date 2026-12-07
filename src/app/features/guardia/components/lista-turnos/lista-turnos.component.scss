@@ -1,0 +1,26 @@
+/* Estilos compartidos de las listas: src/styles/_listas.scss */
+.badge-novedad {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff4de;
+  color: #8a4a06;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resumen-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.resumen-item {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px;
+  border: 1px solid var(--sentri-line); border-radius: var(--r-control); background: var(--sentri-paper);
+}
+.resumen-item b { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--sentri-text); }
+.resumen-item span { font-size: 12px; color: var(--sentri-muted); }
+.filtros-admin { display: flex; flex-wrap: wrap; gap: 12px; }
+.filtros-admin label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sentri-muted); }
+.filtros-admin select {
+  min-width: min(170px, 100%); max-width: 100%; padding: 7px 10px; border: 1px solid var(--sentri-line-strong); border-radius: var(--r-control);
+  background: var(--sentri-surface); color: var(--sentri-text); font-size: 14px;
+}

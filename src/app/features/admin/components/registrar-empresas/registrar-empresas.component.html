@@ -1,0 +1,126 @@
+<div
+  class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center"
+>
+  <!-- FORMULARIO -->
+  <div class="formulario w-full max-w-lg">
+    <h3
+      class="text-xl font-semibold text-center w-full block"
+    >
+      Registro de Empresas Contratistas
+    </h3>
+    <p class="form-intro">Completa los datos de la empresa contratista. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarEmpresa()" class="flex flex-col gap-3">
+      <ion-item>
+        <ion-label position="stacked">Nombre Encargado</ion-label>
+        <ion-input
+          [(ngModel)]="nombre_encargado"
+          name="nombre_encargado"
+          required
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Nombre Empresa</ion-label>
+        <ion-input
+          [(ngModel)]="nombre_empresa"
+          name="nombre_empresa"
+          required
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">RUT</ion-label>
+        <ion-input
+          [(ngModel)]="rut"
+          name="rut"
+          (ionInput)="onRutInput($event)"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Rubro</ion-label>
+        <ion-input [(ngModel)]="rubro" name="rubro"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Teléfono</ion-label>
+        <ion-input [(ngModel)]="telefono" name="telefono"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Email</ion-label>
+        <ion-input [(ngModel)]="email" name="email" type="email"></ion-input>
+      </ion-item>
+
+      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- TABLA -->
+    <app-lista-admin
+    id="tablaEmpresas"
+    titulo="Lista de Empresas Contratistas"
+    placeholder="Buscar empresa, RUT o rubro"
+    [texto]="busqueda"
+    [resultados]="empresasFiltradas.length"
+    [total]="empresas.length"
+    [hayFilas]="paginatedEmpresas.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay empresas registradas.'"
+    anchoMax="max-w-4xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <table class="tabla-lista min-w-full text-sm">      
+
+        <thead>
+          <tr>
+            <th class="py-2 px-3">Nombre Empresa</th>
+            <th class="py-2 px-3">RUT</th>
+            <th class="py-2 px-3">Encargado</th>
+            <th class="py-2 px-3">Rubro</th>
+            <th class="py-2 px-3">Teléfono</th>
+            <th class="py-2 px-3">Email</th>
+            <th class="py-2 px-3">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let e of paginatedEmpresas; let i = index"
+          >
+            <td class="py-2 px-3">
+              {{ e.nombre_empresa }}
+            </td>
+            <td class="py-2 px-3">
+              {{ e.rut || "-" }}
+            </td>
+
+            <td class="py-2 px-3">
+              {{ e.nombre_encargado }}
+            </td>
+            <td class="py-2 px-3">
+              {{ e.rubro || "-" }}
+            </td>
+            <td class="py-2 px-3">
+              {{ e.telefono || "-" }}
+            </td>
+            <td class="py-2 px-3">
+              {{ e.email || "-" }}
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" class="btn-accion" (click)="editarEmpresa(e)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+              <button type="button" class="btn-accion peligro"
+                (click)="eliminarEmpresa(e)"
+               aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+
+<div class="espaciador"></div>

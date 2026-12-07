@@ -1,0 +1,86 @@
+<div class="analytics">
+  <div class="analytics-body">
+    <header class="analytics-head">
+      <h2>Panel analítico</h2>
+      <p>Visitas y flujo de ingresos del condominio.</p>
+    </header>
+
+    <!-- FORMULARIO DE FILTROS -->
+    <form class="filters"
+      (ngSubmit)="aplicarFiltros()"
+    >
+      <!-- Fechas compactas -->
+      <div class="filter filter-date">
+        <label for="filtro-desde">Desde</label>
+        <input
+          id="filtro-desde"
+          class="filter-date-input"
+          type="date"
+          [(ngModel)]="filtro.desde"
+          [max]="filtro.hasta || null"
+          name="desde"
+        />
+      </div>
+
+      <div class="filter filter-date">
+        <label for="filtro-hasta">Hasta</label>
+        <input
+          id="filtro-hasta"
+          class="filter-date-input"
+          type="date"
+          [(ngModel)]="filtro.hasta"
+          [min]="filtro.desde || null"
+          name="hasta"
+        />
+      </div>
+
+      <!-- Tipo visita -->
+      <div class="filter">
+        <label>Tipo de Visita</label
+        >
+        <ion-input
+          [(ngModel)]="filtro.tipo_visita"
+          name="tipo_visita"
+          placeholder="Ej: visita"
+        ></ion-input>
+      </div>
+
+      <!-- Tipo vehículo -->
+      <div class="filter">
+        <label>Tipo de Vehículo</label
+        >
+        <ion-input
+          [(ngModel)]="filtro.tipo_vehiculo"
+          name="tipo_vehiculo"
+          placeholder="Ej: auto"
+        ></ion-input>
+      </div>
+
+      <!-- Botones -->
+      <div class="filter-actions">
+        <ion-button type="submit" color="primary" [disabled]="cargando">Filtrar</ion-button>
+        <ion-button color="medium" fill="outline" [disabled]="cargando" (click)="limpiarFiltros()"
+          >Limpiar</ion-button
+        >
+      </div>
+    </form>
+
+    <!-- GRÁFICOS -->
+    <div class="charts">
+      <app-tipo-visita-chart [data]="ingresosPorTipo"></app-tipo-visita-chart>
+
+      <app-promedio-estadia-chart
+        [data]="promedioEstadia"
+      ></app-promedio-estadia-chart>
+
+      <app-ingresos-hora-chart
+        [data]="ingresosPorHora"
+      ></app-ingresos-hora-chart>
+
+      <app-ingresos-diarios-chart
+        [data]="ingresosDiarios"
+      ></app-ingresos-diarios-chart>
+    </div>
+  </div>
+
+</div>

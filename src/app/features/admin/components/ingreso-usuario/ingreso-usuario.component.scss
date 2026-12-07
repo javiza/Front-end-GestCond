@@ -1,0 +1,49 @@
+.usuarios-page { display: flex; flex-direction: column; gap: 32px; }
+
+.card-header { margin-bottom: 16px; }
+.card-header h2, .card-header h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--sentri-text); }
+.card-header p { margin: 4px 0 0; font-size: 13.5px; color: var(--sentri-muted); }
+
+.table-card { padding-top: 28px; border-top: 1px solid var(--sentri-line); }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; max-width: 760px; }
+.form-grid > ion-item { margin: 0; --min-height: 52px; }
+.form-grid > .password-info, .form-grid > .rv-acciones { grid-column: 1 / -1; }
+.password-info { margin: 0; color: var(--sentri-muted); font-size: 12.5px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.rol-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sentri-blue-50);
+  color: var(--sentri-blue-600);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.actions { display: flex; gap: 8px; }
+
+/* Fichas para pantallas angostas (reemplazan a la tabla) */
+.mobile-cards { display: none; }
+.user-card {
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-card);
+  background: var(--sentri-surface);
+}
+.user-card p { margin: 4px 0; font-size: 14px; color: var(--sentri-muted); }
+.user-card p strong { color: var(--sentri-text); font-weight: 600; }
+.user-card .actions { margin-top: 12px; }
+.user-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.user-top h3 { margin: 0; font-size: 1.05rem; }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.pagination span { color: var(--sentri-muted); font-size: 14px; }
+
+@media (max-width: 768px) {
+  .desktop-table { display: none; }
+  .mobile-cards { display: block; }
+  .pagination { flex-direction: column; }
+}
