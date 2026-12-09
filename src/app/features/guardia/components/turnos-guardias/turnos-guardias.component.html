@@ -1,0 +1,120 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-6 items-center">
+  <h3 class="text-xl font-semibold mb-4 text-center">
+    Registro de Turnos de Guardia
+  </h3>
+
+  <!-- Mientras se consulta el turno no se muestra ningún formulario (evita el parpadeo) -->
+  <div *ngIf="cargandoTurnos || (turnoActivo && !asistenciaLista)" class="carga-turno" role="status" aria-live="polite">
+    <span class="carga-barra ancho-1"></span>
+    <span class="carga-barra ancho-2"></span>
+    <span class="carga-barra ancho-3"></span>
+    <span class="sr-only">Cargando turno…</span>
+  </div>
+
+  <ng-container *ngIf="!cargandoTurnos">
+  <!-- Formulario inicio turno -->
+  <form *ngIf="!turnoActivo" (ngSubmit)="iniciarTurno()" class="flex flex-col gap-3 w-full">
+    
+   
+    <!-- Guardia a cargo: quien hace todos los registros del turno -->
+    <ion-item *ngIf="esGuardia">
+      <ion-label>
+        <p>Guardia a cargo</p>
+        <h3>{{ nombreEncargado }}</h3>
+      </ion-label>
+    </ion-item>
+
+    <ion-item *ngIf="!esGuardia">
+      <ion-label position="stacked">Guardia a cargo</ion-label>
+      <ion-select [(ngModel)]="id_guardia" (ionChange)="alCambiarEncargado()" name="id_guardia" required>
+        <ion-select-option *ngFor="let g of guardias" [value]="g.id">{{ g.nombre }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <!-- Otros guardias que acompañan el turno (no registran nada) -->
+    <ion-item>
+      <ion-label position="stacked">Guardias que te acompañan (hacen ronda)</ion-label>
+      <ion-select [(ngModel)]="ids_apoyo" name="ids_apoyo" [multiple]="true" placeholder="Ninguno">
+        <ion-select-option *ngFor="let g of guardiasDisponibles" [value]="g.id" [disabled]="!!ocupadoCon(g.id!)">{{ g.nombre }}{{ ocupadoCon(g.id!) ? ' (' + ocupadoCon(g.id!) + ')' : '' }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item *ngIf="porterias.length">
+      <ion-label position="stacked">Portería (opcional)</ion-label>
+      <ion-select [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería">
+        <ion-select-option *ngFor="let p of porterias" [value]="p.id">{{ p.nombre }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Observación de inicio</ion-label>
+      <ion-input [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
+    </ion-item>
+
+    <p class="text-xs text-gray-500">
+      Si un guardia llega más tarde, se retira antes o no asiste, lo registras aquí mismo después de iniciar el turno:
+      queda en un historial que no se puede modificar, con un compañero como responsable.
+    </p>
+
+    <ion-button expand="block" type="submit" [disabled]="cargando">
+      {{ cargando ? 'Registrando...' : 'Iniciar Turno' }}
+    </ion-button>
+  </form>
+
+  <!-- Todo el bloque del turno en curso aparece junto, cuando la asistencia ya cargó -->
+  <div *ngIf="turnoActivo" class="w-full flex flex-col gap-6" [hidden]="!asistenciaLista">
+  <!-- Asistencia: llegadas tardías, salidas anticipadas y compañero responsable (historial inalterable) -->
+  <div class="w-full">
+    <app-asistencia-turno
+      [turnoId]="turnoActivo.id!"
+      [puedeRegistrar]="true"
+      [esAdmin]="!esGuardia"
+      (cambio)="alCambiarObservaciones()"
+      (cargado)="asistenciaLista = true"
+    ></app-asistencia-turno>
+  </div>
+
+  <!-- Pasar el cargo de responsable a otro guardia presente -->
+  <section class="w-full flex flex-col gap-3">
+    <h4 class="font-semibold">Pasar el cargo</h4>
+    <p class="text-xs text-gray-500" *ngIf="!candidatosRelevo.length">Cuando haya otro guardia presente en el turno podrás pasarle el cargo de responsable.</p>
+    <ng-container *ngIf="candidatosRelevo.length">
+      <ion-item>
+        <ion-label position="stacked">Queda a cargo</ion-label>
+        <ion-select [(ngModel)]="id_relevo" name="id_relevo" placeholder="Selecciona">
+          <ion-select-option *ngFor="let g of candidatosRelevo" [value]="g.id">{{ g.nombre }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-button expand="block" fill="outline" (click)="traspasar()" [disabled]="cargando || !id_relevo">Pasar el cargo</ion-button>
+    </ng-container>
+  </section>
+
+  <!-- Formulario cierre turno -->
+  <form (ngSubmit)="cerrarTurno()" class="flex flex-col gap-3 w-full">
+    <p class="text-sm text-gray-700 text-center">
+      Guardia a cargo: <strong>{{ turnoActivo.guardia?.nombre }}</strong>
+      <ng-container *ngIf="turnoActivo.guardias_apoyo?.length">
+        <br />Ronda:
+        <span *ngFor="let g of turnoActivo.guardias_apoyo; let last = last">{{ g.nombre }}{{ last ? '' : ', ' }}</span>
+      </ng-container>
+    </p>
+    <ion-item>
+      <ion-label position="stacked">Observación de término</ion-label>
+      <ion-input [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" color="danger" type="submit" [disabled]="cargando">
+      {{ cargando ? 'Cerrando...' : 'Cerrar Turno' }}
+    </ion-button>
+  </form>
+  </div>
+
+  </ng-container>
+
+  <!-- Mensaje -->
+  <div *ngIf="mensaje" class="text-center text-sm text-gray-600 mt-2">
+    {{ mensaje }}
+  </div>
+</div>
+
+<div class="espaciador"></div>

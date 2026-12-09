@@ -1,0 +1,142 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center">
+  <div class="formulario w-full max-w-lg">
+    <h3 class="text-xl font-semibold text-center w-full block">
+      Registro de Guardias
+    </h3>
+    <p class="form-intro">Completa los datos del guardia. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarGuardia()" class="flex flex-col gap-3">
+      <ion-item>
+        <ion-label position="stacked">Nombre</ion-label>
+        <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">RUT</ion-label>
+        <ion-input [(ngModel)]="rut" name="rut" (ionInput)="onRutInput($event)" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Teléfono</ion-label>
+        <ion-input [(ngModel)]="telefono" name="telefono"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Correo Electrónico</ion-label>
+        <ion-input [(ngModel)]="email" name="email"></ion-input>
+      </ion-item>
+
+      <ion-item>
+  <ion-label position="stacked">Empresa Contratista</ion-label>
+  <ion-select
+    [(ngModel)]="id_empresa_contratista"
+    name="id_empresa_contratista"
+    interface="popover"
+  >
+    <ion-select-option [value]="null">
+      Sin empresa
+    </ion-select-option>
+
+    <ion-select-option *ngFor="let e of empresas" [value]="e.id">
+      {{ e.nombre_empresa }}
+    </ion-select-option>
+  </ion-select>
+</ion-item>
+
+      <!-- Solo al editar: un guardia nuevo siempre queda activo -->
+      <ion-item lines="none" *ngIf="id">
+        <ion-toggle [(ngModel)]="activo" name="activo" justify="space-between">
+          <div style="white-space: normal">
+            Activo: {{ activo ? 'Sí' : 'No' }}
+          </div>
+        </ion-toggle>
+      </ion-item>
+
+      <!-- Acceso a la app: se puede habilitar al registrar o al editar -->
+      <p *ngIf="tieneAcceso" class="text-sm text-gray-600 px-2">
+        Este guardia tiene acceso a la app. Los cambios de nombre, RUT, correo y estado
+        también se aplican a su acceso.
+      </p>
+
+      <ion-item lines="none" *ngIf="!tieneAcceso">
+        <ion-toggle [(ngModel)]="habilitarSesion" name="habilitarSesion" justify="space-between">
+          <div style="white-space: normal">
+            Habilitar sesión de guardia
+            <small class="block text-gray-500">Podrá iniciar sesión para registrar visitas, rondas y turnos.</small>
+          </div>
+        </ion-toggle>
+      </ion-item>
+
+      <ng-container *ngIf="tieneAcceso || habilitarSesion">
+        <ion-item>
+          <ion-label position="stacked">
+            {{ tieneAcceso ? 'Nueva contraseña (opcional)' : 'Contraseña de la sesión' }}
+          </ion-label>
+          <ion-input
+            [type]="verPassword ? 'text' : 'password'"
+            [(ngModel)]="passwordSesion"
+            name="passwordSesion"
+            autocomplete="new-password"
+          ></ion-input>
+          <ion-button fill="clear" slot="end" type="button" (click)="verPassword = !verPassword">
+            {{ verPassword ? 'Ocultar' : 'Ver' }}
+          </ion-button>
+        </ion-item>
+        <p class="text-xs text-gray-500 px-2">
+          Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo. Su usuario será el correo indicado arriba.
+        </p>
+      </ng-container>
+
+      <app-form-acciones [editando]="!!id" [deshabilitado]="guardando" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+    <app-lista-admin
+    id="tablaGuardias"
+    titulo="Lista de Guardias Registrados"
+    placeholder="Buscar nombre, RUT o email"
+    [texto]="busqueda"
+    [resultados]="guardiasFiltrados.length"
+    [total]="guardiasList.length"
+    [hayFilas]="paginatedGuardias.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay registros de guardias.'"
+    anchoMax="max-w-4xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <table class="tabla-lista min-w-full text-sm">      
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>RUT</th>
+            <th>Teléfono</th>
+            <th>Email</th>
+            <th>Empresa</th>
+            <th>Activo</th>
+            <th>Acceso app</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let g of paginatedGuardias; let i = index">
+            <td>{{ g.nombre }}</td>
+            <td>{{ g.rut }}</td>
+            <td>{{ g.telefono || '-' }}</td>
+            <td>{{ g.email || '-' }}</td>
+            <td>{{ g.empresaContratista?.nombre_empresa || '-' }}</td>
+            <td><span class="etiqueta-estado" [ngClass]="g.activo ? 'ok' : 'neutro'">{{ g.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td>{{ accesos.has(g.id) ? (accesos.get(g.id) ? 'Sí' : 'Desactivado') : 'No' }}</td>
+            <td>
+              <button type="button" class="btn-accion" (click)="editarGuardia(g)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+              <button type="button" class="btn-accion peligro" (click)="eliminarGuardia(g)" aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+<div class="espaciador"></div>

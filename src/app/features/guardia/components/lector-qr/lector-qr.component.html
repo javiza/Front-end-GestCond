@@ -1,0 +1,78 @@
+<section class="lq">
+  <header class="lq-head">
+    <div>
+      <h3>Escanear código QR</h3>
+      <p>Para visitas con autorización anticipada del residente.</p>
+    </div>
+    <div class="lq-botones">
+      <ion-button size="small" color="primary" (click)="iniciarCamara()" [disabled]="camaraActiva || !!visita || confirmando">
+        <ion-icon slot="start" name="qr-code-outline"></ion-icon>
+        Iniciar escáner
+      </ion-button>
+      <ion-button size="small" fill="outline" color="danger" (click)="detenerCamara()" [disabled]="!camaraActiva">
+        Detener
+      </ion-button>
+    </div>
+  </header>
+
+  <!-- Vista de cámara -->
+  <video id="video" width="320" height="240" class="lq-video" *ngIf="camaraActiva"></video>
+  <p class="lq-vacio" *ngIf="!camaraActiva && !visita && !ingresado && !mensaje && !error">Presiona "Iniciar escáner" para leer un código.</p>
+
+  <div class="sx-msg is-info" *ngIf="mensaje" aria-live="polite">{{ mensaje }}</div>
+  <div class="sx-msg is-error" *ngIf="error" role="alert">{{ error }}</div>
+
+  <!-- Ingreso confirmado -->
+  <div *ngIf="ingresado" class="rounded-md border border-green-500 bg-green-50 p-4" role="status">
+    <p class="font-semibold text-green-800">Ingreso registrado en el sistema</p>
+    <p class="text-gray-800">
+      {{ ingresado.nombre }} · {{ ingresado.personas }} {{ ingresado.personas === 1 ? 'persona' : 'personas' }}
+    </p>
+    <ion-button class="mt-2" size="small" (click)="reintentar()">Escanear otro código</ion-button>
+  </div>
+
+  <!-- Paso previo: quiénes ingresan (aún no se registra nada) -->
+  <section *ngIf="visita" class="rounded-md border p-4 space-y-3"
+           [ngClass]="visita.puede_ingresar ? 'border-blue-400 bg-blue-50' : 'border-red-400 bg-red-50'">
+    <header class="flex flex-wrap items-center justify-between gap-2">
+      <h4 class="m-0 text-lg font-bold text-gray-900">Visita programada</h4>
+      <span class="rounded-full bg-[#001b87] px-3 py-1 text-xs font-bold text-white">
+        {{ visita.total_personas }} {{ visita.total_personas === 1 ? 'persona' : 'personas' }}
+      </span>
+    </header>
+
+    <p *ngIf="visita.aviso" class="m-0 rounded bg-white p-2 text-sm font-semibold text-red-700" role="alert">{{ visita.aviso }}</p>
+
+    <div>
+      <p class="m-0 text-sm font-semibold text-gray-700">Personas que ingresan</p>
+      <ul class="m-0 mt-1 list-none p-0 text-gray-900">
+        <li>
+          <strong>{{ visita.nombre_visita }}</strong>
+          <span *ngIf="visita.rut"> · RUT {{ visita.rut }}</span>
+          <span class="ml-1 text-xs text-gray-500">(principal)</span>
+        </li>
+        <li *ngFor="let a of visita.acompanantes">
+          {{ a.nombre }}<span *ngIf="a.rut"> · RUT {{ a.rut }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-gray-800">
+      <ng-container *ngIf="horario"><dt class="text-gray-500">Horario</dt><dd class="m-0 font-semibold">{{ horario }}</dd></ng-container>
+      <dt class="text-gray-500">Tipo</dt><dd class="m-0 capitalize">{{ visita.tipo_visita }}</dd>
+      <ng-container *ngIf="visita.tipo_vehiculo || visita.patente">
+        <dt class="text-gray-500">Vehículo</dt><dd class="m-0 capitalize">{{ visita.tipo_vehiculo }} {{ visita.patente }}</dd>
+      </ng-container>
+      <ng-container *ngIf="visita.lugar_destino"><dt class="text-gray-500">Destino</dt><dd class="m-0">{{ visita.lugar_destino }}</dd></ng-container>
+      <ng-container *ngIf="visita.autorizado_por"><dt class="text-gray-500">Autorizado por</dt><dd class="m-0">{{ visita.autorizado_por }}</dd></ng-container>
+      <dt class="text-gray-500">Motivo</dt><dd class="m-0">{{ visita.motivo || 'Sin motivo registrado' }}</dd>
+    </dl>
+
+    <div class="flex flex-wrap gap-2">
+      <ion-button color="success" (click)="confirmar()" [disabled]="!visita.puede_ingresar || confirmando">
+        {{ confirmando ? 'Registrando...' : 'Confirmar ingreso' }}
+      </ion-button>
+      <ion-button fill="outline" color="medium" (click)="cancelar()" [disabled]="confirmando">Cancelar</ion-button>
+    </div>
+  </section>
+</section>

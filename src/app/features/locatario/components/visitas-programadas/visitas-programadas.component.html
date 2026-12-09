@@ -1,0 +1,130 @@
+<header class="encabezado">
+  <div>
+    <h2 class="titulo">Visitas programadas</h2>
+    <p class="resumen">
+      {{ pendientes }} {{ pendientes === 1 ? 'código pendiente' : 'códigos pendientes' }} de ingreso
+    </p>
+  </div>
+  <ion-button fill="outline" size="small" (click)="cargar()">Actualizar</ion-button>
+</header>
+
+<div class="filtros" role="tablist" aria-label="Filtrar códigos">
+  <button type="button" role="tab" [class.activo]="filtro === 'pendientes'" (click)="filtro = 'pendientes'">Pendientes</button>
+  <button type="button" role="tab" [class.activo]="filtro === 'usadas'" (click)="filtro = 'usadas'">Ya ingresaron</button>
+  <button type="button" role="tab" [class.activo]="filtro === 'no_ingresaron'" (click)="filtro = 'no_ingresaron'">
+    No ingresaron<span class="n" *ngIf="noIngresaron"> {{ noIngresaron }}</span>
+  </button>
+  <button type="button" role="tab" [class.activo]="filtro === 'todas'" (click)="filtro = 'todas'">Todas</button>
+</div>
+
+<div class="estado" *ngIf="cargando" role="status"><ion-spinner name="crescent"></ion-spinner></div>
+<p class="error" *ngIf="mensaje" role="alert">{{ mensaje }}</p>
+<p class="vacio" *ngIf="!cargando && !mensaje && !visibles.length">
+  {{ filtro === 'pendientes' ? 'No tienes visitas pendientes.' : 'No hay códigos para mostrar.' }}
+</p>
+
+<div class="lista">
+  <article class="ficha" *ngFor="let a of visibles; trackBy: trackId" [class.usada]="estado(a) !== 'pendiente'" [class.vencida]="estado(a) === 'no_ingreso'">
+    <header>
+      <h3>{{ a.nombre_visita }}</h3>
+      <div class="etiquetas">
+        <span class="etiqueta" [class.ok]="estado(a) === 'ingreso'" [class.pend]="estado(a) === 'pendiente'" [class.venc]="estado(a) === 'no_ingreso'">{{ textoEstado(a) }}</span>
+        <span class="etiqueta tipo" *ngIf="a.tipo_visita">{{ a.tipo_visita }}</span>
+        <span class="etiqueta" *ngIf="personas(a) > 1">{{ personas(a) }} personas</span>
+      </div>
+    </header>
+
+    <dl *ngIf="edicion?.id !== a.id">
+      <ng-container *ngIf="a.llegada_desde"><dt>Llegada</dt><dd class="horario">{{ textoHorario(a.llegada_desde, a.llegada_hasta) }}</dd></ng-container>
+      <ng-container *ngIf="a.rut"><dt>RUT</dt><dd>{{ a.rut }}</dd></ng-container>
+      <ng-container *ngIf="a.tipo_vehiculo">
+        <dt>Vehículo</dt>
+        <dd class="tipo">{{ a.tipo_vehiculo }}<span *ngIf="a.patente"> · {{ a.patente }}</span></dd>
+      </ng-container>
+      <ng-container *ngIf="a.lugar_destino"><dt>Destino</dt><dd>{{ a.lugar_destino }}</dd></ng-container>
+      <ng-container *ngIf="a.motivo"><dt>Motivo</dt><dd>{{ a.motivo }}</dd></ng-container>
+      <ng-container *ngIf="a.fecha_hora"><dt>Creado</dt><dd>{{ a.fecha_hora | date: 'dd/MM/yyyy HH:mm' }}</dd></ng-container>
+    </dl>
+
+    <div class="acompanantes" *ngIf="edicion?.id !== a.id && a.acompanantes?.length">
+      <strong>También vienen</strong>
+      <ul>
+        <li *ngFor="let p of a.acompanantes">{{ p.nombre }}<span *ngIf="p.rut"> · {{ p.rut }}</span></li>
+      </ul>
+    </div>
+
+    <!-- Edición (solo mientras no haya ingresado) -->
+    <form class="edicion" *ngIf="edicion && edicion.id === a.id" (ngSubmit)="guardarEdicion()">
+      <label>Nombre
+        <input name="nombre" [(ngModel)]="edicion.nombre" maxlength="100" autocomplete="off" />
+      </label>
+      <label>RUT (opcional)
+        <input name="rut" [ngModel]="edicion.rut" (input)="onRut('rut', $event)" maxlength="12" placeholder="12.345.678-9" autocomplete="off" />
+      </label>
+      <label>Tipo de visita
+        <select name="tipo" [(ngModel)]="edicion.tipo_visita">
+          <option *ngFor="let t of tiposVisita" [value]="t.valor">{{ t.texto }}</option>
+        </select>
+      </label>
+      <label>Tipo de vehículo
+        <select name="vehiculo" [(ngModel)]="edicion.tipo_vehiculo">
+          <option value="">Sin vehículo</option>
+          <option *ngFor="let t of tiposVehiculo" [value]="t.valor">{{ t.texto }}</option>
+        </select>
+      </label>
+      <label *ngIf="pedirPatente">Patente (opcional)
+        <input name="patente" [(ngModel)]="edicion.patente" maxlength="10" autocomplete="off" style="text-transform: uppercase" />
+      </label>
+      <label>Fecha de llegada
+        <input type="date" name="fecha" [(ngModel)]="edicion.fecha" [attr.min]="hoy" [attr.max]="maxFecha" />
+      </label>
+      <div class="par">
+        <label>Desde las
+          <input type="time" name="desde" [(ngModel)]="edicion.desde" />
+        </label>
+        <label>Hasta las
+          <input type="time" name="hasta" [(ngModel)]="edicion.hasta" />
+        </label>
+      </div>
+      <label>Motivo (opcional)
+        <textarea name="motivo" rows="2" [(ngModel)]="edicion.motivo"></textarea>
+      </label>
+
+      <fieldset class="adicionales">
+        <legend>Otras personas que vienen</legend>
+        <p class="vacio" *ngIf="!edicion.acompanantes.length">Nadie más por ahora.</p>
+        <ul>
+          <li *ngFor="let p of edicion.acompanantes">
+            <span>{{ p.nombre }}<span *ngIf="p.rut"> · {{ p.rut }}</span></span>
+            <button type="button" class="btn chico peligro" (click)="quitarAcompanante(p)" [disabled]="guardando">Quitar</button>
+          </li>
+        </ul>
+        <div class="nueva">
+          <input name="nuevoNombre" [(ngModel)]="edicion.nuevoNombre" placeholder="Nombre" maxlength="100" autocomplete="off" />
+          <input name="nuevoRut" [ngModel]="edicion.nuevoRut" (input)="onRut('nuevoRut', $event)" placeholder="RUT (opcional)" maxlength="12" autocomplete="off" />
+          <button type="button" class="btn chico" (click)="agregarAcompanante()" [disabled]="guardando">+ Agregar</button>
+        </div>
+      </fieldset>
+
+      <p class="error" *ngIf="errorEdicion" role="alert">{{ errorEdicion }}</p>
+      <div class="acciones">
+        <button type="submit" class="btn primario" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Guardar cambios' }}</button>
+        <button type="button" class="btn" (click)="cancelarEdicion()" [disabled]="guardando">Cancelar</button>
+      </div>
+    </form>
+
+    <p class="aviso-vencida" *ngIf="estado(a) === 'no_ingreso' && edicion?.id !== a.id">
+      Pasó el día de la visita y no ingresó al condominio. Si aún viene, reprograma una nueva fecha y hora.
+    </p>
+    <div class="acciones" *ngIf="estado(a) !== 'ingreso' && edicion?.id !== a.id">
+      <button type="button" class="btn" (click)="editar(a)">{{ estado(a) === 'no_ingreso' ? 'Reprogramar' : 'Editar' }}</button>
+      <button type="button" class="btn peligro" [disabled]="guardando" (click)="eliminar(a)">Eliminar</button>
+      <button type="button" class="btn" *ngIf="estado(a) === 'pendiente'" (click)="verQr(a)">{{ abierta === a.id ? 'Ocultar QR' : 'Ver QR' }}</button>
+      <button type="button" class="btn" *ngIf="abierta === a.id" (click)="descargar(a)">Descargar</button>
+    </div>
+    <div class="qr" *ngIf="abierta === a.id">
+      <img [src]="qrUrl" alt="Código QR de {{ a.nombre_visita }}" />
+      <code>{{ a.codigo_qr }}</code>
+    </div>
+  </article>
+</div>

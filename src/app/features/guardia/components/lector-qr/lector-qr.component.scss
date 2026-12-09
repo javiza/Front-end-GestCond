@@ -1,0 +1,20 @@
+/* Escanear QR · mismo sistema de diseño SENTRI */
+:host { display: block; }
+
+.lq { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--sentri-line); }
+
+.lq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--sentri-text); }
+  p { margin: 4px 0 0; font-size: 13.5px; color: var(--sentri-muted); }
+}
+
+.lq-botones { display: flex; gap: 8px; ion-button { margin: 0; } }
+
+.lq-video { max-width: 100%; border: 1px solid var(--sentri-line-strong); border-radius: var(--r-card); }
+.lq-vacio { margin: 0; font-size: 13.5px; color: var(--sentri-muted); }

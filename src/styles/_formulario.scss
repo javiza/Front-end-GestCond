@@ -1,0 +1,196 @@
+// Patrón de formulario SENTRI.
+// Referencia: «Registrar visita» de la sesión del guardia (registro-visitas.component.scss).
+// Aquí se aplica el mismo diseño a los formularios heredados (.formulario > form) sin reescribir cada plantilla:
+// título a la izquierda, campos en dos columnas (una en móvil), avisos a todo el ancho,
+// interruptores en caja y acciones compactas a la derecha.
+
+.content-card .formulario { max-width: 760px; }
+
+.content-card .formulario > h3 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.content-card .formulario > form,
+.content-card form.flex-col {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: row; // anula la utilidad heredada .flex-col
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 16px;
+
+  > ion-item {
+    flex: 1 1 calc(50% - 8px);
+    min-width: min(240px, 100%);
+    margin: 0;
+    --min-height: 52px;
+    --padding-start: 14px;
+  }
+
+  // Avisos y textos de ayuda
+  > p {
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--sentri-muted);
+  }
+
+  // Campos de texto largo ocupan todo el ancho
+  > ion-item:has(ion-textarea) { flex-basis: 100%; }
+
+  // Interruptores: caja suave, igual que «Autorizado» en Registrar visita
+  > ion-item[lines='none'] {
+    flex: 1 1 100%;
+    --background: var(--sentri-paper);
+    --padding-top: 4px;
+    --padding-bottom: 4px;
+    ion-toggle { font-size: 14.5px; font-weight: 600; color: var(--sentri-text); --track-background-checked: var(--sentri-ok); }
+    small { font-weight: 400; font-size: 12.5px; color: var(--sentri-muted); }
+  }
+
+  // Acciones: compactas y a la derecha; el botón principal queda al final
+  > ion-button {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    order: 99;
+    margin-left: auto;
+    min-height: 40px;
+    --padding-start: 18px;
+    --padding-end: 18px;
+  }
+  > ion-button[color='medium'] { order: 98; }
+  > ion-button[type='submit']:has(~ ion-button[color='medium']) { margin-left: 0; }
+  > ion-button[color='medium'] {
+    margin-left: auto;
+    --background: transparent;
+    --color: var(--sentri-muted);
+    --border-color: var(--sentri-line-strong);
+    --border-width: 1.5px;
+    --border-style: solid;
+  }
+}
+
+// Bloques secundarios (p. ej. carga masiva desde Excel) con el mismo lenguaje de tarjeta
+.content-card .border.border-gray-300.rounded-lg {
+  border-color: var(--sentri-line);
+  border-radius: var(--r-card);
+  background: var(--sentri-paper);
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Elementos compartidos con «Registrar visita» (sesión del guardia)
+// ---------------------------------------------------------------------------------------------
+
+// Cabecera de formulario: título + descripción corta
+.rv { display: flex; flex-direction: column; gap: 16px; }
+.rv-head {
+  h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--sentri-text); }
+  p { margin: 4px 0 0; font-size: 13.5px; color: var(--sentri-muted); }
+}
+.rv-form { display: flex; flex-direction: column; gap: 16px; }
+.rv-bloque { padding: 14px 16px; border: 1px solid var(--sentri-line); border-radius: var(--r-card); background: var(--sentri-paper); }
+.content-card .formulario > .form-intro,
+.content-card .form-intro { margin: 0 0 16px; font-size: 13.5px; color: var(--sentri-muted); text-align: left; }
+.content-card .formulario > h3:has(+ .form-intro) { margin-bottom: 4px; }
+
+// Barra de acciones: línea superior, botones compactos a la derecha
+.rv-acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sentri-line);
+
+  ion-button { margin: 0; }
+  ion-button:not([size='small']) { min-height: 40px; --padding-start: 18px; --padding-end: 18px; }
+}
+.content-card .formulario > form > .rv-acciones { flex: 1 1 100%; margin-top: 2px; }
+@media (max-width: 420px) {
+  .rv-acciones { justify-content: stretch; ion-button { flex: 1; } }
+}
+
+// Pestañas (segmentado) en el azul SENTRI
+.sx-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-paper);
+
+  button {
+    min-height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sentri-muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    &:hover { color: var(--sentri-text); }
+    &.activo { background: var(--sentri-blue); color: #fff; }
+  }
+}
+
+// Filtros en forma de chip (resumen por estado)
+.chip-filtro {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow .15s;
+  &:hover { box-shadow: 0 0 0 2px var(--sentri-line-strong); }
+  &.activo { box-shadow: 0 0 0 2px var(--sentri-blue); }
+}
+
+// Campos nativos (fechas, archivos) con la misma forma que los campos de «Registrar visita»
+.content-card input[type='date'],
+.content-card input[type='datetime-local'] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  &:focus { outline: 0; border-color: var(--sentri-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
+}
+.content-card input[type='file'] { font-size: 13.5px; color: var(--sentri-muted); }
+.content-card input[type='file']::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  color: var(--sentri-text);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// Fila editable (porterías)
+.fila-fila, .fila-edicion { display: flex; align-items: center; gap: 10px; }
+.fila-edicion { margin-bottom: 10px; ion-item { flex: 1; } }
+.item-sin-margen { margin: 0; }
+
+.content-card input[type='date'] { min-width: 0; flex: 1 1 140px; }
+.content-card input[type='file'] { max-width: 100%; }

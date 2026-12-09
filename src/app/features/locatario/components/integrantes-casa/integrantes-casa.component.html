@@ -1,0 +1,152 @@
+<h2 class="titulo">{{ 'Integrantes de mi casa' | unidad }}</h2>
+
+<div class="estado" *ngIf="cargando" role="status">
+  <ion-spinner name="crescent"></ion-spinner>
+  <span>Cargando...</span>
+</div>
+
+<div class="estado" *ngIf="!cargando && mensaje" role="alert">
+  <p class="error">{{ mensaje | unidad }}</p>
+  <ion-button fill="outline" *ngIf="reintentable" (click)="cargar()">Reintentar</ion-button>
+</div>
+
+<ng-container *ngIf="!cargando && datos">
+  <p class="resumen">
+    <strong>{{ datos.casa.direccion }}</strong>
+    · {{ datos.integrantes.length }} {{ datos.integrantes.length === 1 ? 'integrante' : 'integrantes' }}
+    · {{ totalVehiculos }} {{ totalVehiculos === 1 ? 'vehículo' : 'vehículos' }}
+  </p>
+
+  <div class="barra">
+    <button type="button" class="btn" (click)="agregarPersona('familiar')" [disabled]="guardando">+ Residente</button>
+  </div>
+
+  <p class="aviso" *ngIf="aviso" role="status" [class.aviso-error]="avisoError">{{ aviso }}</p>
+
+  <!-- Formulario de residente / familiar -->
+  <form class="panel" *ngIf="panel?.modo === 'persona'" (ngSubmit)="guardarPersona()">
+    <h3>{{ tituloPanel }}</h3>
+    <div class="campos">
+      <label>
+        Nombre
+        <input name="nombre" [(ngModel)]="nombre" maxlength="100" required autocomplete="off" />
+      </label>
+      <label>
+        RUT{{ panelTipo === 'familiar' ? ' (opcional)' : '' }}
+        <input name="rut" [(ngModel)]="rut" maxlength="12" placeholder="12345678-9" autocomplete="off" />
+      </label>
+      <label>
+        Correo{{ panelTipo === 'familiar' ? ' (opcional)' : '' }}
+        <input name="email" type="email" [(ngModel)]="email" maxlength="100" autocomplete="off" />
+      </label>
+      <label>
+        Teléfono (opcional)
+        <input name="telefono" type="tel" [(ngModel)]="telefono" maxlength="20" autocomplete="off" />
+      </label>
+      <label *ngIf="panelTipo === 'familiar'">
+        Relación (opcional)
+        <input name="parentesco" [(ngModel)]="parentesco" maxlength="50" placeholder="Hijo, cónyuge, amigo..." />
+      </label>
+    </div>
+    <p class="error" *ngIf="errorForm" role="alert">{{ errorForm }}</p>
+    <div class="acciones">
+      <button type="submit" class="btn primario" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : panelEditando ? 'Guardar cambios' : 'Agregar' }}
+      </button>
+      <button type="button" class="btn" (click)="cerrarPanel()" [disabled]="guardando">Cancelar</button>
+    </div>
+  </form>
+
+  <!-- Formulario de vehículo -->
+  <div class="panel-vehiculo" *ngIf="panel?.modo === 'vehiculo'">
+    <app-vehiculo-form
+      [vehiculo]="vehiculoEditando"
+      [duenos]="duenos"
+      [duenoInicial]="duenoInicialVehiculo"
+      [guardando]="guardando"
+      [error]="errorForm"
+      (guardar)="guardarVehiculo($event)"
+      (cancelar)="cerrarPanel()"
+    ></app-vehiculo-form>
+  </div>
+
+  <div class="lista">
+    <article class="ficha" *ngFor="let i of datos.integrantes; trackBy: clave" [class.propia]="i.es_yo">
+      <header>
+        <h3>{{ i.nombre }}</h3>
+        <div class="etiquetas">
+          <span class="etiqueta destacada" *ngIf="i.es_yo">Tú</span>
+          <span class="etiqueta">Residente</span>
+          <span class="etiqueta" *ngIf="i.tipo === 'familiar' && i.parentesco">{{ i.parentesco }}</span>
+          <span class="etiqueta" *ngIf="i.es_dueno">Dueño</span>
+        </div>
+      </header>
+
+      <dl>
+        <dt>RUT</dt>
+        <dd>{{ i.rut || 'No registrado' }}</dd>
+
+        <dt>Teléfono</dt>
+        <dd>
+          <a *ngIf="i.telefono; else sinDato" [href]="'tel:' + i.telefono">{{ i.telefono }}</a>
+        </dd>
+
+        <dt>Correo</dt>
+        <dd>
+          <a *ngIf="i.email; else sinDato" [href]="'mailto:' + i.email">{{ i.email }}</a>
+        </dd>
+
+        <ng-container *ngIf="i.tipo === 'residente' && i.parentesco">
+          <dt>Parentesco</dt>
+          <dd>{{ i.parentesco }}</dd>
+        </ng-container>
+
+      </dl>
+
+      <div class="acciones-ficha" *ngIf="i.editable">
+        <button type="button" class="btn chico" (click)="editarPersona(i)" [disabled]="guardando">Editar</button>
+        <button type="button" class="btn chico peligro" (click)="eliminarPersona(i)" [disabled]="guardando">Eliminar</button>
+      </div>
+
+      <h4>Vehículos registrados</h4>
+      <p class="vacio" *ngIf="!i.vehiculos.length">Sin vehículos registrados.</p>
+      <ul *ngIf="i.vehiculos.length">
+        <ng-container *ngFor="let v of i.vehiculos">
+          <ng-container
+            *ngTemplateOutlet="vehiculo; context: { $implicit: v, dueno: claveDueno(i) }"
+          ></ng-container>
+        </ng-container>
+      </ul>
+      <button type="button" class="btn chico" (click)="agregarVehiculo(claveDueno(i))" [disabled]="guardando">
+        + Vehículo
+      </button>
+    </article>
+  </div>
+
+  <section class="otros" *ngIf="datos.otros_vehiculos.length">
+    <h4>{{ 'Otros vehículos de la casa' | unidad }}</h4>
+    <p class="vacio">Sin dueño asignado: edítalos para indicar a nombre de quién están.</p>
+    <ul>
+      <ng-container *ngFor="let v of datos.otros_vehiculos">
+        <ng-container *ngTemplateOutlet="vehiculo; context: { $implicit: v, dueno: '' }"></ng-container>
+      </ng-container>
+    </ul>
+  </section>
+</ng-container>
+
+<ng-template #sinDato><span class="vacio">No registrado</span></ng-template>
+
+<ng-template #vehiculo let-v let-dueno="dueno">
+  <li>
+    <span class="patente">{{ v.patente }}</span>
+    <span class="detalle">
+      <span class="tipo" *ngIf="v.tipo_vehiculo">{{ v.tipo_vehiculo }}</span>
+      <span *ngIf="v.marca || v.modelo">{{ v.marca }} {{ v.modelo }}</span>
+      <span *ngIf="v.color">{{ v.color }}</span>
+    </span>
+    <span class="acciones-vehiculo">
+      <button type="button" class="btn chico" (click)="editarVehiculo(v, dueno)" [disabled]="guardando">Editar</button>
+      <button type="button" class="btn chico peligro" (click)="eliminarVehiculo(v)" [disabled]="guardando">Eliminar</button>
+    </span>
+  </li>
+</ng-template>

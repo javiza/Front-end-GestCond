@@ -1,0 +1,151 @@
+<!-- BUSCADOR + FECHA + DESCARGA (la descarga solo aparece en la sesión del administrador) -->
+<div class="w-full max-w-4xl flex flex-col md:flex-row justify-between items-start gap-4">
+  <app-buscador-lista
+    class="w-full md:w-1/2"
+    placeholder="Buscar visitante o patente"
+    [texto]="terminoBusqueda"
+    [resultados]="visitasFiltradas.length"
+    [total]="visitas.length"
+    [descargable]="puedeDescargar"
+    [descargando]="descargandoExcel"
+    (textoChange)="alBuscar($event)"
+    (descargar)="descargarExcel()"
+  ></app-buscador-lista>
+
+  <div class="flex flex-wrap items-center gap-2 w-full md:w-1/3 mt-2">
+    <label class="text-sm text-gray-700 whitespace-nowrap">Filtrar fecha:</label>
+    <input
+      type="date"
+      [(ngModel)]="filtroFecha"
+      (change)="filtrarVisitas()"
+      class="border rounded px-2 py-1 text-sm w-full"
+    />
+    <ion-button color="medium" size="small" (click)="limpiarFiltros()">Limpiar</ion-button>
+  </div>
+</div>
+
+<p class="text-xs text-gray-500" *ngIf="esGuardia && visitas.length >= 500">
+  Se muestran y se buscan los ingresos más recientes. El historial completo lo ve el administrador.
+</p>
+
+<div *ngIf="paginatedVisitas.length > 0; else noVisitas" class="w-full max-w-4xl overflow-x-auto">
+<table class="tabla-visitas min-w-full border border-gray-400 border-collapse text-sm text-center shadow-sm !text-gray-700">
+    <thead class="bg-[#001b87] !text-white">
+      <tr>
+        <th>Nombre</th>
+        <th>Patente</th>
+        <th>Tipo visita</th>
+        <th>Destino</th>
+        <th>Ingreso</th>
+        <th>Salida</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let v of paginatedVisitas; let i = index"
+          class="cursor-pointer" (click)="verDetalle(v)">
+        <td class="!text-gray-700">{{ v.nombre || 'Sin nombre' }}</td>
+        <td class="!text-gray-700">{{ v.patente || '—' }}</td>
+        <td class="!text-gray-700">
+          <span
+            class="px-2 py-1 rounded text-white text-xs font-semibold"
+            [ngClass]="{
+              'bg-blue-600': v.tipoVisita === 'visita',
+              'bg-green-600': v.tipoVisita === 'delivery',
+              'bg-yellow-600': v.tipoVisita === 'trabajador'
+            }"
+          >
+            {{ v.tipoVisita }}
+          </span>
+        </td>
+        <td class="!text-gray-700">{{ v.lugarDestino }}</td>
+        <td class="!text-gray-700">{{ v.fechaHoraIngreso | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td class="!text-gray-700">
+          <span *ngIf="v.fechaHoraSalida; else pendiente">
+            {{ v.fechaHoraSalida | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+          <ng-template #pendiente>—</ng-template>
+        </td>
+        <td class="celda-acciones">
+          <button type="button" class="btn-accion" (click)="verDetalle(v); $event.stopPropagation()" aria-label="Ver detalle del registro">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Detalle</span>
+          </button>
+          <button *ngIf="esGuardia" type="button" class="btn-accion salida"
+                  (click)="registrarSalida(v); $event.stopPropagation()" [disabled]="v.fechaHoraSalida">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Salida</span>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Detalle completo del registro -->
+<ion-modal class="modal-detalle" [isOpen]="!!detalle" (didDismiss)="detalle = null">
+  <ng-template>
+    <div class="detalle" *ngIf="detalle as d">
+      <header class="detalle-cab">
+        <div>
+          <span class="detalle-etiqueta" [ngClass]="'t-' + d.tipoVisita">{{ d.tipoVisita }}</span>
+          <span class="detalle-etiqueta programada" *ngIf="d.autorizacionQR">Programada</span>
+          <h3>{{ d.nombre || 'Sin nombre' }}</h3>
+          <p>{{ d.rut || 'Sin RUT' }}</p>
+        </div>
+        <button type="button" class="detalle-cerrar" (click)="detalle = null" aria-label="Cerrar">✕</button>
+      </header>
+
+      <section class="detalle-grupo">
+        <h4>Vehículo</h4>
+        <div class="detalle-fila"><span>Tipo</span><b class="capitalize">{{ d.tipoVehiculo || '—' }}</b></div>
+        <div class="detalle-fila"><span>Patente</span><b>{{ d.patente || '—' }}</b></div>
+      </section>
+
+      <section class="detalle-grupo">
+        <h4>Origen</h4>
+        <div class="detalle-fila">
+          <span>Visita programada</span>
+          <b [class.si-programada]="d.autorizacionQR">{{ d.autorizacionQR ? 'Sí, con código QR' : 'No, registro manual' }}</b>
+        </div>
+        <ng-container *ngIf="d.autorizacionQR as q">
+          <div class="detalle-fila" *ngIf="q.motivo"><span>Motivo</span><b>{{ q.motivo }}</b></div>
+          <div class="detalle-fila" *ngIf="q.llegada_desde">
+            <span>Llegada prevista</span>
+            <b>{{ q.llegada_desde | date:'dd/MM/yyyy HH:mm' }}<ng-container *ngIf="q.llegada_hasta"> – {{ q.llegada_hasta | date:'dd/MM/yyyy HH:mm' }}</ng-container></b>
+          </div>
+        </ng-container>
+      </section>
+
+      <section class="detalle-grupo">
+        <h4>Visita</h4>
+        <div class="detalle-fila"><span>Destino</span><b>{{ d.lugarDestino || '—' }}</b></div>
+        <div class="detalle-fila"><span>Autorizado por</span><b>{{ d.autorizadoPor || '—' }}</b></div>
+        <div class="detalle-fila"><span>Guardia</span><b>{{ d.guardia?.nombre || d.guardia?.usuario?.nombre || '—' }}</b></div>
+      </section>
+
+      <section class="detalle-grupo">
+        <h4>Horario</h4>
+        <div class="detalle-fila"><span>Ingreso</span><b>{{ d.fechaHoraIngreso | date:'dd/MM/yyyy HH:mm' }}</b></div>
+        <div class="detalle-fila"><span>Salida</span><b>{{ d.fechaHoraSalida ? (d.fechaHoraSalida | date:'dd/MM/yyyy HH:mm') : 'Sin salida registrada' }}</b></div>
+      </section>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<ng-template #noVisitas>
+  <p class="text-center text-gray-500 mt-4">{{ terminoBusqueda.trim() || filtroFecha ? 'Ningún registro coincide con la búsqueda.' : 'No hay registros de ingresos.' }}</p>
+</ng-template>
+
+<div class="flex justify-center items-center gap-4 mt-6" *ngIf="totalPages > 1">
+  <ion-button fill="outline" (click)="prevPage()" [disabled]="currentPage === 1">
+    Anterior
+  </ion-button>
+
+  <span class="text-sm font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+
+  <ion-button fill="outline" (click)="nextPage()" [disabled]="currentPage === totalPages">
+    Siguiente
+  </ion-button>
+</div>
+
+<div class="espaciador"></div>

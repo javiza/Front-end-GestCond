@@ -1,0 +1,113 @@
+// Diseño oficial de las listas (el de "Lista visitas"): cabecera clara, botones en píldora
+// y un panel con la información completa del registro. Lo usan Turnos, Rondas y las listas nuevas.
+
+/* ---------- Acciones de la tabla ---------- */
+.tabla-lista .celda-acciones { white-space: nowrap; }
+.btn-accion {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; margin: 0 2px;
+  border: 1px solid transparent; border-radius: 999px;
+  background: var(--sentri-blue-50); color: var(--sentri-blue);
+  font: inherit; font-size: 13px; font-weight: 600; line-height: 1;
+  cursor: pointer; transition: background .15s, color .15s, transform .1s, box-shadow .15s;
+}
+.btn-accion:hover { background: var(--sentri-blue); color: #fff; box-shadow: 0 4px 10px rgba(36, 87, 245, .25); }
+.btn-accion:active { transform: scale(.96); }
+.btn-accion:focus-visible { outline: 2px solid var(--sentri-blue); outline-offset: 2px; }
+.tabla-lista tbody tr.fila-click { cursor: pointer; }
+
+/* Texto largo recortado a dos líneas en la tabla; el texto completo va en el panel */
+.tabla-lista .recorte {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; max-width: 260px; word-break: break-word;
+}
+.tabla-lista .sub { display: block; font-size: 12px; color: var(--sentri-muted); }
+
+/* Etiquetas de estado */
+.etiqueta-estado {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  background: var(--sentri-blue-50); color: var(--sentri-blue);
+}
+.etiqueta-estado.ok { background: #e6f6ed; color: var(--sentri-ok); }
+.etiqueta-estado.aviso { background: #fff4de; color: #8a4a06; }
+.etiqueta-estado.neutro { background: var(--sentri-paper); color: var(--sentri-muted); }
+
+/* ---------- Panel de información completa ---------- */
+.modal-detalle {
+  --width: min(560px, 94vw);
+  --height: auto;
+  --max-height: 92vh;
+  --border-radius: var(--r-sheet);
+  --background: var(--sentri-surface);
+  --box-shadow: var(--shadow-pop);
+  align-items: center; justify-content: center;
+}
+.modal-detalle::part(content) { overflow: auto; }
+.modal-detalle .detalle { max-height: 92vh; overflow-y: auto; padding: 20px; font-family: var(--font-body); color: var(--sentri-text); }
+.modal-detalle .detalle-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.modal-detalle .detalle-cab h3 { margin: 6px 0 2px; font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.modal-detalle .detalle-cab p { margin: 0; font-size: 13px; color: var(--sentri-muted); }
+.modal-detalle .detalle-cerrar { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sentri-paper); color: var(--sentri-muted); font-size: 15px; cursor: pointer; }
+.modal-detalle .detalle-cerrar:hover { background: var(--sentri-line); color: var(--sentri-text); }
+.modal-detalle .detalle-grupo { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--sentri-line); border-radius: var(--r-control); background: var(--sentri-paper); }
+.modal-detalle .detalle-grupo h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--sentri-muted); }
+.modal-detalle .detalle-fila { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 14px; }
+.modal-detalle .detalle-fila + .detalle-fila { border-top: 1px dashed var(--sentri-line-strong); }
+.modal-detalle .detalle-fila span { color: var(--sentri-muted); }
+.modal-detalle .detalle-fila b { font-weight: 600; text-align: right; word-break: break-word; }
+.modal-detalle .detalle-texto { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+
+/* Línea de tiempo de observaciones (solo lectura) */
+.linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--sentri-blue); display: flex; flex-direction: column; gap: 12px; }
+.linea-tiempo li { position: relative; padding-left: 12px; }
+.linea-tiempo li::before { content: ''; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--sentri-blue); border: 2px solid var(--sentri-surface); }
+.linea-tiempo time { display: block; font-size: 12px; font-weight: 700; color: var(--sentri-blue-600); }
+.linea-tiempo p { margin: 2px 0 0; font-size: 14px; word-break: break-word; }
+.linea-tiempo .vacio { color: var(--sentri-muted); }
+.detalle-aviso { margin: 10px 0 0; font-size: 12.5px; color: var(--sentri-muted); }
+
+/* ---------- Observaciones: inicio/término al costado (arriba en pantallas angostas) ---------- */
+.obs-contenedor { container-type: inline-size; }
+.obs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.obs-extremos { display: flex; flex-direction: column; gap: 10px; }
+.obs-extremo {
+  padding: 10px 12px; border: 1px solid var(--sentri-line); border-left: 3px solid var(--sentri-blue);
+  border-radius: var(--r-control); background: var(--sentri-surface);
+}
+.obs-extremo-titulo { display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--sentri-muted); }
+.obs-extremo time { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--sentri-blue-600); }
+.obs-extremo p { margin: 4px 0 0; font-size: 14px; word-break: break-word; }
+.obs-principal { min-width: 0; }
+.vacio-obs { margin: 0; color: var(--sentri-muted); font-size: 14px; }
+/* En pantallas angostas el inicio y el término van en fila arriba; desde ~520px pasan a un costado */
+@container (min-width: 420px) { .obs-extremos { flex-direction: row; } .obs-extremos .obs-extremo { flex: 1 1 0; } }
+@container (min-width: 620px) {
+  .obs-layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .obs-extremos { flex-direction: column; position: sticky; top: 0; }
+}
+.modal-detalle.modal-ancho { --width: min(900px, 94vw); }
+
+/* ---------- Listas del administrador: mismas acciones en píldora ---------- */
+.tabla-lista td:has(.btn-accion) { white-space: nowrap; }
+.btn-accion.peligro { background: #fdecef; color: var(--sentri-danger); }
+.btn-accion.peligro:hover { background: var(--sentri-danger); color: #fff; box-shadow: 0 4px 10px rgba(217, 45, 74, .25); }
+.btn-accion:disabled { opacity: .45; cursor: default; background: var(--sentri-paper); color: var(--sentri-muted); box-shadow: none; transform: none; }
+.btn-accion.ok { background: #e6f6ed; color: var(--sentri-ok); }
+.btn-accion.ok:hover { background: var(--sentri-ok); color: #fff; box-shadow: 0 4px 10px rgba(18, 161, 80, .25); }
+.user-card .actions .btn-accion:first-child { margin-left: 0; }
+@media (max-width: 640px) {
+  .content-card table.is-stackable td:has(.btn-accion) { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .content-card table.is-stackable td:has(.btn-accion)::before { margin-right: auto; }
+}
+
+/* Observaciones resumidas (administrador): texto largo recortado + botón «Ver completo» */
+.recorte-obs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.obs-autor { display: block; margin-top: 2px; font-size: 12px; color: var(--sentri-muted); }
+.btn-ver-completo {
+  display: inline-flex; align-items: center; margin-top: 4px; padding: 3px 10px;
+  border: 0; border-radius: 999px; background: var(--sentri-blue-50); color: var(--sentri-blue);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s;
+}
+.btn-ver-completo:hover { background: var(--sentri-blue); color: #fff; }
+.btn-ver-completo:focus-visible { outline: 2px solid var(--sentri-blue); outline-offset: 2px; }

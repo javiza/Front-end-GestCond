@@ -1,0 +1,193 @@
+.home-content { --background: var(--sentri-paper); }
+
+.branding-panel, .login-panel { min-width: 0; }
+
+.main-layout {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
+}
+
+/* ---------- Panel de marca ---------- */
+.branding-panel {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(820px 520px at 8% 108%, rgba(36, 87, 245, 0.6), transparent 62%),
+    radial-gradient(520px 340px at 96% -8%, rgba(25, 184, 230, 0.28), transparent 62%),
+    var(--sentri-ink);
+
+  // Retícula tipo plano: da escala sin añadir imágenes.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 85% 75% at 30% 55%, #000 25%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 30% 55%, #000 25%, transparent 78%);
+    pointer-events: none;
+  }
+}
+
+.branding-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: clamp(32px, 6vw, 72px);
+  padding-top: calc(clamp(32px, 6vw, 72px) + env(safe-area-inset-top));
+}
+
+.brand-logo { width: clamp(190px, 22vw, 250px); height: auto; }
+
+.brand-copy h1 {
+  margin: 0 0 18px;
+  max-width: 20ch;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.brand-copy p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #b9c4e0;
+}
+
+.role-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  max-width: 460px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #b9c4e0;
+  }
+  strong { color: #fff; font-weight: 600; }
+  ion-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--sentri-cyan);
+    font-size: 20px;
+  }
+}
+
+/* ---------- Presentación ---------- */
+.brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgba(25, 184, 230, 0.12);
+  border: 1px solid rgba(25, 184, 230, 0.35);
+  color: #bfeeff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  ion-icon { font-size: 16px; color: var(--sentri-cyan); }
+}
+
+.unit-chips {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  ion-icon { font-size: 18px; color: var(--sentri-cyan); }
+}
+
+.trust-strip {
+  list-style: none;
+  margin: 0;
+  padding: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #b9c4e0;
+  }
+  ion-icon { font-size: 18px; color: var(--sentri-cyan); flex: none; }
+}
+
+/* ---------- Panel de acceso ---------- */
+.login-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 24px;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  background: var(--sentri-paper);
+}
+
+/* ---------- Tablet y móvil: la marca pasa a ser una franja superior ---------- */
+@media (max-width: 992px) {
+  .main-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+
+  .branding-content { gap: 20px; padding: 24px 20px 28px; padding-top: calc(24px + env(safe-area-inset-top)); }
+  .brand-logo { width: 170px; }
+  .brand-copy h1 { max-width: none; font-size: 1.55rem; margin-bottom: 8px; }
+  .brand-copy p { font-size: 0.95rem; }
+  .role-list, .trust-strip { display: none; }
+  .brand-kicker { margin-bottom: 10px; font-size: 0.72rem; }
+  .unit-chips { margin-bottom: 12px; gap: 8px; li { padding: 5px 11px; font-size: 0.82rem; } }
+
+  .login-panel { align-items: flex-start; padding-top: 28px; }
+}
+
+@media (min-width: 600px) and (max-width: 992px) {
+  .brand-copy h1 { font-size: 2rem; max-width: 22ch; }
+}
+
+/* ---------- Teléfonos muy angostos (320–360 px) ---------- */
+@media (max-width: 360px) {
+  .branding-content { padding-left: 16px; padding-right: 16px; }
+  .brand-copy h1 { font-size: 1.35rem; }
+  .login-panel { padding-left: 12px; padding-right: 12px; }
+}

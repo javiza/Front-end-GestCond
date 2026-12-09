@@ -1,0 +1,235 @@
+<div class="reg-card">
+  <div class="reg-header">
+    <h2>Registra tu condominio</h2>
+    <p>Crea la cuenta de tu condominio y su administrador. Los datos quedan aislados de otros condominios.</p>
+  </div>
+
+  <div class="reg-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="registrar()" autocomplete="off" novalidate>
+    <!-- ============ CONDOMINIO ============ -->
+    <h3 class="section-title">Datos del condominio</h3>
+
+    <label class="field">
+      <span class="field-label">Nombre del condominio</span>
+      <span class="input-group" [class.invalid]="intentado && !nombre.trim()">
+        <ion-icon name="business-outline"></ion-icon>
+        <input type="text" [(ngModel)]="nombre" name="nombre" placeholder="Condominio Los Alerces" maxlength="150" />
+      </span>
+    </label>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="field-label">RUT del condominio</span>
+        <span class="input-group" [class.invalid]="(intentado || rut.length > 7) && !rutOk">
+          <ion-icon name="card-outline"></ion-icon>
+          <input
+            type="text"
+            [ngModel]="rut"
+            (ngModelChange)="onRut('rut', $event)"
+            name="rut"
+            placeholder="76123456-7"
+            maxlength="10"
+            inputmode="text"
+          />
+        </span>
+        <span class="field-hint err" *ngIf="(intentado || rut.length > 7) && !rutOk">RUT no válido</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Correo del condominio</span>
+        <span class="input-group" [class.invalid]="intentado && !correoOk">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input type="email" [(ngModel)]="correo" name="correo" placeholder="contacto@condominio.cl" inputmode="email" />
+        </span>
+        <span class="field-hint err" *ngIf="intentado && !correoOk">Correo no válido</span>
+      </label>
+    </div>
+
+    <!-- ============ DIRECCIÓN ============ -->
+    <h3 class="section-title">Dirección</h3>
+
+    <div class="grid-via">
+      <label class="field">
+        <span class="field-label">Tipo de vía</span>
+        <span class="input-group select-group">
+          <select [(ngModel)]="tipoVia" name="tipoVia">
+            <option *ngFor="let t of tiposVia" [value]="t">{{ t }}</option>
+          </select>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Nombre de la calle / avenida / pasaje</span>
+        <span class="input-group" [class.invalid]="intentado && !calle.trim()">
+          <ion-icon name="home-outline"></ion-icon>
+          <input type="text" [(ngModel)]="calle" name="calle" placeholder="Los Aromos" maxlength="120" />
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Numeración</span>
+        <span class="input-group" [class.invalid]="intentado && !numero.trim()">
+          <input type="text" [(ngModel)]="numero" name="numero" placeholder="1234" maxlength="20" />
+        </span>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="field-label">Comuna</span>
+        <span class="input-group" [class.invalid]="intentado && !comuna.trim()">
+          <input type="text" [(ngModel)]="comuna" name="comuna" placeholder="Chillán" maxlength="80" />
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Ciudad</span>
+        <span class="input-group" [class.invalid]="intentado && !ciudad.trim()">
+          <input type="text" [(ngModel)]="ciudad" name="ciudad" placeholder="Chillán" maxlength="80" />
+        </span>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="field-label">País</span>
+        <span class="input-group select-group">
+          <select [(ngModel)]="pais" name="pais" (ngModelChange)="onPaisChange()">
+            <option *ngFor="let p of paises" [value]="p.codigo">{{ p.nombre }}</option>
+          </select>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Región</span>
+        <span class="input-group select-group" *ngIf="esChile" [class.invalid]="intentado && !region">
+          <select [(ngModel)]="region" name="region">
+            <option value="" disabled>Selecciona una región</option>
+            <option *ngFor="let r of regionesChile" [value]="r">{{ r }}</option>
+          </select>
+        </span>
+        <span class="input-group" *ngIf="!esChile" [class.invalid]="intentado && !region.trim()">
+          <input type="text" [(ngModel)]="region" name="regionTexto" placeholder="Región / provincia / estado" maxlength="80" />
+        </span>
+      </label>
+    </div>
+
+    <!-- ============ ADMINISTRADOR ============ -->
+    <h3 class="section-title">Administrador de la cuenta</h3>
+
+    <label class="field">
+      <span class="field-label">Nombre completo</span>
+      <span class="input-group" [class.invalid]="intentado && !adminNombre.trim()">
+        <ion-icon name="person-outline"></ion-icon>
+        <input type="text" [(ngModel)]="adminNombre" name="adminNombre" placeholder="María González" maxlength="100" autocomplete="name" />
+      </span>
+    </label>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="field-label">RUT del administrador</span>
+        <span class="input-group" [class.invalid]="(intentado || adminRut.length > 7) && !adminRutOk">
+          <ion-icon name="card-outline"></ion-icon>
+          <input
+            type="text"
+            [ngModel]="adminRut"
+            (ngModelChange)="onRut('adminRut', $event)"
+            name="adminRut"
+            placeholder="12345678-9"
+            maxlength="10"
+          />
+        </span>
+        <span class="field-hint err" *ngIf="(intentado || adminRut.length > 7) && !adminRutOk">RUT no válido</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Correo (será tu usuario)</span>
+        <span class="input-group" [class.invalid]="intentado && !adminEmailOk">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input type="email" [(ngModel)]="adminEmail" name="adminEmail" placeholder="nombre@correo.cl" inputmode="email" autocomplete="username" />
+        </span>
+        <span class="field-hint err" *ngIf="intentado && !adminEmailOk">Correo no válido</span>
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="field-label">Contraseña</span>
+      <span class="input-group" [class.invalid]="intentado && !passwordOk">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="adminPassword"
+          name="adminPassword"
+          placeholder="Crea una contraseña"
+          autocomplete="new-password"
+          maxlength="128"
+        />
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        >
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </span>
+    </label>
+
+    <ul class="pw-rules" *ngIf="adminPassword.length > 0">
+      <li [class.ok]="passwordRequisitos.largo">8 caracteres o más</li>
+      <li [class.ok]="passwordRequisitos.mayuscula">Una mayúscula</li>
+      <li [class.ok]="passwordRequisitos.minuscula">Una minúscula</li>
+      <li [class.ok]="passwordRequisitos.numero">Un número</li>
+      <li [class.ok]="passwordRequisitos.simbolo">Un símbolo</li>
+    </ul>
+
+    <label class="field">
+      <span class="field-label">Repite la contraseña</span>
+      <span class="input-group" [class.invalid]="(intentado || adminPassword2.length > 0) && !passwordsCoinciden">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <input
+          [type]="showPassword2 ? 'text' : 'password'"
+          [(ngModel)]="adminPassword2"
+          name="adminPassword2"
+          placeholder="Repite la contraseña"
+          autocomplete="new-password"
+          maxlength="128"
+        />
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="showPassword2 = !showPassword2"
+          [attr.aria-label]="showPassword2 ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        >
+          <ion-icon [name]="showPassword2 ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </span>
+      <span class="field-hint err" *ngIf="adminPassword2.length > 0 && !passwordsCoinciden">Las contraseñas no coinciden</span>
+    </label>
+
+    <!-- ============ PLAN ============ -->
+    <h3 class="section-title">Plan</h3>
+    <div class="plan-opciones" role="radiogroup" aria-label="Plan">
+      <button type="button" class="plan-op" role="radio" [attr.aria-checked]="modalidad === 'TRIAL'" [class.sel]="modalidad === 'TRIAL'" (click)="modalidad = 'TRIAL'">
+        <span class="plan-t">14 días gratis</span>
+        <span class="plan-d">Luego {{ precioMensual }} al mes. Cancela cuando quieras.</span>
+      </button>
+      <button type="button" class="plan-op" role="radio" [attr.aria-checked]="modalidad === 'PAGAR_AHORA'" [class.sel]="modalidad === 'PAGAR_AHORA'" (click)="modalidad = 'PAGAR_AHORA'">
+        <span class="plan-t">Pagar {{ precioMensual }} ahora</span>
+        <span class="plan-d">Tu plan queda activo de inmediato.</span>
+      </button>
+    </div>
+    <p class="plan-nota">En el siguiente paso registrarás tu tarjeta en el sitio seguro de Flow.<ng-container *ngIf="modalidad === 'TRIAL'"> No se te cobra nada durante la prueba.</ng-container></p>
+
+    <button class="reg-btn" type="submit" [disabled]="loading">
+      <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+      <span *ngIf="!loading">{{ modalidad === 'TRIAL' ? 'Crear cuenta y continuar' : 'Crear cuenta y pagar' }}</span>
+    </button>
+  </form>
+
+  <p class="login-cta">
+    ¿Ya tienes cuenta?
+    <a routerLink="/home">Inicia sesión</a>
+  </p>
+</div>

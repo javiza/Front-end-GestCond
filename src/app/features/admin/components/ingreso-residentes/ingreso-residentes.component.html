@@ -1,0 +1,209 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center">
+  <!-- FORMULARIO -->
+  <div class="formulario w-full max-w-lg">
+    <h3 class="text-xl font-semibold text-center w-full block">
+      Registro de Residentes
+    </h3>
+    <p class="form-intro">Completa los datos del residente. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarResidente()" class="flex flex-col gap-3">
+      <ion-item>
+        <ion-label position="stacked">Nombre</ion-label>
+        <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
+      </ion-item>
+
+    <ion-item>
+  <ion-label position="stacked">RUT</ion-label>
+  <ion-input
+    [(ngModel)]="rut"
+    name="rut"
+    (ionInput)="onRutInput($event)"
+    required
+  ></ion-input>
+</ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Email</ion-label>
+        <ion-input [(ngModel)]="email" name="email" type="email" required></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Teléfono</ion-label>
+        <ion-input
+          [(ngModel)]="telefono"
+          name="telefono"
+          placeholder="+56 9 8765 4321"
+          maxlength="20"
+        ></ion-input>
+      </ion-item>
+
+      <!--  Selector de Casa -->
+      <ion-item>
+        <ion-icon name="home-outline" slot="start" color="primary"></ion-icon>
+        <ion-label position="stacked">{{ 'Casa' | unidad }}</ion-label>
+        <ion-select
+          [(ngModel)]="id_casa"
+          name="id_casa"
+          interface="popover"
+          [placeholder]="'Selecciona una casa' | unidad"
+          (ionChange)="onCasaChange($event)"
+        >
+          <ion-select-option *ngFor="let c of casas" [value]="c.id">
+            {{ c.direccion }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Dirección (solo lectura, cambia al seleccionar casa) -->
+      <ion-item *ngIf="direccionCasaSeleccionada">
+        <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+        <ion-label position="stacked">{{ 'Dirección de la casa' | unidad }}</ion-label>
+        <ion-input [value]="direccionCasaSeleccionada" readonly></ion-input>
+      </ion-item>
+
+      <p *ngIf="casas.length === 0" class="text-xs text-gray-500 px-2">
+        {{ 'Aún no hay casas registradas (sección "Gestión Casas").' | unidad }}
+      </p>
+
+      <!-- Dueño de la vivienda: sí / no (la casa de arriba es la vivienda) -->
+      <ion-item lines="none">
+        <ion-toggle [(ngModel)]="es_dueno" name="es_dueno" justify="space-between">
+          <div style="white-space: normal">
+            Dueño de la vivienda: {{ es_dueno ? 'Sí' : 'No' }}
+            <small class="block text-gray-500">{{ 'Márcalo si es el propietario de la casa seleccionada.' | unidad }}</small>
+          </div>
+        </ion-toggle>
+      </ion-item>
+
+      <!-- Solo al editar: un residente nuevo siempre queda activo -->
+      <ion-item lines="none" *ngIf="id">
+        <ion-toggle [(ngModel)]="activo" name="activo" justify="space-between">
+          <div style="white-space: normal">
+            Activo: {{ activo ? 'Sí' : 'No' }}
+          </div>
+        </ion-toggle>
+      </ion-item>
+
+      <!-- Acceso a la app: se puede habilitar al registrar o al editar -->
+      <p *ngIf="tieneAcceso" class="text-sm text-gray-600 px-2">
+        Este residente tiene acceso a la app. Los cambios de nombre, RUT, correo y estado
+        también se aplican a su acceso.
+      </p>
+
+      <ion-item lines="none" *ngIf="!tieneAcceso">
+        <ion-toggle [(ngModel)]="habilitarSesion" name="habilitarSesion" justify="space-between">
+          <div style="white-space: normal">
+            Habilitar sesión de locatario
+            <small class="block text-gray-500">Permite que el residente inicie sesión en la app.</small>
+          </div>
+        </ion-toggle>
+      </ion-item>
+
+      <ng-container *ngIf="tieneAcceso || habilitarSesion">
+        <ion-item>
+          <ion-label position="stacked">
+            {{ tieneAcceso ? 'Nueva contraseña (opcional)' : 'Contraseña de la sesión' }}
+          </ion-label>
+          <ion-input
+            [type]="verPassword ? 'text' : 'password'"
+            [(ngModel)]="passwordSesion"
+            name="passwordSesion"
+            autocomplete="new-password"
+          ></ion-input>
+          <ion-button fill="clear" slot="end" type="button" (click)="verPassword = !verPassword">
+            {{ verPassword ? 'Ocultar' : 'Ver' }}
+          </ion-button>
+        </ion-item>
+        <p class="text-xs text-gray-500 px-2">
+          Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo. Su usuario será el email del residente.
+        </p>
+      </ng-container>
+
+      <!-- Botones -->
+      <app-form-acciones [editando]="!!id" [deshabilitado]="guardando" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- TABLA DE RESIDENTES -->
+    <app-lista-admin
+    id="tablaResidentes"
+    titulo="Lista de Residentes"
+    placeholder="Buscar nombre, casa o patente"
+    [texto]="busqueda"
+    [resultados]="residentesFiltrados.length"
+    [total]="residentes.length"
+    [descargable]="true"
+    [descargando]="descargandoExcel"
+    [hayFilas]="paginatedResidentes.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún residente coincide con la búsqueda.' : 'No hay residentes registrados.'"
+    anchoMax="max-w-4xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (descargar)="descargarExcel()"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <table class="tabla-lista min-w-full text-sm">        <thead>
+          <tr>
+            <th class="py-2 px-3">Nombre</th>
+            <th class="py-2 px-3">RUT</th>
+            <th class="py-2 px-3">Email</th>
+            <th class="py-2 px-3">Teléfono</th>
+            <th class="py-2 px-3">{{ 'Casa' | unidad }}</th>
+            <th class="py-2 px-3">{{ 'Vehículos de la casa' | unidad }}</th>
+            <th class="py-2 px-3">Dueño</th>
+            <th class="py-2 px-3">Activo</th>
+            <th class="py-2 px-3">Acceso app</th>
+            <th class="py-2 px-3">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let residente of paginatedResidentes; let i = index"
+          >
+            <td class="py-2 px-3">{{ residente.nombre }}</td>
+            <td class="py-2 px-3">{{ residente.rut }}</td>
+            <td class="py-2 px-3">{{ residente.email }}</td>
+            <td class="py-2 px-3">{{ residente.telefono || '-' }}</td>
+            <td class="py-2 px-3">
+              🏠 {{ residente.casa?.direccion || 'Sin asignar' }}
+            </td>
+            <td class="py-2 px-3">
+              <ng-container *ngIf="vehiculosDe(residente).length; else sinVehiculos">
+                <div class="text-xs font-semibold text-gray-500 mb-1">
+                  {{ vehiculosDe(residente).length }}
+                  {{ vehiculosDe(residente).length === 1 ? 'vehículo' : 'vehículos' }}
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <div
+                    *ngFor="let v of vehiculosDe(residente)"
+                    class="rounded-md bg-white px-2 py-1 shadow-sm"
+                    style="min-width: 190px"
+                  >
+                    <div class="font-bold uppercase tracking-wide text-blue-700">{{ v.patente }}</div>
+                    <div class="text-xs text-gray-600 capitalize">
+                      {{ v.tipo_vehiculo }} · {{ v.marca }} {{ v.modelo }} · {{ v.color }}
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-template #sinVehiculos>—</ng-template>
+            </td>
+            <td class="py-2 px-3">{{ residente.es_dueno ? 'Sí' : 'No' }}</td>
+            <td class="py-2 px-3"><span class="etiqueta-estado" [ngClass]="residente.activo ? 'ok' : 'neutro'">{{ residente.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="py-2 px-3">
+              {{ accesos.has(residente.id) ? (accesos.get(residente.id) ? 'Sí' : 'Desactivado') : 'No' }}
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" class="btn-accion" (click)="editarResidente(residente)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+              <button type="button" class="btn-accion peligro" (click)="eliminarResidente(residente)" aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+
+<!-- Espacio final -->
+<div class="espaciador"></div>

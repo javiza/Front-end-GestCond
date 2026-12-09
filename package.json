@@ -1,5 +1,5 @@
 {
-  "name": "ph-u2-ej3",
+  "name": "sentri-front",
   "version": "0.0.1",
   "author": "Ionic Framework",
   "homepage": "https://ionicframework.com/",
@@ -9,7 +9,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "test:responsive": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -23,6 +24,7 @@
     "@angular/pwa": "^0.5.3",
     "@angular/router": "^18.2.7",
     "@angular/service-worker": "^18.2.7",
+    "@aparajita/capacitor-secure-storage": "^6.0.1",
     "@capacitor/android": "^6.1.2",
     "@capacitor/app": "^6.0.1",
     "@capacitor/core": "^6.1.2",
@@ -33,7 +35,6 @@
     "@capacitor/status-bar": "^6.0.1",
     "@ionic/angular": "^7.5.0",
     "@ionic/pwa-elements": "^3.2.2",
-    "@stencil/core": "^4.38.2",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
     "chart.js": "^4.5.0",
@@ -47,7 +48,6 @@
     "zone.js": "~0.14.10"
   },
   "devDependencies": {
-    "@angular-builders/custom-webpack": "^18.0.0",
     "@angular-devkit/build-angular": "^18.2.7",
     "@angular-eslint/builder": "^18.3.1",
     "@angular-eslint/eslint-plugin": "^18.3.1",
@@ -59,29 +59,19 @@
     "@angular/language-service": "^18.2.7",
     "@capacitor/cli": "^6.1.2",
     "@ionic/angular-toolkit": "12.1.1",
+    "@playwright/test": "^1.48.0",
     "@types/jasmine": "~5.1.0",
     "@types/qrcode": "^1.5.5",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
-    "autoprefixer": "^10.4.21",
-    "crypto-browserify": "^3.12.0",
     "eslint": "^8.57.1",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-jsdoc": "^46.10.1",
-    "eslint-plugin-prefer-arrow": "1.2.2",
     "jasmine-core": "~5.1.0",
-    "jasmine-spec-reporter": "~5.0.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "postcss": "^8.5.6",
-    "stream-browserify": "^3.0.0",
-    "tailwindcss": "^3.4.18",
-    "ts-node": "^8.3.0",
-    "typescript": "~5.5.4",
-    "vm-browserify": "^1.1.2"
+    "typescript": "~5.5.4"
   },
   "description": "An Ionic project",
   "browserslist": [

@@ -1,0 +1,196 @@
+<div id="tablaTurnos"
+  class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-6 items-center"
+>
+  <h3 class="text-lg font-semibold text-center">
+    Listado de Turnos de Guardia
+  </h3>
+
+  <!-- 🔍 Filtros -->
+  <div
+    class="w-full max-w-4xl flex flex-col md:flex-row justify-between items-center gap-4 mb-4"
+  >
+    <div class="flex items-center gap-2 w-full md:w-1/2">
+      <app-buscador-lista
+        class="w-full"
+        placeholder="Buscar guardia u observación"
+        [texto]="terminoBusqueda"
+        [resultados]="filtrados.length"
+        [total]="turnos.length"
+        [descargable]="puedeDescargar"
+        [descargando]="descargandoExcel"
+        (textoChange)="alBuscar($event)"
+        (descargar)="descargarExcel()"
+      ></app-buscador-lista>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 w-full md:w-1/3">
+      <ion-label>Filtrar por fecha:</ion-label>
+      <input
+        type="date"
+        [(ngModel)]="filtroFecha"
+        (change)="filtrar()"
+        class="border rounded px-2 py-1 text-sm w-full"
+      />
+      <ion-button color="medium" size="small" (click)="limpiarFiltros()"
+        >Limpiar</ion-button
+      >
+    </div>
+  </div>
+
+  <!-- Resumen y filtros extra: solo administrador -->
+  <ng-container *ngIf="esAdmin">
+    <div class="w-full max-w-4xl resumen-admin">
+      <div class="resumen-item"><b>{{ resumen.turnos }}</b><span>Turnos</span></div>
+      <div class="resumen-item"><b>{{ resumen.abiertos }}</b><span>En curso</span></div>
+      <div class="resumen-item"><b>{{ resumen.observaciones }}</b><span>Observaciones</span></div>
+      <div class="resumen-item"><b>{{ resumen.rondas }}</b><span>Rondas</span></div>
+      <div class="resumen-item"><b>{{ resumen.cambios }}</b><span>Cambios de asistencia</span></div>
+    </div>
+    <div class="w-full max-w-4xl filtros-admin">
+      <label>Estado
+        <select [(ngModel)]="filtroEstado" (change)="filtrar()">
+          <option value="">Todos</option><option value="abiertos">En curso</option><option value="cerrados">Cerrados</option>
+        </select>
+      </label>
+      <label>Guardia a cargo
+        <select [(ngModel)]="filtroGuardia" (change)="filtrar()">
+          <option value="">Todos</option>
+          <option *ngFor="let g of guardiasLista; trackBy: porId" [value]="g.id">{{ g.nombre }}</option>
+        </select>
+      </label>
+      <label *ngIf="porteriasLista.length">Portería
+        <select [(ngModel)]="filtroPorteria" (change)="filtrar()">
+          <option value="">Todas</option>
+          <option *ngFor="let p of porteriasLista; trackBy: porId" [value]="p.id">{{ p.nombre }}</option>
+        </select>
+      </label>
+    </div>
+  </ng-container>
+
+  <!-- Tabla (resumen); la información completa se abre con el botón -->
+  <div
+    *ngIf="paginados.length > 0; else noDatos"
+    class="w-full max-w-4xl overflow-x-auto"
+  >
+    <table class="tabla-lista min-w-full text-sm">
+      <thead>
+        <tr>
+          <th>Guardia a cargo</th>
+          <th *ngIf="esAdmin">Portería</th>
+          <th>Inicio</th>
+          <th>Término</th>
+          <th *ngIf="esAdmin">Duración</th>
+          <th *ngIf="esAdmin">Obs.</th>
+          <th *ngIf="esAdmin">Rondas</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of paginados; trackBy: porTurno" class="fila-click" (click)="verCompleta(t)">
+          <td>
+            {{ t.guardia?.nombre || '—' }}
+            <small class="sub" *ngIf="t.guardias_apoyo?.length">+ {{ t.guardias_apoyo!.length }} de apoyo</small>
+          </td>
+          <td *ngIf="esAdmin">{{ t.porteria?.nombre || '—' }}</td>
+          <td>{{ t.fecha_hora_inicio | date : 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ t.fecha_hora_termino ? (t.fecha_hora_termino | date : 'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td *ngIf="esAdmin">{{ duracion(t) }}</td>
+          <td *ngIf="esAdmin">{{ t.observaciones?.length || 0 }}</td>
+          <td *ngIf="esAdmin">{{ t.total_rondas || 0 }}</td>
+          <td>
+            <span class="etiqueta-estado" [ngClass]="t.fecha_hora_termino ? 'neutro' : 'ok'">
+              {{ t.fecha_hora_termino ? 'Cerrado' : 'En curso' }}
+            </span>
+            <span class="badge-novedad" *ngIf="t.novedades_asistencia" title="Cambios de asistencia registrados">
+              {{ t.novedades_asistencia }} cambio{{ t.novedades_asistencia === 1 ? '' : 's' }}
+            </span>
+          </td>
+          <td class="celda-acciones">
+            <button type="button" class="btn-accion" (click)="verCompleta(t); $event.stopPropagation()" aria-label="Ver información completa del turno">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver información completa</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Información completa del turno -->
+  <ion-modal class="modal-detalle modal-ancho" [isOpen]="!!detalle" (didDismiss)="cerrarDetalle()">
+    <ng-template>
+      <div class="detalle" *ngIf="detalle as t">
+        <header class="detalle-cab">
+          <div>
+            <span class="etiqueta-estado" [ngClass]="t.fecha_hora_termino ? 'neutro' : 'ok'">{{ t.fecha_hora_termino ? 'Cerrado' : 'En curso' }}</span>
+            <h3>{{ t.guardia?.nombre || 'Sin guardia' }}</h3>
+            <p>Guardia a cargo</p>
+          </div>
+          <button type="button" class="detalle-cerrar" (click)="cerrarDetalle()" aria-label="Cerrar">✕</button>
+        </header>
+
+        <section class="detalle-grupo">
+          <h4>Turno</h4>
+          <div class="detalle-fila" *ngIf="t.porteria"><span>Portería</span><b>{{ t.porteria.nombre }}</b></div>
+          <div class="detalle-fila"><span>Guardias de apoyo</span><b>{{ nombresApoyo(t) }}</b></div>
+          <div class="detalle-fila"><span>Inicio</span><b>{{ t.fecha_hora_inicio | date : 'dd/MM/yyyy HH:mm' }}</b></div>
+          <div class="detalle-fila"><span>Término</span><b>{{ t.fecha_hora_termino ? (t.fecha_hora_termino | date : 'dd/MM/yyyy HH:mm') : 'Turno en curso' }}</b></div>
+          <ng-container *ngIf="esAdmin">
+            <div class="detalle-fila"><span>Duración</span><b>{{ duracion(t) }}</b></div>
+            <div class="detalle-fila"><span>Rondas realizadas</span><b>{{ t.total_rondas || 0 }}</b></div>
+            <div class="detalle-fila"><span>Observaciones</span><b>{{ t.observaciones?.length || 0 }}</b></div>
+            <div class="detalle-fila"><span>Cambios de asistencia</span><b>{{ t.novedades_asistencia || 0 }}</b></div>
+          </ng-container>
+        </section>
+
+        <section class="detalle-grupo">
+          <h4>Observaciones ({{ t.observaciones?.length || 0 }})</h4>
+          <app-observaciones-turno
+            [turno]="t"
+            [puedeAgregar]="puedeAgregar(t)"
+            [resumido]="esAdmin"
+            (cambio)="alCambiarObservaciones()"
+          ></app-observaciones-turno>
+        </section>
+
+        <section class="detalle-grupo">
+          <app-asistencia-turno
+            [turnoId]="t.id!"
+            [puedeRegistrar]="esAdmin || puedeAgregar(t)"
+            [esAdmin]="esAdmin"
+            (cambio)="alCambiarObservaciones()"
+          ></app-asistencia-turno>
+        </section>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Sin datos -->
+  <ng-template #noDatos>
+    <p class="text-center text-gray-500 mt-4">No hay turnos registrados.</p>
+  </ng-template>
+
+  <!-- Paginación -->
+  <div
+    *ngIf="totalPages > 1"
+    class="flex items-center justify-center gap-4 mt-6"
+  >
+    <ion-button
+      fill="outline"
+      (click)="prevPage()"
+      [disabled]="currentPage === 1"
+    >
+      Anterior
+    </ion-button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <ion-button
+      fill="outline"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+    >
+      Siguiente
+    </ion-button>
+  </div>
+</div>
+
+<div class="espaciador"></div>

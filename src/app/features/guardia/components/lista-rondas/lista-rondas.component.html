@@ -1,0 +1,96 @@
+<div id="tablaRondas" class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-6 items-center">
+  <h3 class="text-xl font-semibold text-center">
+    Listado de Rondas de Guardia
+  </h3>
+
+  <div class="w-full max-w-4xl flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
+
+    <app-buscador-lista
+      class="w-full md:w-1/2"
+      placeholder="Buscar guardia u observación"
+      [texto]="terminoBusqueda"
+      [resultados]="filtradas.length"
+      [total]="rondas.length"
+      [descargable]="puedeDescargar"
+      [descargando]="descargandoExcel"
+      (textoChange)="alBuscar($event)"
+      (descargar)="descargarExcel()"
+    ></app-buscador-lista>
+
+    <div class="flex flex-wrap items-center gap-2 w-full md:w-1/3">
+      <ion-label>Filtrar fecha:</ion-label>
+      <input
+        type="date"
+        [(ngModel)]="filtroFecha"
+        (change)="filtrar()"
+        class="border rounded px-2 py-1 text-sm w-full"
+      />
+      <ion-button color="medium" size="small" (click)="limpiarFiltros()">Limpiar</ion-button>
+    </div>
+
+  </div>
+
+  <div class="w-full max-w-4xl overflow-x-auto" *ngIf="rondasPaginadas.length > 0">
+    <table class="tabla-lista min-w-full text-sm">
+      <thead>
+        <tr>
+          <th>Guardia</th>
+          <th>Fecha y hora</th>
+          <th>Observación</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let r of rondasPaginadas" class="fila-click" (click)="verCompleta(r)">
+          <td>{{ r.guardia?.nombre || r.turno?.guardia?.nombre || '—' }}</td>
+          <td>{{ r.fecha_hora_inicio | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td><span class="recorte">{{ r.observacion_ronda || '—' }}</span></td>
+          <td class="celda-acciones">
+            <button type="button" class="btn-accion" (click)="verCompleta(r); $event.stopPropagation()" aria-label="Ver información completa de la ronda">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver información completa</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Información completa de la ronda -->
+  <ion-modal class="modal-detalle" [isOpen]="!!detalle" (didDismiss)="detalle = null">
+    <ng-template>
+      <div class="detalle" *ngIf="detalle as r">
+        <header class="detalle-cab">
+          <div>
+            <span class="etiqueta-estado">Ronda</span>
+            <h3>{{ r.guardia?.nombre || r.turno?.guardia?.nombre || 'Sin guardia' }}</h3>
+            <p>{{ r.fecha_hora_inicio | date:'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+          <button type="button" class="detalle-cerrar" (click)="detalle = null" aria-label="Cerrar">✕</button>
+        </header>
+
+        <section class="detalle-grupo">
+          <h4>Ronda</h4>
+          <div class="detalle-fila"><span>Guardia</span><b>{{ r.guardia?.nombre || '—' }}</b></div>
+          <div class="detalle-fila"><span>Guardia a cargo del turno</span><b>{{ r.turno?.guardia?.nombre || '—' }}</b></div>
+          <div class="detalle-fila"><span>Inicio</span><b>{{ r.fecha_hora_inicio | date:'dd/MM/yyyy HH:mm' }}</b></div>
+          <div class="detalle-fila" *ngIf="r.fecha_hora_termino"><span>Término</span><b>{{ r.fecha_hora_termino | date:'dd/MM/yyyy HH:mm' }}</b></div>
+        </section>
+
+        <section class="detalle-grupo">
+          <h4>Observación</h4>
+          <p class="detalle-texto">{{ r.observacion_ronda || 'Sin observación.' }}</p>
+        </section>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <div *ngIf="filtradas.length === 0" class="text-gray-500 mt-4 text-center">
+    No hay rondas registradas.
+  </div>
+  <div *ngIf="totalPages > 1" class="flex justify-center items-center gap-4 mt-6">
+    <ion-button fill="outline" (click)="prevPage()" [disabled]="currentPage === 1">Anterior</ion-button>
+    <span class="text-sm font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+    <ion-button fill="outline" (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</ion-button>
+  </div>
+</div>

@@ -1,0 +1,288 @@
+<div class="usuarios-page">
+
+  <!-- FORMULARIO -->
+  <div class="form-card">
+
+    <div class="card-header">
+
+      <div>
+        <h3>Registro de Administradores</h3>
+        <p>
+          Solo administradores. Los guardias se registran en "Trabajadores" y los
+          locatarios y dueños en "Residentes".
+        </p>
+      </div>
+
+    </div>
+
+    <form
+      (ngSubmit)="ingresarUsuario()"
+      class="form-grid"
+    >
+
+      <!-- NOMBRE -->
+      <ion-item class="custom-item">
+        <ion-icon
+          name="person-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="stacked">
+          Nombre de Usuario
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="nombre"
+          name="nombre"
+          required
+        ></ion-input>
+      </ion-item>
+
+      <!-- RUT -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="card-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="stacked">
+          RUT
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="rut"
+          name="rut"
+          required
+          (ionInput)="onRutInput($event)"
+        ></ion-input>
+
+      </ion-item>
+
+      <!-- EMAIL -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="mail-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="stacked">
+          Email
+        </ion-label>
+
+        <ion-input
+          [(ngModel)]="email"
+          name="email"
+          required
+        ></ion-input>
+
+      </ion-item>
+
+      <!-- PASSWORD -->
+      <ion-item class="custom-item">
+
+        <ion-icon
+          name="lock-closed-outline"
+          slot="start"
+        ></ion-icon>
+
+        <ion-label position="stacked">
+          Contraseña
+        </ion-label>
+
+        <ion-input
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          name="password"
+          required
+        ></ion-input>
+
+        <ion-icon
+          slot="end"
+          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+          (click)="togglePasswordVisibility()"
+        ></ion-icon>
+
+      </ion-item>
+
+      <small class="password-info">
+        Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo.
+      </small>
+
+      <!-- BOTONES -->
+
+      <div class="rv-acciones">
+
+        <ion-button
+          type="button"
+          fill="outline"
+          color="medium"
+          size="small"
+          *ngIf="id"
+          (click)="cancelarEdicion()"
+        >
+          Cancelar edición
+        </ion-button>
+
+        <ion-button
+          type="submit"
+          class="primary-btn"
+          [disabled]="guardando"
+        >
+          <svg slot="start" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          {{ id ? 'Actualizar' : 'Registrar' }}
+        </ion-button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card" id="tablaUsuarios" >
+
+    <div class="card-header">
+
+      <div>
+        <h2>Lista de Administradores</h2>
+    <!-- BUSCADOR -->
+    <app-buscador-lista
+      placeholder="Buscar nombre, RUT o email"
+      [texto]="busqueda"
+      [resultados]="usuariosFiltrados.length"
+      [total]="usuarios.length"
+      (textoChange)="alBuscar($event)"
+    ></app-buscador-lista>
+
+        <p>Administradores del condominio</p>
+      </div>
+
+    </div>
+
+    <!-- TABLA DESKTOP -->
+    <div class="desktop-table">
+
+      <table class="tabla-lista">
+
+        <thead>
+
+          <tr>
+            <th>Nombre</th>
+            <th>RUT</th>
+            <th>Email</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let usuario of paginatedUsuarios"
+          >
+
+            <td>{{ usuario.nombre }}</td>
+
+            <td>{{ usuario.rut }}</td>
+
+            <td>{{ usuario.email }}</td>
+
+            <td>
+              {{ usuario.fecha_creacion | date:'short' }}
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <button type="button" class="btn-accion"
+                  (click)="editarUsuario(usuario)"
+                 aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+
+                <button type="button" class="btn-accion peligro"
+                  (click)="eliminarUsuario(usuario)"
+                 aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- MOBILE CARDS -->
+
+    <div class="mobile-cards">
+
+      <div
+        class="user-card"
+        *ngFor="let usuario of paginatedUsuarios"
+      >
+
+        <div class="user-top">
+
+          <h3>{{ usuario.nombre }}</h3>
+
+        </div>
+
+        <p><strong>RUT:</strong> {{ usuario.rut }}</p>
+
+        <p><strong>Email:</strong> {{ usuario.email }}</p>
+
+        <p>
+          <strong>Fecha:</strong>
+          {{ usuario.fecha_creacion | date:'short' }}
+        </p>
+
+        <div class="actions">
+
+          <button type="button" class="btn-accion" (click)="editarUsuario(usuario)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+          <button type="button" class="btn-accion peligro" (click)="eliminarUsuario(usuario)" aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PAGINACION -->
+
+    <div
+      *ngIf="totalPages > 1"
+      class="pagination"
+    >
+
+      <ion-button
+        fill="outline" color="medium" size="small"
+        (click)="prevPage()"
+        [disabled]="currentPage === 1"
+      >
+        Anterior
+      </ion-button>
+
+      <span>
+        Página {{ currentPage }}
+        de {{ totalPages }}
+      </span>
+
+      <ion-button
+        fill="outline" color="medium" size="small"
+        (click)="nextPage()"
+        [disabled]="currentPage === totalPages"
+      >
+        Siguiente
+      </ion-button>
+
+    </div>
+
+  </div>
+
+</div>

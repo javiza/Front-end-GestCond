@@ -1,0 +1,205 @@
+<div
+  class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center"
+>
+  <!-- FORMULARIO -->
+  <div class="formulario w-full max-w-lg">
+    <h3
+      class="text-xl font-semibold text-center w-full block"
+    >
+      Registro de Familiares
+    </h3>
+    <p class="form-intro">Completa los datos del familiar. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarFamiliar()" class="flex flex-col gap-3">
+      <!-- NOMBRE -->
+      <ion-item>
+        <ion-label position="stacked"> Nombre </ion-label>
+
+        <ion-input [(ngModel)]="nombre" name="nombre" required> </ion-input>
+      </ion-item>
+
+      <!-- RUT -->
+      <ion-item>
+        <ion-label position="stacked"> RUT </ion-label>
+
+<ion-input
+  [(ngModel)]="rut"
+  name="rut"
+  (ionInput)="onRutInput($event)"
+  placeholder="12.345.678-9"
+>
+</ion-input>      </ion-item>
+
+      <!-- PARENTESCO -->
+      <ion-item>
+        <ion-label position="stacked"> Parentesco </ion-label>
+
+        <ion-input [(ngModel)]="parentesco" name="parentesco"> </ion-input>
+      </ion-item>
+
+      <!-- TELÉFONO -->
+      <ion-item>
+        <ion-label position="stacked"> Teléfono </ion-label>
+
+        <ion-input [(ngModel)]="telefono" name="telefono"> </ion-input>
+      </ion-item>
+
+      <!-- EMAIL -->
+      <ion-item>
+        <ion-label position="stacked"> Email </ion-label>
+
+        <ion-input [(ngModel)]="email" name="email" type="email"> </ion-input>
+      </ion-item>
+
+      <!-- RESIDENTE -->
+      <ion-item>
+
+        <ion-item>
+          <ion-icon name="people-outline" slot="start" color="primary">
+          </ion-icon>
+
+          <ion-label position="stacked"> Buscar Residente </ion-label>
+
+          <ion-input
+            [(ngModel)]="busquedaResidente"
+            name="busquedaResidente"
+            placeholder="Buscar nombre o dirección"
+            (ionInput)="filtrarResidentes()"
+          >
+          </ion-input>
+        </ion-item>
+
+        <!-- LISTA AUTOCOMPLETE -->
+
+        <div
+  *ngIf="residentesFiltrados.length > 0"
+  class="bg-white border rounded shadow-md max-h-52 overflow-y-auto"
+>
+
+  <div
+    *ngFor="let r of residentesFiltrados"
+    class="p-3 cursor-pointer hover:bg-blue-100 border-b"
+    (click)="seleccionarResidente(r)"
+  >
+
+    <strong>{{ r.nombre }}</strong>
+
+    <br>
+
+    <small>
+
+      🏠 {{ r.casa?.direccion || ('Sin casa' | unidad) }}
+
+    </small>
+
+  </div>
+
+</div>
+      </ion-item>
+
+      <!-- INFO RESIDENTE -->
+      <ion-item *ngIf="residenteSeleccionado">
+        <ion-icon name="home-outline" slot="start" color="medium"> </ion-icon>
+
+        <ion-label position="stacked"> Residente Seleccionado </ion-label>
+
+        <ion-input [value]="residenteSeleccionado" readonly> </ion-input>
+      </ion-item>
+
+      <!-- BOTONES -->
+      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- TABLA -->
+    <app-lista-admin
+    titulo="Lista de Familiares"
+    placeholder="Buscar nombre, casa o vehículo"
+    [texto]="busqueda"
+    [resultados]="familiaresFiltrados.length"
+    [total]="familiares.length"
+    [hayFilas]="paginatedFamiliares.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay familiares registrados.'"
+    anchoMax="max-w-6xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <table class="tabla-lista min-w-full text-sm"
+      >
+        <thead>
+          <tr>
+            <th class="py-2 px-3">Nombre</th>
+            <th class="py-2 px-3">RUT</th>
+            <th class="py-2 px-3">Parentesco</th>
+            <th class="py-2 px-3">Teléfono</th>
+            <th class="py-2 px-3">Email</th>
+            <th class="py-2 px-3">Residente (propietario)</th>
+            <th class="py-2 px-3">{{ 'Casa' | unidad }}</th>
+            <th class="py-2 px-3">Vehículos del familiar</th>
+            <th class="py-2 px-3">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let familiar of paginatedFamiliares; let i = index"
+          >
+            <td class="py-2 px-3">{{ familiar.nombre }}</td>
+            <td class="py-2 px-3">
+              {{ dato(familiar, 'rut').valor }}
+              <div *ngIf="dato(familiar, 'rut').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+            </td>
+            <td class="py-2 px-3">{{ familiar.parentesco || "-" }}</td>
+            <td class="py-2 px-3">
+              {{ dato(familiar, 'telefono').valor }}
+              <div *ngIf="dato(familiar, 'telefono').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+            </td>
+            <td class="py-2 px-3">
+              {{ dato(familiar, 'email').valor }}
+              <div *ngIf="dato(familiar, 'email').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+            </td>
+            <td class="py-2 px-3">{{ familiar.residente?.nombre || "-" }}</td>
+            <td class="py-2 px-3">
+              🏠 {{ familiar.residente?.casa?.direccion || ('Sin casa' | unidad) }}
+            </td>
+            <td class="py-2 px-3">
+              <ng-container *ngIf="vehiculosDe(familiar).length; else sinVehiculos">
+                <div class="text-xs font-semibold text-gray-500 mb-1">
+                  {{ vehiculosDe(familiar).length }}
+                  {{ vehiculosDe(familiar).length === 1 ? 'vehículo' : 'vehículos' }}
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <div
+                    *ngFor="let v of vehiculosDe(familiar)"
+                    class="rounded-md bg-white px-2 py-1 shadow-sm"
+                    style="min-width: 190px"
+                  >
+                    <div class="font-bold uppercase tracking-wide text-blue-700">{{ v.patente }}</div>
+                    <div class="text-xs text-gray-600 capitalize">
+                      {{ v.tipo_vehiculo }} · {{ v.marca }} {{ v.modelo }} · {{ v.color }}
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-template #sinVehiculos>—</ng-template>
+            </td>
+
+            <td class="py-2 px-3 text-center">
+              <button type="button" class="btn-accion"
+                (click)="editarFamiliar(familiar)"
+               aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+
+              <button type="button" class="btn-accion peligro"
+                (click)="eliminarFamiliar(familiar)"
+               aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+
+<div class="espaciador"></div>

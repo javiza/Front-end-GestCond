@@ -1,0 +1,68 @@
+<div class="login-card">
+  <div class="login-header">
+    <h2>Bienvenido</h2>
+    <p>Ingresa con tu correo y contraseña para continuar.</p>
+  </div>
+
+  <div class="login-error" role="alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <form (ngSubmit)="login()">
+    <!-- EMAIL -->
+    <label class="field">
+      <span class="field-label">Correo electrónico</span>
+      <span class="input-group">
+        <ion-icon name="mail-outline"></ion-icon>
+        <input
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="nombre@correo.cl"
+          autocomplete="username"
+          inputmode="email"
+          required
+        />
+      </span>
+    </label>
+
+    <!-- PASSWORD -->
+    <label class="field">
+      <span class="field-label">Contraseña</span>
+      <span class="input-group">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Tu contraseña"
+          autocomplete="current-password"
+          required
+        />
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        >
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </span>
+    </label>
+
+    <p class="sx-forgot">
+      <a routerLink="/recuperar">¿Olvidaste tu contraseña?</a>
+    </p>
+
+    <!-- BUTTON -->
+    <button class="login-btn" type="submit" [disabled]="loading">
+      <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+      <span *ngIf="!loading">Iniciar sesión</span>
+    </button>
+  </form>
+
+  <p class="register-cta">
+    ¿Tu condominio aún no usa Sentri?
+    <a routerLink="/registro">Registra tu condominio</a>
+  </p>
+</div>

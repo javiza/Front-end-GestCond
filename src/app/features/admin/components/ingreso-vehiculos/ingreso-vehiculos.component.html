@@ -1,0 +1,136 @@
+<div class="container mx-auto bg-white p-6 rounded-lg shadow-md flex flex-col gap-8 items-center">
+  <!-- FORMULARIO -->
+  <div class="formulario w-full max-w-lg">
+    <h3 class="text-xl font-semibold text-center w-full block">
+      Registro de Vehiculos
+    </h3>
+    <p class="form-intro">Completa los datos del vehículo. Todo se puede editar antes de registrar.</p>
+
+    <form (ngSubmit)="ingresarVehiculo()" class="flex flex-col gap-3">
+      <ion-item>
+        <ion-label position="stacked">Patente</ion-label>
+        <ion-input [(ngModel)]="patente" name="patente" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Marca</ion-label>
+        <ion-input [(ngModel)]="marca" name="marca" required></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Modelo</ion-label>
+        <ion-input [(ngModel)]="modelo" name="modelo" required></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Color</ion-label>
+        <ion-input [(ngModel)]="color" name="color" required></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Tipo Vehículo</ion-label>
+        <ion-input [(ngModel)]="tipo_vehiculo" name="tipo_vehiculo" required></ion-input>
+      </ion-item>
+      <!-- 🏠 Selector de Casa -->
+      <ion-item>
+        <ion-icon name="home-outline" slot="start" color="primary"></ion-icon>
+        <ion-label position="stacked">{{ 'Casa' | unidad }}</ion-label>
+        <ion-select
+          [(ngModel)]="id_casa"
+          name="id_casa"
+          interface="popover"
+          [placeholder]="'Selecciona una casa' | unidad"
+          (ionChange)="onCasaChange($event)"
+        >
+          <ion-select-option *ngFor="let c of casas" [value]="c.id">
+            {{ c.direccion }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Dirección (solo lectura, cambia al seleccionar casa) -->
+      <ion-item *ngIf="direccionCasaSeleccionada">
+        <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+        <ion-label position="stacked">{{ 'Dirección de la casa' | unidad }}</ion-label>
+        <ion-input [value]="direccionCasaSeleccionada" readonly></ion-input>
+      </ion-item>
+
+      <!-- Propietario del vehículo: residente o familiar de la casa elegida -->
+      <ion-item>
+        <ion-label position="stacked">Propietario</ion-label>
+        <ion-select
+          [(ngModel)]="propietario"
+          name="propietario"
+          interface="popover"
+          [placeholder]="id_casa ? 'Selecciona el propietario' : ('Primero selecciona una casa' | unidad)"
+          [disabled]="!id_casa"
+        >
+          <ion-select-option *ngFor="let p of propietarios" [value]="p.value">
+            {{ p.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p *ngIf="id_casa && !propietarios.length" class="text-xs text-red-600 px-1">
+        {{ 'Esta casa no tiene residentes ni familiares registrados. Registra primero al propietario.' | unidad }}
+      </p>
+
+      <!-- Botones -->
+      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+    </form>
+  </div>
+
+  <!-- TABLA DE vehiculos -->
+    <app-lista-admin
+    id="tablaVehiculos"
+    titulo="Lista de Vehículos"
+    placeholder="Buscar patente, casa o dueño"
+    [texto]="busqueda"
+    [resultados]="vehiculosFiltrados.length"
+    [total]="vehiculos.length"
+    [descargable]="true"
+    [descargando]="descargandoExcel"
+    [hayFilas]="paginatedVehiculos.length > 0"
+    [mensajeVacio]="busqueda.trim() ? 'Ningún vehículo coincide con la búsqueda.' : 'No hay vehículos registrados.'"
+    anchoMax="max-w-4xl"
+    [pagina]="currentPage"
+    [totalPaginas]="totalPages"
+    (textoChange)="alBuscar($event)"
+    (descargar)="descargarExcel()"
+    (anterior)="prevPage()"
+    (siguiente)="nextPage()"
+  >
+    <table class="tabla-lista min-w-full text-sm">        <thead>
+          <tr>
+             <th class="py-2 px-3">Dueño</th>
+              <th class="py-2 px-3">Patente</th>
+              <th class="py-2 px-3">Marca</th>
+              <th class="py-2 px-3">Modelo</th>
+              <th class="py-2 px-3">Color</th>
+              <th class="py-2 px-3">Tipo</th>
+              <th class="py-2 px-3">{{ 'Casa' | unidad }}</th>
+              <th class="py-2 px-3">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let vehiculo of paginatedVehiculos; let i = index"
+          >
+            <td class="py-2 px-3">{{ vehiculo.nombre_dueno }}</td>
+            <td class="py-2 px-3">{{ vehiculo.patente }}</td>
+            <td class="py-2 px-3">{{ vehiculo.marca }}</td>
+            <td class="py-2 px-3">{{ vehiculo.modelo }}</td>
+            <td class="py-2 px-3">{{ vehiculo.color }}</td>
+            <td class="py-2 px-3">{{ vehiculo.tipo_vehiculo }}</td>
+            <td class="py-2 px-3">
+              🏠 {{ vehiculo.casa?.direccion || 'Sin asignar' }}
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" class="btn-accion" (click)="editarVehiculo(vehiculo)" aria-label="Editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar</span></button>
+              <button type="button" class="btn-accion peligro" (click)="eliminarVehiculo(vehiculo)" aria-label="Eliminar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Eliminar</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+  </app-lista-admin>
+</div>
+
+<!-- Espacio final -->
+<div class="espaciador"></div>

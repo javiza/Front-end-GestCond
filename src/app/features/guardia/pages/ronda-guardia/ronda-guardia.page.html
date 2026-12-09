@@ -1,0 +1,71 @@
+<ion-content fullscreen>
+  <div class="rg">
+    <header>
+      <div>
+        <h1>Guardia de ronda</h1>
+        <p *ngIf="turno">
+          <ng-container *ngIf="turno.porteria">{{ turno.porteria.nombre }} · </ng-container>Responsable: {{ turno.guardia?.nombre }}
+        </p>
+      </div>
+      <app-session-info></app-session-info>
+      <div class="cuenta">
+        <button type="button" (click)="miCuenta()">Mi cuenta</button>
+        <button type="button" (click)="salir()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <nav>
+      <button type="button" *ngFor="let s of secciones" [class.activa]="seccion === s.id" (click)="ir(s.id)">{{ s.nombre }}</button>
+    </nav>
+
+    <h2 class="seccion">{{ nombreSeccion }}</h2>
+
+    <main *ngIf="turno; else cargando">
+      <p class="error" *ngIf="errorCarga" role="alert">{{ errorCarga }}</p>
+
+      <ng-container [ngSwitch]="seccion">
+        <section *ngSwitchCase="'ronda'">
+          <form (ngSubmit)="registrarRonda()">
+            <textarea [(ngModel)]="nueva" name="nueva" rows="3" maxlength="500" placeholder="Observación de ronda"></textarea>
+            <button type="submit" class="principal" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Registrar observación' }}</button>
+          </form>
+          <p class="nota" *ngIf="mensaje" role="status">{{ mensaje }}</p>
+          <article *ngFor="let r of rondas">
+            <small>{{ r.fecha_hora_inicio | date: 'dd/MM HH:mm' }} · {{ r.guardia?.nombre }}</small>
+            <p>{{ r.observacion_ronda }}</p>
+          </article>
+          <p class="nota" *ngIf="!rondas.length">Aún no hay observaciones de ronda en este turno.</p>
+        </section>
+
+        <section *ngSwitchCase="'ingresos'">
+          <input type="search" [(ngModel)]="busqueda" (ngModelChange)="filtrar()" placeholder="Buscar nombre o patente" />
+          <article *ngFor="let v of filtrados">
+            <b>{{ v.nombre || 'Sin nombre' }}</b>
+            <small>{{ v.tipoVisita }} · {{ v.lugarDestino }}<ng-container *ngIf="v.patente"> · {{ v.patente }}</ng-container></small>
+            <small>Ingreso {{ v.fechaHoraIngreso | date: 'dd/MM HH:mm' }} · {{ v.fechaHoraSalida ? 'Salida ' + (v.fechaHoraSalida | date: 'dd/MM HH:mm') : 'Sigue dentro' }}</small>
+          </article>
+          <p class="nota">Solo consulta: se buscan los 200 ingresos más recientes y se muestran hasta 50.</p>
+        </section>
+
+        <section *ngSwitchCase="'observaciones'">
+          <app-observaciones-turno [turno]="turno" [puedeAgregar]="true" (cambio)="recargarTurno()"></app-observaciones-turno>
+        </section>
+
+        <section *ngSwitchCase="'turno'">
+          <article *ngFor="let t of enTurno">
+            <b>{{ t.porteria || 'Turno' }}</b>
+            <p>Responsable: {{ t.encargado.nombre }}
+              <a *ngIf="t.encargado.telefono" [href]="'tel:' + t.encargado.telefono">Llamar</a></p>
+            <p *ngFor="let a of t.apoyo">Ronda: {{ a.nombre }}
+              <a *ngIf="a.telefono" [href]="'tel:' + a.telefono">Llamar</a></p>
+          </article>
+        </section>
+
+        <section *ngSwitchCase="'ubicacion'">
+          <app-ubicaciones></app-ubicaciones>
+        </section>
+      </ng-container>
+    </main>
+    <ng-template #cargando><p class="nota centro">Cargando turno...</p></ng-template>
+  </div>
+</ion-content>

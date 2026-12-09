@@ -1,0 +1,30 @@
+// Mismo estilo que inicio de sesión y registro: tarjeta, campos de 52 px, botón principal de 52 px.
+.wrap { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); background: var(--sentri-paper); }
+.card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 36px;
+  background: var(--sentri-surface);
+  border: 1px solid var(--sentri-line);
+  border-radius: var(--r-sheet);
+  box-shadow: 0 1px 2px rgba(10, 18, 41, 0.04), 0 18px 48px rgba(10, 18, 41, 0.07);
+}
+.logo { width: 180px; align-self: center; padding: 10px 14px; border-radius: 12px; background: var(--sentri-ink); }
+h1 { margin: 0; font-size: 1.9rem; font-weight: 800; }
+.sx-help { margin: 0; line-height: 1.5; }
+.back { margin: 0; padding-top: 20px; border-top: 1px solid var(--sentri-line); text-align: center; font-size: 14px; }
+.back a { color: var(--sentri-blue); font-weight: 600; text-decoration: none; }
+.back a:hover { text-decoration: underline; }
+
+// Campos y botones con la altura del inicio de sesión
+.sx-field input { min-height: 52px; padding: 0 14px; }
+.sx-btn { min-height: 52px; width: 100%; font-size: 16px; }
+.sx-actions { flex-direction: column; align-items: stretch; .sx-btn { width: 100%; } }
+
+@media (max-width: 480px) {
+  .card { padding: 24px 20px; border-radius: 16px; }
+  h1 { font-size: 1.6rem; }
+}

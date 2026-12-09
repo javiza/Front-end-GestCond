@@ -1,0 +1,123 @@
+/* Registrar visita · usa los tokens del sistema de diseño SENTRI (theme/variables.scss) */
+:host { display: block; }
+
+.rv { display: flex; flex-direction: column; gap: 16px; }
+
+.rv-head {
+  h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--sentri-text); }
+  p { margin: 4px 0 0; font-size: 13.5px; color: var(--sentri-muted); }
+}
+
+.rv-form { display: flex; flex-direction: column; gap: 16px; }
+
+/* Dos columnas en escritorio, una en móvil */
+.rv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+@media (max-width: 640px) {
+  .rv-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.campo {
+  position: relative;
+  min-width: 0;
+
+  ion-item { margin-bottom: 0; --min-height: 52px; }
+  ion-label { --color: var(--sentri-muted); font-size: 14px; }
+}
+
+/* Sugerencias: desplegable bajo el campo, no empuja el formulario */
+.sugerencias {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-surface);
+  box-shadow: var(--shadow-pop);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--sentri-text);
+    font-size: 14px;
+
+    span { color: var(--sentri-muted); font-size: 12.5px; }
+    &:hover, &:active { background: var(--sentri-blue-50); }
+  }
+}
+
+/* Destinos según el nombre de quien autoriza */
+.destinos-por-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--sentri-muted);
+
+  .chip {
+    padding: 4px 10px;
+    border: 1px solid var(--sentri-line-strong);
+    border-radius: 999px;
+    background: var(--sentri-blue-50);
+    color: var(--sentri-blue-600);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { border-color: var(--sentri-blue); }
+  }
+}
+
+/* Interruptor "Autorizado" */
+.rv-autorizado {
+  padding: 10px 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-paper);
+  transition: border-color 0.15s, background 0.15s;
+
+  &.is-on { border-color: #b5e3c8; background: #eaf8f0; }
+
+  ion-toggle {
+    width: 100%;
+    --track-background-checked: var(--sentri-ok);
+    font-size: 14.5px;
+  }
+  .t-titulo { display: block; font-weight: 700; color: var(--sentri-text); }
+  .t-nota { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--sentri-muted); white-space: normal; }
+}
+
+/* Acciones: compactas y alineadas a la derecha */
+.rv-acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--sentri-line);
+  padding-top: 16px;
+
+  ion-button { margin: 0; }
+  .btn-registrar { min-height: 40px; --padding-start: 18px; --padding-end: 18px; }
+}
+@media (max-width: 420px) {
+  .rv-acciones { justify-content: stretch; ion-button { flex: 1; } }
+}

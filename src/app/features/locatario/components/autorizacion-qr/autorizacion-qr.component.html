@@ -1,0 +1,144 @@
+<div class="w-full max-w-xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md flex flex-col gap-5">
+
+  <div class="text-center">
+    <h3 class="text-xl font-semibold">Autorizar ingreso de una visita</h3>
+    <p class="text-sm text-gray-500 mt-1">
+      Completa los datos y entrega el código QR a tu visita. El guardia lo escanea y el ingreso queda registrado.
+    </p>
+  </div>
+
+  <!-- ───────────── FORMULARIO ───────────── -->
+  <form *ngIf="!autorizacion" (ngSubmit)="generarQR()" class="formulario-visita">
+    <div class="campos">
+      <ion-item>
+        <ion-label position="stacked">Nombre completo *</ion-label>
+        <ion-input [(ngModel)]="nombre_visita" name="nombre_visita" required autocomplete="off"
+                   placeholder="Ej: Juan Gómez"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">RUT (opcional)</ion-label>
+        <ion-input [ngModel]="rut" (ionInput)="onRutInput($event)" name="rut" autocomplete="off"
+                   inputmode="text" maxlength="12" placeholder="12.345.678-9"
+                   [class.rut-error]="!!errorRut" [class.rut-ok]="rutCorrecto"></ion-input>
+      </ion-item>
+      <p class="rut-mensaje" *ngIf="errorRut" role="alert">{{ errorRut }}</p>
+
+      <ion-item>
+        <ion-label position="stacked">Tipo de visita (opcional)</ion-label>
+        <ion-select [(ngModel)]="tipo_visita" name="tipo_visita" placeholder="Sin especificar" interface="popover">
+          <ion-select-option value="">Sin especificar</ion-select-option>
+          <ion-select-option *ngFor="let t of tiposVisita" [value]="t.valor">{{ t.texto }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Tipo de vehículo (opcional)</ion-label>
+        <ion-select [(ngModel)]="tipo_vehiculo" name="tipo_vehiculo" placeholder="Sin vehículo" interface="popover">
+          <ion-select-option value="">Sin vehículo</ion-select-option>
+          <ion-select-option *ngFor="let t of tiposVehiculo" [value]="t.valor">{{ t.texto }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item *ngIf="pedirPatente">
+        <ion-label position="stacked">Patente (opcional)</ion-label>
+        <ion-input [(ngModel)]="patente" name="patente" autocomplete="off" placeholder="ABCD12"
+                   style="text-transform: uppercase"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Fecha de llegada *</ion-label>
+        <ion-input type="date" [(ngModel)]="fecha" name="fecha" [attr.min]="hoy" [attr.max]="maxFecha" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Llega desde las *</ion-label>
+        <ion-input type="time" [(ngModel)]="hora_desde" name="hora_desde" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Hasta las (opcional)</ion-label>
+        <ion-input type="time" [(ngModel)]="hora_hasta" name="hora_hasta"></ion-input>
+      </ion-item>
+      <p class="rut-mensaje ayuda-horario">
+        La hora límite es opcional: si no la indicas, el código vale por 3 horas desde la hora de llegada.
+        El guardia solo podrá aceptarlo dentro de ese horario. Por seguridad, solo se puede programar
+        con hasta {{ maxAnticipacionHoras }} horas de anticipación.
+      </p>
+
+      <ion-item class="ancho">
+        <ion-label position="stacked">Motivo o descripción (opcional)</ion-label>
+        <ion-textarea [(ngModel)]="motivo" name="motivo" rows="2" [autoGrow]="true"
+                      placeholder="Ej: viene a cenar, entrega de pedido..."></ion-textarea>
+      </ion-item>
+    </div>
+
+    <!-- Otras personas que vienen juntas: comparten QR, motivo, destino y hora -->
+    <section class="adicionales" aria-label="Visitas adicionales">
+      <div class="adicionales-cab">
+        <strong>Otras personas que vienen con esta visita</strong>
+        <span class="adicionales-ayuda">Comparten el mismo código QR, motivo y destino.</span>
+      </div>
+
+      <div class="adicional" *ngFor="let a of acompanantes; let i = index; trackBy: trackIndice">
+        <ion-item>
+          <ion-label position="stacked">Nombre *</ion-label>
+          <ion-input [(ngModel)]="a.nombre" [name]="'ac_nombre_' + i" autocomplete="off"
+                     placeholder="Ej: María Gómez"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">RUT (opcional)</ion-label>
+          <ion-input [ngModel]="a.rut" (ionInput)="onRutAcompanante(i, $event)" [name]="'ac_rut_' + i"
+                     autocomplete="off" maxlength="12" placeholder="12.345.678-9"
+                     [class.rut-error]="!!errorRutAcompanante(i)"></ion-input>
+        </ion-item>
+        <button type="button" class="quitar" (click)="quitarAcompanante(i)" aria-label="Quitar esta visita">Quitar</button>
+        <p class="rut-mensaje" *ngIf="errorRutAcompanante(i)" role="alert">{{ errorRutAcompanante(i) }}</p>
+      </div>
+
+      <button type="button" class="agregar" (click)="agregarAcompanante()"
+              [disabled]="acompanantes.length >= maxAcompanantes">
+        + Agregar visita
+      </button>
+      <span class="adicionales-ayuda" *ngIf="acompanantes.length >= maxAcompanantes">
+        Máximo {{ maxAcompanantes }} personas adicionales por código.
+      </span>
+    </section>
+
+    <p class="text-xs text-gray-500">
+      El destino y quién autoriza se completan solos con tus datos.
+    </p>
+
+    <div *ngIf="mensaje" class="text-sm text-red-600 text-center">{{ mensaje }}</div>
+
+    <ion-button expand="block" type="submit" [disabled]="cargando">
+      {{ cargando ? 'Generando...' : 'Generar código QR' }}
+    </ion-button>
+  </form>
+
+  <!-- ───────────── RESULTADO ───────────── -->
+  <div *ngIf="autorizacion" class="flex flex-col items-center gap-4">
+    <p class="text-green-700 font-semibold">Autorización creada correctamente</p>
+
+    <img [src]="qrImageUrl" alt="Código QR" class="border p-2 bg-gray-50 rounded-md w-52 h-52" />
+    <div class="text-sm text-gray-700 font-mono">{{ autorizacion.codigo_qr }}</div>
+
+    <dl class="w-full grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm bg-gray-50 rounded-md p-4">
+      <dt class="text-gray-500">Tipo</dt><dd class="text-gray-800">{{ textoTipoVisita }}</dd>
+      <dt class="text-gray-500">Nombre</dt><dd class="text-gray-800">{{ autorizacion.nombre_visita }}</dd>
+      <ng-container *ngIf="autorizacion.llegada_desde"><dt class="text-gray-500">Llegada</dt><dd class="text-gray-800">{{ textoHorario }}</dd></ng-container>
+      <ng-container *ngIf="autorizacion.rut"><dt class="text-gray-500">RUT</dt><dd class="text-gray-800">{{ autorizacion.rut }}</dd></ng-container>
+      <ng-container *ngIf="autorizacion.tipo_vehiculo"><dt class="text-gray-500">Vehículo</dt><dd class="text-gray-800">{{ textoTipoVehiculo }}<span *ngIf="autorizacion.patente"> · {{ autorizacion.patente }}</span></dd></ng-container>
+      <ng-container *ngIf="autorizacion.lugar_destino"><dt class="text-gray-500">Destino</dt><dd class="text-gray-800">{{ autorizacion.lugar_destino }}</dd></ng-container>
+      <ng-container *ngIf="autorizacion.acompanantes?.length"><dt class="text-gray-500">También vienen</dt><dd class="text-gray-800"><div *ngFor="let a of autorizacion.acompanantes">{{ a.nombre }}<span *ngIf="a.rut"> · {{ a.rut }}</span></div></dd></ng-container>
+      <ng-container *ngIf="autorizacion.motivo"><dt class="text-gray-500">Referencia</dt><dd class="text-gray-800 break-words">{{ autorizacion.motivo }}</dd></ng-container>
+    </dl>
+
+    <div class="flex flex-col sm:flex-row gap-2 w-full">
+      <ion-button class="flex-1" color="primary" fill="outline" (click)="descargarQR()">Descargar QR</ion-button>
+      <ion-button class="flex-1" color="medium" (click)="nuevaVisita()">Autorizar otra visita</ion-button>
+    </div>
+  </div>
+</div>
+
+<div class="espaciador"></div>
