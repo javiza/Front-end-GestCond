@@ -1,10 +1,10 @@
 # Etapa 1: Build de Angular
-FROM docker.io/library/node:20-alpine AS builder
+FROM docker.io/library/node:18-alpine AS builder
 WORKDIR /app
 
 # Copiar dependencias e instalar
 COPY package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm install
 
 # Copiar todo el código fuente
 COPY . .
