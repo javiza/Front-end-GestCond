@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 
@@ -24,7 +24,7 @@ import {
   templateUrl: './infomaciones.component.html',
   styleUrls: ['./infomaciones.component.scss'],
 })
-export class InfomacionesComponent implements OnInit {
+export class InfomacionesComponent {
 
   @Input() mostrarSoloLista = false;
 
@@ -45,8 +45,6 @@ export class InfomacionesComponent implements OnInit {
     });
 
   }
-
-  ngOnInit(): void {}
 
   toggleMenu(menu: string) {
     this.openMenu = this.openMenu === menu ? null : menu;

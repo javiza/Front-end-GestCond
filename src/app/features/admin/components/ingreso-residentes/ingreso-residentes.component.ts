@@ -353,7 +353,7 @@ export class IngresoResidentesComponent implements OnInit {
   private validarFormulario(): string | null {
     if (!this.nombre.trim()) return 'Ingresa el nombre del residente.';
     if (!this.validarRut(this.rut)) {
-      return 'RUT inválido, ingresa uno válido (Ej: 12345678-9).';
+      return 'RUT inválido, ingresa uno válido (Ej: 12345678-5).';
     }
     const email = this.email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

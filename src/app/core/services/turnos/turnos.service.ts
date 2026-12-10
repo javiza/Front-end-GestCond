@@ -6,6 +6,8 @@ import { environment } from 'src/environments/environment';
 export interface Guardia {
   id: number;
   nombre: string;
+  /** Portería a la que el administrador asignó al guardia (es responsable allí). */
+  id_porteria?: number | null;
 }
 
 /** Novedad anotada por el guardia a cargo durante el turno, con su hora. */

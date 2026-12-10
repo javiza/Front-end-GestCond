@@ -13,6 +13,10 @@ export interface MiIngreso {
   lugar_destino: string;
   autorizado_por: string;
   guardia: string | null;
+  /** Portería donde se registró el ingreso (solo si el condominio tiene más de una). */
+  porteria: string | null;
+  /** Si iba en el mismo vehículo de otro ingreso, el número de ese ingreso. */
+  acompana_a: number | null;
   fecha_hora_ingreso: string;
   fecha_hora_salida: string | null;
   con_qr: boolean;

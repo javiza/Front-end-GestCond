@@ -35,11 +35,13 @@
             name="rut"
             (ionInput)="onRutInput($event)"
             (ionFocus)="enfocar('rut')"
-            (ionBlur)="desenfocar()"
+            (ionBlur)="rutTocado = true; desenfocar()"
             autocomplete="off"
-            placeholder="12345678-9"
+            placeholder="12345678-5"
+            [class.rut-error]="!!errorRutVisitante"
           ></ion-input>
         </ion-item>
+        <p class="rv-campo-error" *ngIf="errorRutVisitante" role="alert">{{ errorRutVisitante }}</p>
         <ul class="sugerencias" *ngIf="campoActivo === 'rut' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
@@ -145,6 +147,44 @@
       </div>
 
     </div>
+
+    <!-- Otras personas que entran en el mismo vehículo: solo nombre y RUT (opcional); comparten la patente -->
+    <section class="rv-acomp" aria-label="Acompañantes en el mismo vehículo">
+      <div class="rv-acomp-cab">
+        <strong>¿Entran más personas en el mismo vehículo?</strong>
+        <span class="rv-acomp-ayuda">
+          Agrégalas con su nombre (RUT opcional). Quedan ligadas a la patente{{ patente ? ' ' + (patente | uppercase) : '' }} y al mismo destino.
+        </span>
+      </div>
+
+      <div class="rv-acomp-fila" *ngFor="let a of acompanantes; let i = index; trackBy: trackIndice">
+        <ion-item>
+          <ion-label position="stacked">Nombre *</ion-label>
+          <ion-input [(ngModel)]="a.nombre" [name]="'ac_nombre_' + i" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">RUT (opcional)</ion-label>
+          <ion-input
+            [ngModel]="a.rut"
+            (ionInput)="onRutAcompanante(i, $event)"
+            [name]="'ac_rut_' + i"
+            autocomplete="off"
+            maxlength="12"
+            placeholder="12.345.678-9"
+            [class.rut-error]="!!errorRutAcompanante(i)"
+          ></ion-input>
+        </ion-item>
+        <button type="button" class="rv-acomp-quitar" (click)="quitarAcompanante(i)" aria-label="Quitar este acompañante">Quitar</button>
+        <p class="rv-acomp-error" *ngIf="errorRutAcompanante(i)" role="alert">{{ errorRutAcompanante(i) }}</p>
+      </div>
+
+      <button type="button" class="rv-acomp-agregar" (click)="agregarAcompanante()" [disabled]="acompanantes.length >= maxAcompanantes">
+        + Agregar acompañante
+      </button>
+      <span class="rv-acomp-ayuda" *ngIf="acompanantes.length >= maxAcompanantes">
+        Máximo {{ maxAcompanantes }} acompañantes por vehículo.
+      </span>
+    </section>
 
     <!-- El condominio exige autorización previa: debe estar en ON para poder registrar -->
     <div class="rv-autorizado" *ngIf="requiereAutorizado" [class.is-on]="autorizadoResponsable">

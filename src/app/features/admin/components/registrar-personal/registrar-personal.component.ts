@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
 import { Component, OnInit, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -140,24 +141,8 @@ export class RegistrarPersonalComponent implements OnInit {
 
   // Validar formato RUT
   validarRut(rut: string): boolean {
-    if (!rut) return false;
-    const rutLimpio = rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
-    const cuerpo = rutLimpio.slice(0, -1);
-    let dv = rutLimpio.slice(-1);
-    if (!/^\d+$/.test(cuerpo)) return false;
-
-    let suma = 0;
-    let multiplo = 2;
-    for (let i = cuerpo.length - 1; i >= 0; i--) {
-      suma += parseInt(cuerpo.charAt(i), 10) * multiplo;
-      multiplo = multiplo < 7 ? multiplo + 1 : 2;
-    }
-
-    const dvEsperado = 11 - (suma % 11);
-    const dvFinal =
-      dvEsperado === 11 ? '0' : dvEsperado === 10 ? 'K' : dvEsperado.toString();
-
-    return dv === dvFinal;
+    // Misma regla en toda la app: 7 u 8 dígitos y dígito verificador correcto (shared/utils/rut.ts)
+    return rutValido(rut);
   }
 
   onRutInput(event: any) {
@@ -189,7 +174,7 @@ export class RegistrarPersonalComponent implements OnInit {
 
     const payload: CreatePersonalDto = {
       nombre: this.nombre.trim(),
-      // El backend exige el formato 12345678-9 (sin puntos y con guion)
+      // El backend exige el formato 12345678-5 (sin puntos y con guion)
       rut: this.formatearRut(this.rut).replace(/\./g, ''),
       cargo: this.cargo.trim(),
       // vacío = sin teléfono (el backend lo normaliza a +56...)

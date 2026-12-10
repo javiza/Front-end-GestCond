@@ -69,9 +69,25 @@ export class TurnosGuardiasComponent implements OnInit {
     this.cargarTurnos();
     this.cargarGuardias();
     this.terreno.porterias().subscribe({
-      next: (p) => (this.porterias = p.filter((x) => x.activa)),
+      next: (p) => {
+        this.porterias = p.filter((x) => x.activa);
+        this.preseleccionarPorteria();
+      },
       error: () => {},
     });
+  }
+
+  /** Si el guardia tiene portería asignada y aún no eligió otra, se propone la suya. */
+  private preseleccionarPorteria() {
+    if (this.id_porteria != null || !this.id_guardia) return;
+    const propia = this.guardias.find((g) => g.id === this.id_guardia)?.id_porteria;
+    if (propia != null && this.porterias.some((p) => p.id === propia)) this.id_porteria = propia;
+  }
+
+  /** Cambió la portería: se descartan los acompañantes que ya no se pueden elegir. */
+  alCambiarPorteria() {
+    const permitidos = new Set(this.guardiasDisponibles.map((g) => g.id));
+    this.ids_apoyo = this.ids_apoyo.filter((id) => permitidos.has(id));
   }
 
   /** Guardias presentes que pueden recibir el cargo. */
@@ -112,7 +128,10 @@ export class TurnosGuardiasComponent implements OnInit {
     );
   }
 
-  /** Candidatos de apoyo: todos menos el guardia a cargo. */
+  /**
+   * Candidatos de apoyo: todos menos el guardia a cargo, sin importar a qué portería estén
+   * asignados. Solo quedan deshabilitados los que ya están en un turno (ver `ocupadoCon`).
+   */
   get guardiasDisponibles(): Guardia[] {
     return this.guardias.filter((g) => g.id !== this.id_guardia);
   }
@@ -151,7 +170,10 @@ export class TurnosGuardiasComponent implements OnInit {
 
   cargarGuardias() {
     this.turnosService.getGuardias().subscribe({
-      next: (data) => (this.guardias = data),
+      next: (data) => {
+        this.guardias = data;
+        this.preseleccionarPorteria();
+      },
       error: (err) => console.error('Error al cargar guardias:', err),
     });
   }
@@ -173,6 +195,7 @@ export class TurnosGuardiasComponent implements OnInit {
   /** El administrador cambió el guardia a cargo. */
   alCambiarEncargado() {
     this.ids_apoyo = this.ids_apoyo.filter((id) => id !== this.id_guardia);
+    this.alCambiarPorteria();
     this.actualizarTurnoActivo();
   }
 

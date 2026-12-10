@@ -16,7 +16,7 @@ import {
   VehiculoFormValor,
 } from '../vehiculo-form/vehiculo-form.component';
 
-const RUT = /^[0-9]{7,8}-[0-9kK]$/;
+import { normalizarRut, rutValido } from 'src/app/shared/utils/rut';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Panel =
@@ -186,16 +186,16 @@ export class IntegrantesCasaComponent implements OnInit {
     if (this.guardando || this.panel?.modo !== 'persona') return;
     const { tipo, editando } = this.panel;
     const nombre = this.nombre.trim();
-    const rut = this.rut.trim().toUpperCase();
+    const rut = this.rut.trim() ? normalizarRut(this.rut) : '';
     const email = this.email.trim();
     const telefono = this.telefono.trim();
 
     if (nombre.length < 3) return this.fallo('El nombre debe tener al menos 3 caracteres.');
     if (tipo === 'residente') {
-      if (!RUT.test(rut)) return this.fallo('RUT inválido. Ejemplo: 12345678-9');
+      if (!rutValido(rut)) return this.fallo('RUT inválido. Ejemplo: 12345678-5');
       if (!EMAIL.test(email)) return this.fallo('El formato del correo no es válido.');
     } else {
-      if (rut && !RUT.test(rut)) return this.fallo('RUT inválido. Ejemplo: 12345678-9');
+      if (rut && !rutValido(rut)) return this.fallo('RUT inválido. Ejemplo: 12345678-5');
       if (email && !EMAIL.test(email)) return this.fallo('El formato del correo no es válido.');
     }
     if (telefono && (telefono.length < 6 || telefono.length > 20)) {

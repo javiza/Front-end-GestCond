@@ -1,4 +1,4 @@
-/** "12.345.678-9" o "123456789" → "12345678-9". */
+/** "12.345.678-5" o "123456789" → "12345678-5". */
 export function normalizarRut(r: string): string {
   const limpio = (r ?? '').replace(/[^0-9kK]/g, '').toUpperCase();
   return limpio.length > 1 ? `${limpio.slice(0, -1)}-${limpio.slice(-1)}` : limpio;

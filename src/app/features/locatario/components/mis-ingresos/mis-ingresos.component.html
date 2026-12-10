@@ -67,6 +67,7 @@
         {{ i.fecha_hora_salida ? 'Finalizada' : 'Sin salida registrada' }}
       </span>
       <span class="etiqueta" *ngIf="i.con_qr">Código QR</span>
+      <span class="etiqueta" *ngIf="i.acompana_a">Va con otra visita</span>
     </div>
 
     <dl class="horas">
@@ -101,6 +102,10 @@
       <dd>{{ i.autorizado_por }}</dd>
       <dt>Guardia</dt>
       <dd>{{ i.guardia || 'No registrado' }}</dd>
+      <ng-container *ngIf="i.porteria">
+        <dt>Portería</dt>
+        <dd>{{ i.porteria }}</dd>
+      </ng-container>
       <ng-container *ngIf="i.motivo">
         <dt>Motivo</dt>
         <dd>{{ i.motivo }}</dd>

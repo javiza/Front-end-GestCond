@@ -36,6 +36,7 @@
         <th>Patente</th>
         <th>Tipo visita</th>
         <th>Destino</th>
+        <th *ngIf="hayPorterias">Portería</th>
         <th>Ingreso</th>
         <th>Salida</th>
         <th>Acción</th>
@@ -45,7 +46,11 @@
     <tbody>
       <tr *ngFor="let v of paginatedVisitas; let i = index"
           class="cursor-pointer" (click)="verDetalle(v)">
-        <td class="!text-gray-700">{{ v.nombre || 'Sin nombre' }}</td>
+        <td class="!text-gray-700">
+          {{ v.nombre || 'Sin nombre' }}
+          <span class="chip-vehiculo" *ngIf="acompanantesDe(v).length" title="Personas que entraron en el mismo vehículo">+{{ acompanantesDe(v).length }}</span>
+          <span class="chip-vehiculo es-acomp" *ngIf="v.idRegistroPrincipal" title="Va en el mismo vehículo de otro registro">acompañante</span>
+        </td>
         <td class="!text-gray-700">{{ v.patente || '—' }}</td>
         <td class="!text-gray-700">
           <span
@@ -60,6 +65,7 @@
           </span>
         </td>
         <td class="!text-gray-700">{{ v.lugarDestino }}</td>
+        <td class="!text-gray-700" *ngIf="hayPorterias">{{ v.porteria?.nombre || '—' }}</td>
         <td class="!text-gray-700">{{ v.fechaHoraIngreso | date:'dd/MM/yyyy HH:mm' }}</td>
         <td class="!text-gray-700">
           <span *ngIf="v.fechaHoraSalida; else pendiente">
@@ -121,6 +127,45 @@
         <div class="detalle-fila"><span>Destino</span><b>{{ d.lugarDestino || '—' }}</b></div>
         <div class="detalle-fila"><span>Autorizado por</span><b>{{ d.autorizadoPor || '—' }}</b></div>
         <div class="detalle-fila"><span>Guardia</span><b>{{ d.guardia?.nombre || d.guardia?.usuario?.nombre || '—' }}</b></div>
+        <div class="detalle-fila" *ngIf="d.porteria"><span>Portería</span><b>{{ d.porteria.nombre }}</b></div>
+      </section>
+
+      <!-- Personas que entraron en el mismo vehículo -->
+      <section class="detalle-grupo" *ngIf="d.idRegistroPrincipal">
+        <h4>Va en el mismo vehículo de</h4>
+        <ng-container *ngIf="principalDe(d) as p; else sinPrincipal">
+          <div class="detalle-fila"><span>Registro principal</span><b>{{ p.nombre || 'Sin nombre' }}<ng-container *ngIf="p.patente"> · {{ p.patente }}</ng-container></b></div>
+        </ng-container>
+        <ng-template #sinPrincipal>
+          <div class="detalle-fila"><span>Patente</span><b>{{ d.patente || '—' }}</b></div>
+        </ng-template>
+      </section>
+
+      <section class="detalle-grupo" *ngIf="!d.idRegistroPrincipal && (acompanantesDe(d).length || puedeAgregarAcompanante)">
+        <h4>Acompañantes en el vehículo</h4>
+        <div class="detalle-fila" *ngFor="let a of acompanantesDe(d)">
+          <span>{{ a.nombre || 'Sin nombre' }}</span><b>{{ a.rut || 'Sin RUT' }}</b>
+        </div>
+        <p class="detalle-vacio" *ngIf="!acompanantesDe(d).length">Nadie más registrado en este vehículo.</p>
+      </section>
+
+      <section class="detalle-grupo" *ngIf="puedeAgregarAcompanante">
+        <button type="button" class="btn-agregar-acomp" *ngIf="!agregando" (click)="abrirAgregar()">+ Agregar acompañante</button>
+        <form class="form-acomp" *ngIf="agregando" (ngSubmit)="guardarAcompanante()">
+          <ion-item>
+            <ion-label position="stacked">Nombre *</ion-label>
+            <ion-input [(ngModel)]="nuevoAcomp.nombre" name="nuevo_nombre" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label position="stacked">RUT (opcional)</ion-label>
+            <ion-input [ngModel]="nuevoAcomp.rut" (ionInput)="onRutNuevo($event)" name="nuevo_rut" autocomplete="off" maxlength="12" placeholder="12.345.678-9"></ion-input>
+          </ion-item>
+          <p class="acomp-error" *ngIf="errorAcomp" role="alert">{{ errorAcomp }}</p>
+          <div class="acomp-acciones">
+            <button type="button" class="btn-acomp sec" (click)="cancelarAgregar()" [disabled]="guardandoAcomp">Cancelar</button>
+            <button type="submit" class="btn-acomp" [disabled]="guardandoAcomp">{{ guardandoAcomp ? 'Guardando...' : 'Guardar' }}</button>
+          </div>
+        </form>
       </section>
 
       <section class="detalle-grupo">

@@ -10,6 +10,8 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
 import { BuscadorListaComponent } from 'src/app/shared/components/buscador-lista/buscador-lista.component';
 import { coincide } from 'src/app/shared/utils/busqueda';
 import { descargarBlob, nombreExcel } from 'src/app/shared/utils/descargar-archivo';
+import { formatearRut, normalizarRut, rutValido } from 'src/app/shared/utils/rut';
+import { fechaLocal } from 'src/app/shared/utils/horario';
 
 
 @Component({
@@ -35,8 +37,101 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
   /** Registro abierto en el panel de detalle. */
   detalle: any = null;
 
+  /** Persona que se está sumando desde el detalle (mismo vehículo que el registro abierto). */
+  agregando = false;
+  nuevoAcomp = { nombre: '', rut: '' };
+  guardandoAcomp = false;
+  errorAcomp = '';
+
+  /** Acompañantes de cada registro principal, armado con lo que ya está en la lista. */
+  private acompanantesPorPrincipal = new Map<number, any[]>();
+
   verDetalle(v: any) {
     this.detalle = v;
+    this.cancelarAgregar();
+  }
+
+  /** Solo se muestra la columna de portería si el condominio tiene varias (el servidor la informa). */
+  get hayPorterias(): boolean {
+    return this.visitas.some((v) => !!v.porteria?.nombre);
+  }
+
+  private reindexar() {
+    this.acompanantesPorPrincipal.clear();
+    for (const v of this.visitas) {
+      if (!v.idRegistroPrincipal) continue;
+      const lista = this.acompanantesPorPrincipal.get(v.idRegistroPrincipal) ?? [];
+      lista.push(v);
+      this.acompanantesPorPrincipal.set(v.idRegistroPrincipal, lista);
+    }
+  }
+
+  /** Personas que entraron en el mismo vehículo de este registro (vacío si es un acompañante). */
+  acompanantesDe(v: any): any[] {
+    return this.acompanantesPorPrincipal.get(v?.id) ?? [];
+  }
+
+  /** Registro del vehículo al que va ligado un acompañante. */
+  principalDe(v: any): any | null {
+    return v?.idRegistroPrincipal ? this.visitas.find((x) => x.id === v.idRegistroPrincipal) ?? null : null;
+  }
+
+  /** Se puede sumar a alguien mientras el vehículo no haya registrado su salida. */
+  get puedeAgregarAcompanante(): boolean {
+    const d = this.detalle;
+    if (!this.esGuardia || !d) return false;
+    const principal = this.principalDe(d) ?? d;
+    return !principal.fechaHoraSalida;
+  }
+
+  abrirAgregar() {
+    this.agregando = true;
+    this.nuevoAcomp = { nombre: '', rut: '' };
+    this.errorAcomp = '';
+  }
+
+  cancelarAgregar() {
+    this.agregando = false;
+    this.errorAcomp = '';
+  }
+
+  onRutNuevo(ev: any) {
+    const formateado = formatearRut(ev?.detail?.value ?? '');
+    this.nuevoAcomp.rut = formateado;
+    if (ev?.target && ev.target.value !== formateado) ev.target.value = formateado;
+  }
+
+  guardarAcompanante() {
+    const d = this.detalle;
+    const nombre = this.nuevoAcomp.nombre.trim();
+    const rut = this.nuevoAcomp.rut.trim();
+    if (!d || this.guardandoAcomp) return;
+    if (nombre.length < 3) {
+      this.errorAcomp = 'Escribe el nombre (mínimo 3 letras).';
+      return;
+    }
+    if (rut && !rutValido(rut)) {
+      this.errorAcomp = 'El RUT no es válido: revisa el dígito verificador o déjalo en blanco.';
+      return;
+    }
+    this.guardandoAcomp = true;
+    this.errorAcomp = '';
+    this.registroService
+      .agregarAcompanante(d.id, { nombre, ...(rut ? { rut: normalizarRut(rut) } : {}) })
+      .subscribe({
+        next: () => {
+          this.guardandoAcomp = false;
+          this.agregando = false;
+          this.mostrarToast('Acompañante agregado.', 'success');
+          // El servidor también avisa por WebSocket; se recarga para que quede ligado al vehículo
+          this.cargarVisitas();
+        },
+        error: (err) => {
+          this.guardandoAcomp = false;
+          const detalle = err?.error?.message;
+          this.errorAcomp = (Array.isArray(detalle) ? detalle.join(' ') : detalle) || 'No se pudo agregar al acompañante.';
+        },
+      });
   }
 
   constructor(
@@ -55,7 +150,9 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
 
   // Referencia estable para poder quitar el listener al destruir el componente
   private readonly alRegistroActualizado = (nuevo: any) => {
+    if (this.visitas.some((v) => v.id === nuevo?.id)) return; // ya está en la lista
     this.visitas.unshift(nuevo);
+    this.reindexar();
     this.filtrarVisitas(); // mantiene el buscador y la paginación al día
   };
 
@@ -75,7 +172,10 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
     this.registroService.obtenerRegistros(this.esGuardia ? 500 : undefined).subscribe({
       next: (res) => {
         this.visitas = res;
+        this.reindexar();
         this.filtrarVisitas(); // respeta lo escrito en el buscador
+        // el detalle abierto sigue al día con la lista recién cargada
+        if (this.detalle) this.detalle = this.visitas.find((v) => v.id === this.detalle.id) ?? this.detalle;
       },
       error: (err) => console.error(' Error al obtener visitas:', err),
       complete: () => (this.cargando = false),
@@ -92,6 +192,8 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
     this.registroService.marcarSalida(v.id).subscribe({
       next: (res) => {
         v.fechaHoraSalida = res.fechaHoraSalida;
+        // Al salir el vehículo salen también quienes iban en él (lo hace el servidor)
+        for (const a of this.acompanantesDe(v)) a.fechaHoraSalida ??= res.fechaHoraSalida;
         this.mostrarToast('Salida registrada correctamente.', 'success');
       },
       error: (err) => {
@@ -125,10 +227,11 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
           v.lugarDestino,
           v.autorizadoPor,
           v.guardia?.nombre,
+          v.porteria?.nombre,
         ]) &&
         (!this.filtroFecha ||
-          (!!v.fechaHoraIngreso &&
-            new Date(v.fechaHoraIngreso).toISOString().slice(0, 10) === this.filtroFecha)),
+          // el día elegido es local (input date): se compara con el día local del ingreso, no con el UTC
+          (!!v.fechaHoraIngreso && fechaLocal(v.fechaHoraIngreso) === this.filtroFecha)),
     );
     this.currentPage = 1;
     this.actualizarPaginacion();

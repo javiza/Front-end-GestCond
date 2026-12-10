@@ -12,6 +12,7 @@ import {
 import { CasasService, Casa } from 'src/app/core/services/casas/casas.service';
 import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 
+import { normalizarRut } from 'src/app/shared/utils/rut';
 const ESTADO_TEXTO: Record<string, string> = {
   PENDIENTE: 'Esperando respuesta',
   AUTORIZADA: 'Autorizada',
@@ -66,7 +67,7 @@ interface FormLlamada {
         <label>Nombre del visitante
           <input [(ngModel)]="form.nombre_visita" name="nom" maxlength="100" /></label>
         <label>RUT (opcional)
-          <input [(ngModel)]="form.rut" name="rut" placeholder="12345678-9" /></label>
+          <input [(ngModel)]="form.rut" name="rut" placeholder="12345678-5" /></label>
         <label>Patente (opcional)
           <input [(ngModel)]="form.patente" name="pat" maxlength="10" /></label>
         <label>Código QR de autorización anticipada (opcional)
@@ -277,7 +278,7 @@ export class SolicitudesAccesoComponent implements OnInit, OnDestroy {
       id_casa: f.id_casa!,
       tipo_visita: f.tipo_visita,
       nombre_visita: f.nombre_visita.trim() || undefined,
-      rut: f.rut.trim() || undefined,
+      rut: f.rut.trim() ? normalizarRut(f.rut) : undefined,
       patente: f.patente.trim() || undefined,
       codigo_qr: f.codigo_qr.trim() || undefined,
       es_emergencia: f.es_emergencia || undefined,

@@ -11,11 +11,18 @@ import { logInOutline } from 'ionicons/icons';
 import { AccesoService } from 'src/app/core/services/acceso/acceso.service';
 
 
+import { formatearRut as formatearRutCorto, normalizarRut, rutValido } from 'src/app/shared/utils/rut';
 // ───────────── Utilidades para comparar lo escrito con lo ya registrado ─────────────
 const sinAcentos = (t: string) =>
   (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const rutPlano = (r: string) => (r ?? '').replace(/[^0-9kK]/g, '').toUpperCase();
 const patentePlana = (p: string) => (p ?? '').replace(/[^0-9a-zA-Z]/g, '').toUpperCase();
+/** "Responsable: luis farias (autorizado)" → "luis farias": al autocompletar se usa el nombre, sin la etiqueta. */
+const nombreAutorizador = (t: unknown) =>
+  String(t ?? '')
+    .replace(/^\s*Responsable:\s*/i, '')
+    .replace(/\s*\(autorizado\)\s*$/i, '')
+    .trim();
 
 /** Dos nombres se consideran de la misma persona si uno contiene al otro o comparten 2 palabras. */
 function nombresCompatibles(a: string, b: string): boolean {
@@ -39,6 +46,8 @@ interface PersonaPrevia {
   lugarDestino: string;
   /** Su último ingreso todavía no tiene salida. */
   dentroDesde: string | null;
+  /** Su ingreso anterior quedó guardado con un RUT de dígito verificador incorrecto (no se autocompleta). */
+  rutInvalido?: boolean;
 }
 
 interface Sugerencia {
@@ -89,6 +98,63 @@ export class RegistroVisitasComponent implements OnInit {
   /** El mensaje de estado es de éxito (se muestra en verde). */
   get mensajeEsExito(): boolean {
     return /registrado correctamente|registrado con autorizaci/i.test(this.mensaje);
+  }
+
+  // ───────────── Otras personas que entran en el mismo vehículo ─────────────
+  // Solo nombre y RUT (opcional): comparten la patente, el destino y la autorización de la visita.
+  readonly maxAcompanantes = 10;
+  acompanantes: { nombre: string; rut: string }[] = [];
+
+  agregarAcompanante() {
+    if (this.acompanantes.length >= this.maxAcompanantes) return;
+    this.acompanantes.push({ nombre: '', rut: '' });
+  }
+
+  quitarAcompanante(i: number) {
+    this.acompanantes.splice(i, 1);
+  }
+
+  onRutAcompanante(i: number, ev: any) {
+    const formateado = formatearRutCorto(ev?.detail?.value ?? '');
+    this.acompanantes[i].rut = formateado;
+    if (ev?.target && ev.target.value !== formateado) ev.target.value = formateado;
+  }
+
+  errorRutAcompanante(i: number): string {
+    const r = this.acompanantes[i]?.rut ?? '';
+    if (r.replace(/[^0-9kK]/g, '').length < 8) return '';
+    return rutValido(r) ? '' : 'RUT no válido: revisa el dígito verificador.';
+  }
+
+  trackIndice(i: number) {
+    return i;
+  }
+
+  /** Mensaje de error si algún acompañante está incompleto o con RUT inválido; si todo bien, vacío. */
+  private errorAcompanantes(): string {
+    for (const [i, a] of this.acompanantes.entries()) {
+      if (a.nombre.trim().length < 3) {
+        return `Escribe el nombre del acompañante ${i + 1} (mínimo 3 letras) o quítalo.`;
+      }
+      if (a.rut.trim() && !rutValido(a.rut)) {
+        return `El RUT de ${a.nombre.trim()} no es válido. Revísalo o déjalo en blanco.`;
+      }
+    }
+    return '';
+  }
+
+  private acompanantesParaEnviar(): { nombre: string; rut?: string }[] {
+    return this.acompanantes.map((a) => ({
+      nombre: a.nombre.trim(),
+      ...(a.rut.trim() ? { rut: normalizarRut(a.rut) } : {}),
+    }));
+  }
+
+  /** Suma al historial local a los acompañantes (comparten la patente del vehículo). */
+  private sumarAcompanantesAlHistorial(base: any, lista: { nombre: string; rut?: string }[]) {
+    for (const a of lista) {
+      this.registros.unshift({ ...base, nombre: a.nombre, rut: a.rut ?? '' });
+    }
   }
 
   limpiar() {
@@ -191,13 +257,17 @@ export class RegistroVisitasComponent implements OnInit {
     for (const r of orden) {
       const clave = rutPlano(r.rut) || `n:${sinAcentos(r.nombre)}`;
       if (clave !== 'n:' && !porPersona.has(clave)) {
+        // Un RUT guardado con el dígito verificador malo no se vuelve a ofrecer ni a autocompletar
+        const rutGuardado = String(r.rut ?? '').trim();
+        const rutOk = !!rutGuardado && rutValido(rutGuardado);
         porPersona.set(clave, {
           nombre: r.nombre ?? '',
-          rut: r.rut ?? '',
+          rut: rutOk ? rutGuardado : '',
+          rutInvalido: !!rutGuardado && !rutOk,
           patente: r.patente ?? '',
           tipoVehiculo: r.tipoVehiculo ?? '',
           tipoVisita: r.tipoVisita ?? '',
-          autorizadoPor: r.autorizadoPor ?? '',
+          autorizadoPor: nombreAutorizador(r.autorizadoPor),
           lugarDestino: r.lugarDestino ?? '',
           dentroDesde: r.fechaHoraSalida ? null : (r.fechaHoraIngreso ?? null),
         });
@@ -209,7 +279,8 @@ export class RegistroVisitasComponent implements OnInit {
         this.vehiculos.push({ patente: r.patente, tipoVehiculo: r.tipoVehiculo ?? '', persona });
       }
       if (r.lugarDestino) destinos.add(String(r.lugarDestino).trim());
-      if (r.autorizadoPor) autorizados.add(String(r.autorizadoPor).trim());
+      const autorizador = nombreAutorizador(r.autorizadoPor);
+      if (autorizador) autorizados.add(autorizador);
     }
     this.personas = [...porPersona.values()].filter((p) => p.nombre || p.rut);
     this.destinosPrevios = [...destinos];
@@ -392,7 +463,7 @@ export class RegistroVisitasComponent implements OnInit {
       if (forzar || !actual) (this as any)[campo] = valor;
     };
     poner('nombre', p.nombre, !soloVacios);
-    poner('rut', p.rut, !soloVacios);
+    poner('rut', p.rut ? formatearRutCorto(p.rut) : '', !soloVacios);
     poner('patente', p.patente);
     poner('tipo_vehiculo', p.tipoVehiculo);
     poner('tipo_visita', p.tipoVisita);
@@ -402,6 +473,9 @@ export class RegistroVisitasComponent implements OnInit {
     this.aviso = p.dentroDesde
       ? `Datos de su última visita (puedes cambiarlos). Atención: figura dentro del conjunto desde ${new Date(p.dentroDesde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} y aún no tiene salida.`
       : 'Datos tomados de su última visita. Puedes cambiarlos si va a otro destino o viene con otro vehículo.';
+    if (p.rutInvalido) {
+      this.aviso += ' Su RUT quedó mal guardado en esa visita (dígito verificador incorrecto), por eso no se completó: pídeselo de nuevo.';
+    }
   }
 
   /** Un RUT pertenece a una sola persona: si ya existe con otro nombre, no se permite. */
@@ -411,9 +485,23 @@ export class RegistroVisitasComponent implements OnInit {
     return null;
   }
 
+  /** El guardia ya salió del campo RUT: se valida aunque el RUT sea corto (7 dígitos + verificador). */
+  rutTocado = false;
+
+  /**
+   * Error del RUT del visitante principal, junto al campo. Mientras se escribe un RUT de 8 dígitos el
+   * 9.º carácter todavía no llegó, así que con 8 caracteres solo se avisa al salir del campo.
+   */
+  get errorRutVisitante(): string {
+    const largo = (this.rut ?? '').replace(/[^0-9kK]/g, '').length;
+    if (largo < 8 || (largo === 8 && !this.rutTocado)) return '';
+    return this.validarRut(this.rut) ? '' : 'RUT no válido: revisa el dígito verificador.';
+  }
+
   /**  Formatea el RUT automáticamente al escribir */
   onRutInput(event: any) {
     const value = (event.target as HTMLInputElement).value ?? '';
+    this.rutTocado = false;
     this.rut = this.formatearRut(value.toString());
     this.sugerir('rut', this.rut);
 
@@ -437,24 +525,8 @@ export class RegistroVisitasComponent implements OnInit {
 
   /**  Valida el formato y dígito verificador */
   validarRut(rut: string): boolean {
-    if (!rut) return false;
-    const rutLimpio = rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
-    const cuerpo = rutLimpio.slice(0, -1);
-    const dv = rutLimpio.slice(-1);
-    if (!/^\d+$/.test(cuerpo)) return false;
-
-    let suma = 0;
-    let multiplo = 2;
-    for (let i = cuerpo.length - 1; i >= 0; i--) {
-      suma += parseInt(cuerpo.charAt(i), 10) * multiplo;
-      multiplo = multiplo < 7 ? multiplo + 1 : 2;
-    }
-
-    const dvEsperado = 11 - (suma % 11);
-    const dvFinal =
-      dvEsperado === 11 ? '0' : dvEsperado === 10 ? 'K' : dvEsperado.toString();
-
-    return dv === dvFinal;
+    // Misma regla en toda la app: 7 u 8 dígitos y dígito verificador correcto (shared/utils/rut.ts)
+    return rutValido(rut);
   }
 
   registrarIngreso() {
@@ -471,7 +543,7 @@ export class RegistroVisitasComponent implements OnInit {
 
   // Validar RUT
   if (this.rut && !this.validarRut(this.rut)) {
-    this.mensaje = 'RUT inválido. Corrígelo antes de registrar.';
+    this.mensaje = `El RUT del visitante (${this.rut}) no es válido: revisa el dígito verificador y corrígelo antes de registrar.`;
     this.cargando = false;
     return;
   }
@@ -480,6 +552,14 @@ export class RegistroVisitasComponent implements OnInit {
   const conflicto = this.conflictoDeRut();
   if (conflicto) {
     this.mensaje = `El RUT ${conflicto.rut} ya está registrado a nombre de "${conflicto.nombre}". Corrige el nombre o el RUT.`;
+    this.cargando = false;
+    return;
+  }
+
+  // Los acompañantes necesitan nombre; el RUT es opcional pero, si se escribe, debe ser válido
+  const errorAcomp = this.errorAcompanantes();
+  if (errorAcomp) {
+    this.mensaje = errorAcomp;
     this.cargando = false;
     return;
   }
@@ -509,13 +589,17 @@ export class RegistroVisitasComponent implements OnInit {
 
   if (id_autorizacion_qr) registro.id_autorizacion_qr = id_autorizacion_qr;
   if (this.nombre) registro.nombre = this.nombre.trim();
-  if (this.rut) registro.rut = this.rut.trim();
+  if (this.rut) registro.rut = normalizarRut(this.rut); // el backend exige "12345678-5" (sin puntos)
   if (this.patente) registro.patente = this.patente.trim();
   if (this.tipo_vehiculo) registro.tipo_vehiculo = this.tipo_vehiculo.trim();
+  const acompanantes = this.acompanantesParaEnviar();
+  if (acompanantes.length) registro.acompanantes = acompanantes;
 
   this.registroService.crearRegistro(registro).subscribe({
     next: () => {
-      this.mensaje = 'Ingreso registrado correctamente.';
+      this.mensaje = acompanantes.length
+        ? `Ingreso registrado correctamente (con ${acompanantes.length} acompañante${acompanantes.length > 1 ? 's' : ''}).`
+        : 'Ingreso registrado correctamente.';
       if (id_autorizacion_qr) this.sharedQr.clearQrData(); // cada QR vale para un solo ingreso
       // Se suma el ingreso a lo ya descargado (sin volver a pedir todo el historial al servidor)
       this.registros.unshift({
@@ -529,6 +613,7 @@ export class RegistroVisitasComponent implements OnInit {
         fechaHoraIngreso: new Date().toISOString(),
         fechaHoraSalida: null,
       });
+      this.sumarAcompanantesAlHistorial(this.registros[0], acompanantes);
       this.indexar(this.registros);
       this.resetFormulario();
     },
@@ -557,9 +642,11 @@ export class RegistroVisitasComponent implements OnInit {
       autorizado_por: this.autorizado_por.trim(),
     };
     if (this.nombre) body.nombre_visita = this.nombre.trim();
-    if (this.rut) body.rut = this.rut.trim();
+    if (this.rut) body.rut = normalizarRut(this.rut); // el backend exige "12345678-5" (sin puntos)
     if (this.patente) body.patente = this.patente.trim();
     if (this.tipo_vehiculo) body.tipo_vehiculo = this.tipo_vehiculo.trim();
+    const acompanantes = this.acompanantesParaEnviar();
+    if (acompanantes.length) body.acompanantes = acompanantes;
 
     this.registroService.registrarConAutorizacionVerbal(body).subscribe({
       next: () => {
@@ -575,6 +662,7 @@ export class RegistroVisitasComponent implements OnInit {
           fechaHoraIngreso: new Date().toISOString(),
           fechaHoraSalida: null,
         });
+        this.sumarAcompanantesAlHistorial(this.registros[0], acompanantes);
         this.indexar(this.registros);
         this.exigeAutorizacion = false;
         this.autorizadoResponsable = false;
@@ -596,11 +684,13 @@ export class RegistroVisitasComponent implements OnInit {
   resetFormulario() {
     this.nombre = '';
     this.rut = '';
+    this.rutTocado = false;
     this.patente = '';
     this.tipo_vehiculo = '';
     this.autorizado_por = '';
     this.lugar_destino = '';
     this.tipo_visita = '';
+    this.acompanantes = [];
     this.aviso = '';
     this.destinoAuto = false;
     this.destinosPorNombre = [];

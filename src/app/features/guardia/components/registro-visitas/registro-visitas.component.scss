@@ -26,7 +26,9 @@
 
   ion-item { margin-bottom: 0; --min-height: 52px; }
   ion-label { --color: var(--sentri-muted); font-size: 14px; }
+  ion-input.rut-error { color: var(--sentri-danger); }
 }
+.rv-campo-error { margin: 4px 2px 0; font-size: 12px; color: var(--sentri-danger); }
 
 /* Sugerencias: desplegable bajo el campo, no empuja el formulario */
 .sugerencias {
@@ -121,3 +123,45 @@
 @media (max-width: 420px) {
   .rv-acciones { justify-content: stretch; ion-button { flex: 1; } }
 }
+
+/* Acompañantes: otras personas que entran en el mismo vehículo (nombre + RUT opcional) */
+.rv-acomp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--sentri-line-strong);
+  border-radius: var(--r-control);
+  background: var(--sentri-paper);
+}
+.rv-acomp-cab { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sentri-text); }
+.rv-acomp-ayuda { font-size: 12.5px; color: var(--sentri-muted); }
+.rv-acomp-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sentri-line);
+
+  ion-item { --min-height: 48px; min-width: 0; }
+  ion-label { --color: var(--sentri-muted); font-size: 13px; }
+  ion-input.rut-error { color: var(--sentri-danger); }
+}
+@media (min-width: 640px) {
+  .rv-acomp-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+}
+.rv-acomp-error { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--sentri-danger); }
+.rv-acomp-quitar,
+.rv-acomp-agregar {
+  padding: 6px 14px;
+  border: 1px solid var(--sentri-line-strong);
+  border-radius: 999px;
+  background: var(--sentri-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rv-acomp-quitar { justify-self: start; margin-bottom: 4px; color: var(--sentri-danger); }
+.rv-acomp-agregar { align-self: flex-start; color: var(--sentri-blue); border-color: var(--sentri-blue); }
+.rv-acomp-agregar:disabled { opacity: .5; cursor: default; }

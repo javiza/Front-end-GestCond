@@ -35,7 +35,7 @@ function rutValido(valor: string): boolean {
   return esperado === dv;
 }
 
-/** Normaliza lo que se va tipeando a 12345678-9 (sin puntos, K mayúscula). */
+/** Normaliza lo que se va tipeando a 12345678-5 (sin puntos, K mayúscula). */
 function normalizarRut(valor: string): string {
   const s = (valor || '').replace(/[^0-9kK]/g, '').toUpperCase();
   if (s.length <= 1) return s;

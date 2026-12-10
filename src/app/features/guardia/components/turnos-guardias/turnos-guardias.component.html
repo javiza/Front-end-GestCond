@@ -41,7 +41,7 @@
 
     <ion-item *ngIf="porterias.length">
       <ion-label position="stacked">Portería (opcional)</ion-label>
-      <ion-select [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería">
+      <ion-select [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería" (ionChange)="alCambiarPorteria()">
         <ion-select-option *ngFor="let p of porterias" [value]="p.id">{{ p.nombre }}</ion-select-option>
       </ion-select>
     </ion-item>

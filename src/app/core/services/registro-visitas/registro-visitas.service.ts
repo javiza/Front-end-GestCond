@@ -32,6 +32,11 @@ export class RegistroVisitasService {
     return this.http.get<any[]>(`${this.apiUrl}/todas`);
   }
 
+  /** Suma a una persona que llegó en el mismo vehículo de un ingreso ya registrado (nombre y RUT opcional). */
+  agregarAcompanante(id: number, data: { nombre: string; rut?: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/acompanantes`, data);
+  }
+
   marcarSalida(id: number): Observable<any> {
     return this.http.patch(`${this.apiUrl}/${id}/salida`, {});
   }
