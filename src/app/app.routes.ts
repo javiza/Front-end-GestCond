@@ -66,6 +66,13 @@ export const routes: Routes = [
   },
 
   {
+    path: 'comunidad',
+    loadComponent: () => import('./features/comunidad/pages/comunidad/comunidad.page').then((m) => m.ComunidadPage),
+    canActivate: [RoleGuard],
+    data: { roles: ['administrador', 'guardia', 'locatario'] },
+  },
+
+  {
     path: 'suscripcion',
     loadComponent: () => import('./features/suscripcion/pages/suscripcion/suscripcion.page').then((m) => m.SuscripcionPage),
     canActivate: [RoleGuard],

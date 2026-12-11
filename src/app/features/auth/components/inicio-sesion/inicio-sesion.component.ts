@@ -104,7 +104,7 @@ export class InicioSesionComponent implements OnInit {
         console.error('Error en login:', err);
         // 401 = credenciales; otros casos (sin conexión, muchos intentos…) se explican
         this.errorMessage =
-          err.status === 401 || err.status === 400
+          err.status === 401
             ? 'Usuario o contraseña incorrectos'
             : this.alertas.mensajeDeError(err);
         this.loading = false;

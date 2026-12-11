@@ -30,7 +30,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((err) => {
       // 401 fuera del login: la sesión expiró o el usuario fue desactivado.
-      if (err?.status === 401 && conSesion && !req.url.includes('/auth/login')) {
+      if (err?.status === 401 && conSesion && !req.url.includes('/auth/login') && !req.url.includes('/auth/logout')) {
         authService.logout();
         router.navigate(['/home']);
       }

@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -299,8 +300,7 @@ export class AccesoAutorizacionesComponent implements OnInit {
     await t.present();
   }
   private errorDe(e: any): string {
-    const m = e?.error?.message;
-    return Array.isArray(m) ? m.join(' · ') : m || 'No se pudo completar la acción.';
+    return mensajeError(e, 'No se pudo completar la acción.');
   }
 
   cargarConfig() {
@@ -415,7 +415,10 @@ export class AccesoAutorizacionesComponent implements OnInit {
   quitarDesignacion(p: PersonaContacto) {
     if (!p.id_contacto) return;
     this.acceso.quitarContacto(p.id_contacto).subscribe({
-      next: () => this.cargarContactos(),
+      next: () => {
+        this.aviso(`${p.nombre} ya no es responsable de la casa.`);
+        this.cargarContactos();
+      },
       error: (e) => this.aviso(this.errorDe(e), 'danger'),
     });
   }

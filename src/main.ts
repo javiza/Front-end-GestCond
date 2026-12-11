@@ -18,7 +18,7 @@ import {
   shieldCheckmarkOutline, businessOutline, constructOutline, readerOutline, searchOutline,
   timeOutline, menuOutline, logOutOutline, chevronDownOutline, mailOutline, lockClosedOutline,
   checkmarkCircleOutline, qrCodeOutline, chatbubblesOutline, personCircleOutline, arrowBackOutline, bookOutline, settingsOutline,
-  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline
+  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline, notificationsOutline
 } from 'ionicons/icons';
 
 import { provideServiceWorker } from '@angular/service-worker';
@@ -37,7 +37,7 @@ addIcons({
   shieldCheckmarkOutline, businessOutline, constructOutline, readerOutline, searchOutline,
   timeOutline, menuOutline, logOutOutline, chevronDownOutline, mailOutline, lockClosedOutline,
   checkmarkCircleOutline, qrCodeOutline, chatbubblesOutline, personCircleOutline, arrowBackOutline, bookOutline, settingsOutline,
-  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline
+  listOutline, addCircleOutline, keyOutline, pricetagOutline, analyticsOutline, walkOutline, bedOutline, phonePortraitOutline, logInOutline, notificationsOutline
 });
 
 // Registrar componentes PWA (cámara, micrófono, etc.)

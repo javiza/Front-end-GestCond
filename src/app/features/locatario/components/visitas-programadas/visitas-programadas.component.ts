@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { FormsModule } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { IonButton, IonSpinner } from '@ionic/angular/standalone';
@@ -59,7 +60,10 @@ export class VisitasProgramadasComponent implements OnInit {
   guardando = false;
   errorEdicion = '';
 
-  constructor(private service: AutorizacionQrService) {}
+  constructor(
+    private service: AutorizacionQrService,
+    private alertas: AlertasService,
+  ) {}
 
   ngOnInit() {
     this.cargar();
@@ -140,7 +144,7 @@ export class VisitasProgramadasComponent implements OnInit {
       this.estado(a) === 'no_ingreso'
         ? `¿Eliminar la visita de ${a.nombre_visita}? No ingresó al condominio.`
         : `¿Eliminar la visita programada de ${a.nombre_visita}? Su código QR dejará de funcionar.`;
-    if (!window.confirm(aviso)) return;
+    if (!(await this.alertas.confirmar('Eliminar visita', aviso, 'Eliminar'))) return;
     this.guardando = true;
     this.mensaje = '';
     try {

@@ -1,7 +1,7 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Capacitor } from "@capacitor/core";
 import { Injectable } from "@angular/core";
-import { Observable, Subject, tap } from "rxjs";
+import { Observable, Subject, tap, firstValueFrom, catchError, of, timeout } from "rxjs";
 import { environment } from "src/environments/environment";
 import { TokenNativoService } from "./token-nativo.service";
 
@@ -80,9 +80,27 @@ export class AuthService {
     return Capacitor.isNativePlatform();
   }
 
-  /** Se ejecuta antes de la primera pantalla: la app nativa debe leer su token. */
-  inicializar(): Promise<void> {
-    return this.esNativo() ? this.tokenNativo.cargar(!!this.getUser()) : Promise.resolve();
+  /**
+   * Se ejecuta antes de mostrar la app. Recupera el token nativo si corresponde y valida
+   * la sesión contra /auth/me; los datos de localStorage nunca se consideran autoridad.
+   */
+  async inicializar(): Promise<void> {
+    if (this.esNativo()) await this.tokenNativo.cargar(!!this.getUser());
+    if (!this.getUser() || (this.esNativo() && !this.getToken())) return;
+    await firstValueFrom(
+      this.refreshPerfil().pipe(
+        timeout({ first: 5000 }),
+        catchError((error: unknown) => {
+          // Solo una respuesta explícita de autenticación inválida borra la sesión local.
+          // Un corte temporal de red no debe bloquear el arranque ni expulsar al usuario.
+          if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
+            this.limpiarLocal();
+            this.cambios.next();
+          }
+          return of(null);
+        }),
+      ),
+    );
   }
 
   // Login: el servidor fija la cookie de sesión y devuelve los datos del usuario
@@ -113,11 +131,12 @@ export class AuthService {
 
   logout() {
     const habiaSesion = !!this.getUser();
-    this.limpiarLocal();
-    // La cookie es httpOnly: solo el servidor puede borrarla
-    if (!this.esNativo() && habiaSesion) {
+    // El interceptor adjunta cookie web o Bearer nativo. Se envía antes de borrar el token
+    // para que el backend pueda incrementar token_version y revocar sesiones copiadas.
+    if (habiaSesion) {
       this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => undefined });
     }
+    this.limpiarLocal();
     this.cambios.next();
   }
 

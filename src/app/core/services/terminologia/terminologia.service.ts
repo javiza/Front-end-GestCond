@@ -224,7 +224,7 @@ export class TerminologiaService {
     texto = texto
       .replace(
         RE_AYUDA_DIRECCION,
-        () => `Escribe solo el número ${v.genero === 'm' ? 'del' : 'de la'} ${v.singular} (por ejemplo, ${v.ejemplo}).`,
+        () => `Escribe el número o nombre ${v.genero === 'm' ? 'del' : 'de la'} ${v.singular} (por ejemplo, ${v.ejemplo} o Torre A ${v.ejemplo}).`,
       )
       .replace(RE_DIRECCION_UNIDAD, (m: string, de: string | undefined, art: string | undefined) => {
         // "la dirección de la casa" → "el número de departamento" (el artículo pasa a masculino)

@@ -75,8 +75,14 @@ export class DeliveryAlertasService implements OnDestroy {
     }
   }
 
-  marcarLeida(id: number) {
-    this.visitas.marcarLeida(id).subscribe(() => this.quitar(id));
+  marcarLeida(id: number, alFinalizar?: (ok: boolean) => void) {
+    this.visitas.marcarLeida(id).subscribe({
+      next: () => {
+        this.quitar(id);
+        alFinalizar?.(true);
+      },
+      error: () => alFinalizar?.(false),
+    });
   }
 
   /** Registra la salida del delivery; sigue en la lista (con su tiempo final) hasta marcarla como leída. */

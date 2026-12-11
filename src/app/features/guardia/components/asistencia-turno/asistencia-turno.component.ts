@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -72,7 +73,7 @@ export class AsistenciaTurnoComponent implements OnChanges {
         this.cargado.emit();
       },
       error: (e) => {
-        this.mensaje = e?.error?.message || 'No se pudo cargar la asistencia.';
+        this.mensaje = mensajeError(e, 'No se pudo cargar la asistencia.');
         this.cargado.emit();
       },
     });
@@ -168,7 +169,7 @@ export class AsistenciaTurnoComponent implements OnChanges {
         },
         error: (e) => {
           this.cargando = false;
-          this.avisar(e?.error?.message || 'No se pudo registrar el cambio.');
+          this.avisar(mensajeError(e, 'No se pudo registrar el cambio.'));
         },
       });
   }

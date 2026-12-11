@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -212,8 +213,7 @@ export class AutorizacionQrComponent {
       },
       error: (err) => {
         console.error('Error al crear autorización:', err);
-        const detalle = err?.error?.message;
-        this.mensaje = Array.isArray(detalle) ? detalle.join(' ') : (detalle || 'No se pudo crear la autorización.');
+        this.mensaje = mensajeError(err, 'No se pudo crear la autorización.');
         this.cargando = false;
       },
       complete: () => (this.cargando = false),

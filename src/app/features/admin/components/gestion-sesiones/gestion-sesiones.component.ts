@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlertController, ToastController } from '@ionic/angular/standalone';
@@ -27,6 +28,7 @@ export class GestionSesionesComponent implements OnInit {
     private sesiones: SesionesService,
     private alert: AlertController,
     private toast: ToastController,
+    private alertas: AlertasService,
   ) {}
 
   ngOnInit() {
@@ -121,9 +123,17 @@ export class GestionSesionesComponent implements OnInit {
     await a.present();
   }
 
-  alternarEstado(f: SesionFila) {
+  async alternarEstado(f: SesionFila) {
     const activar = !f.sesion_activa;
-    if (!activar && !confirm(`¿Desactivar la sesión de ${f.nombre}? No podrá iniciar sesión.`)) return;
+    if (
+      !activar &&
+      !(await this.alertas.confirmar(
+        'Desactivar sesión',
+        `¿Desactivar la sesión de ${f.nombre}? No podrá iniciar sesión.`,
+        'Desactivar',
+      ))
+    )
+      return;
     this.sesiones.cambiarEstado(this.tipo, f.id, activar).subscribe({
       next: (r) => { this.aviso(r.message); this.cargar(); },
       error: (e) => this.aviso(this.sesiones.mensajeError(e, 'No se pudo cambiar el estado.')),

@@ -1,6 +1,7 @@
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { coincide } from 'src/app/shared/utils/busqueda';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -78,6 +79,8 @@ export class TrabajosPersonalComponent implements OnInit {
   fecha_termino = '';
   id_personal_interno: number | null = null;
 
+  private alertas = inject(AlertasService);
+
   constructor(
     private trabajosService: TrabajosService,
     private personalService: PersonalService,
@@ -94,7 +97,7 @@ export class TrabajosPersonalComponent implements OnInit {
   cargarPersonal() {
     this.personalService.findAll().subscribe({
       next: (data) => (this.personalInterno = data),
-      error: (err) => console.error('Error al cargar personal interno:', err),
+      error: (err) => this.alertas.errorCarga('No se pudo cargar el personal interno', err),
     });
   }
 
@@ -104,7 +107,7 @@ export class TrabajosPersonalComponent implements OnInit {
         this.trabajos = data;
         this.filtrarLista(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar trabajos:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los trabajos', err),
     });
   }
 
@@ -162,9 +165,7 @@ export class TrabajosPersonalComponent implements OnInit {
         );
         this.cargarTrabajos();
       },
-      error: async () => {
-        await this.presentToast('Error al reenviar el aviso.');
-      },
+      error: (err) => this.alertas.error('No se pudo reenviar el aviso', err),
     });
   }
 
@@ -219,10 +220,7 @@ export class TrabajosPersonalComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarTrabajos();
         },
-        error: async (err) => {
-          console.error('Error al actualizar trabajo:', err);
-          await this.presentToast('No se pudo actualizar el trabajo.');
-        },
+        error: (err) => this.alertas.error('No se pudo actualizar el trabajo', err),
       });
     } else {
       this.trabajosService.create(payload).subscribe({
@@ -231,10 +229,7 @@ export class TrabajosPersonalComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarTrabajos();
         },
-        error: async (err) => {
-          console.error('Error al crear trabajo:', err);
-          await this.presentToast('Error al registrar trabajo.');
-        },
+        error: (err) => this.alertas.error('No se pudo registrar el trabajo', err),
       });
     }
   }
@@ -248,23 +243,29 @@ export class TrabajosPersonalComponent implements OnInit {
     this.notificar = false;
   }
 
-  eliminarTrabajo(trabajo: Trabajo) {
-    if (!confirm(`¿Seguro que deseas eliminar el trabajo "${trabajo.trabajo_realizado}"?`)) return;
+  async eliminarTrabajo(trabajo: Trabajo) {
+    const confirmado = await this.alertas.confirmar(
+      'Eliminar trabajo',
+      `¿Seguro que deseas eliminar el trabajo "${trabajo.trabajo_realizado}"?`,
+      'Eliminar',
+    );
+    if (!confirmado) return;
     this.trabajosService.remove(trabajo.id).subscribe({
       next: async () => {
         await this.presentToast('Trabajo eliminado.');
         this.cargarTrabajos();
       },
-      error: async () => {
-        await this.presentToast('Error al eliminar trabajo.');
-      },
+      error: (err) => this.alertas.error('No se pudo eliminar el trabajo', err),
     });
   }
 
-  cancelarEdicion() {
-    if (confirm('¿Deseas cancelar la edición actual?')) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
   limpiarFormulario() {

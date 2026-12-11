@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonButton, IonSpinner } from '@ionic/angular/standalone';
@@ -52,7 +53,10 @@ export class IntegrantesCasaComponent implements OnInit {
   /** Residente al que se asocia un familiar nuevo (0 = el dueño). */
   idResidente = 0;
 
-  constructor(private residentesService: ResidentesService) {}
+  constructor(
+    private residentesService: ResidentesService,
+    private alertas: AlertasService,
+  ) {}
 
   ngOnInit() {
     this.cargar();
@@ -301,7 +305,7 @@ export class IntegrantesCasaComponent implements OnInit {
       i.tipo === 'residente'
         ? `¿Eliminar a ${i.nombre}? También se eliminarán sus familiares y sus vehículos quedarán sin dueño asignado.`
         : `¿Eliminar a ${i.nombre}? Sus vehículos quedarán sin dueño asignado.`;
-    if (!window.confirm(aviso)) return;
+    if (!(await this.alertas.confirmar('Eliminar integrante', aviso, 'Eliminar'))) return;
     await this.ejecutar(
       () =>
         firstValueFrom(
@@ -314,7 +318,7 @@ export class IntegrantesCasaComponent implements OnInit {
   }
 
   async eliminarVehiculo(v: VehiculoIntegrante) {
-    if (!window.confirm(`¿Eliminar el vehículo ${v.patente}?`)) return;
+    if (!(await this.alertas.confirmar('Eliminar vehículo', `¿Eliminar el vehículo ${v.patente}?`, 'Eliminar'))) return;
     await this.ejecutar(
       () => firstValueFrom(this.residentesService.eliminarVehiculoMiCasa(v.id)),
       `Vehículo ${v.patente} eliminado.`,

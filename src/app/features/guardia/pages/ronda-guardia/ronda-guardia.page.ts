@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -131,7 +132,7 @@ export class RondaGuardiaPage implements OnInit, OnDestroy {
       },
       error: (e) => {
         this.guardando = false;
-        this.mensaje = e?.error?.message || 'No se pudo registrar.';
+        this.mensaje = mensajeError(e, 'No se pudo registrar.');
       },
     });
   }
@@ -142,7 +143,7 @@ export class RondaGuardiaPage implements OnInit, OnDestroy {
         this.ingresos = r;
         this.filtrar();
       },
-      error: (e) => (this.errorCarga = e?.error?.message || 'No se pudieron cargar los ingresos.'),
+      error: (e) => (this.errorCarga = mensajeError(e, 'No se pudieron cargar los ingresos.')),
     });
   }
 
@@ -155,7 +156,7 @@ export class RondaGuardiaPage implements OnInit, OnDestroy {
   cargarEnTurno() {
     this.terreno.enTurno().subscribe({
       next: (t) => (this.enTurno = t),
-      error: (e) => (this.errorCarga = e?.error?.message || 'No se pudo cargar quiénes están de turno.'),
+      error: (e) => (this.errorCarga = mensajeError(e, 'No se pudo cargar quiénes están de turno.')),
     });
   }
 

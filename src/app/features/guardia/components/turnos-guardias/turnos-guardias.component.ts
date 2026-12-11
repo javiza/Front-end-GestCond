@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { take } from 'rxjs';
@@ -53,6 +55,7 @@ export class TurnosGuardiasComponent implements OnInit {
     private turnoActual: TurnoActualService,
     private authService: AuthService,
     private terreno: TerrenoService,
+    private alertas: AlertasService,
   ) {
     this.esGuardia = this.authService.getUser()?.rol === 'guardia';
     if (this.esGuardia) this.id_guardia = this.authService.getGuardiaId();
@@ -96,14 +99,21 @@ export class TurnosGuardiasComponent implements OnInit {
     return (t?.guardias_apoyo ?? []).filter((g) => t?.ids_presentes?.includes(g.id!));
   }
 
-  traspasar() {
+  async traspasar() {
     const t = this.turnoActivo;
     const nuevo = this.candidatosRelevo.find((g) => g.id === this.id_relevo);
     if (!t?.id || !nuevo) {
       this.mensaje = 'Elige a quién le pasas el cargo.';
       return;
     }
-    if (!confirm(`¿Pasar el cargo de responsable a ${nuevo.nombre}? Tú seguirás en el turno como guardia de ronda.`)) return;
+    if (
+      !(await this.alertas.confirmar(
+        'Pasar el cargo',
+        `¿Pasar el cargo de responsable a ${nuevo.nombre}? Tú seguirás en el turno como guardia de ronda.`,
+        'Pasar cargo',
+      ))
+    )
+      return;
     this.cargando = true;
     this.turnosService.relevar(t.id, nuevo.id!).subscribe({
       next: () => {
@@ -113,7 +123,7 @@ export class TurnosGuardiasComponent implements OnInit {
       },
       error: (e) => {
         this.cargando = false;
-        this.mensaje = e?.error?.message || 'No se pudo pasar el cargo.';
+        this.mensaje = mensajeError(e, 'No se pudo pasar el cargo.');
         this.cargarTurnos();
       },
     });
@@ -233,7 +243,7 @@ export class TurnosGuardiasComponent implements OnInit {
         },
         error: (err) => {
           console.error(err);
-          this.mensaje = err?.error?.message || 'Error al iniciar el turno.';
+          this.mensaje = mensajeError(err, 'Error al iniciar el turno.');
           this.cargarOcupados();
           this.cargando = false;
         },
@@ -266,7 +276,7 @@ export class TurnosGuardiasComponent implements OnInit {
         },
         error: (err) => {
           console.error(err);
-          this.mensaje = err?.error?.message || 'Error al cerrar el turno.';
+          this.mensaje = mensajeError(err, 'Error al cerrar el turno.');
           this.cargando = false;
         },
         complete: () => (this.cargando = false),

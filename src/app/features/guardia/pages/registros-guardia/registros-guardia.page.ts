@@ -177,6 +177,10 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     this.turnoActual.refrescar();
   }
 
+  abrirComunidad() {
+    this.router.navigate(['/comunidad']);
+  }
+
   ngOnDestroy() {
     this.subTurno?.unsubscribe();
     clearInterval(this.revision);

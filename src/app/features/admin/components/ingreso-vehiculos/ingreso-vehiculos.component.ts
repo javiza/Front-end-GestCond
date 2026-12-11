@@ -92,7 +92,7 @@ export class IngresoVehiculosComponent implements OnInit {
         this.familiares = data;
         this.armarPropietarios();
       },
-      error: (err) => console.error('Error al cargar familiares:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los familiares', err),
     });
   }
 
@@ -102,7 +102,7 @@ export class IngresoVehiculosComponent implements OnInit {
         this.casas = data;
         this.armarPropietarios();
       },
-      error: (err) => console.error('Error al cargar casas:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar las casas', err),
     });
   }
 
@@ -112,7 +112,7 @@ export class IngresoVehiculosComponent implements OnInit {
         this.vehiculos = data;
         this.filtrarVehiculos(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar vehículos:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los vehículos', err),
     });
   }
 
@@ -250,10 +250,7 @@ export class IngresoVehiculosComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarVehiculos();
         },
-        error: async (err) => {
-          console.error('Error al actualizar vehículo:', err);
-          await this.presentToast('No se pudo actualizar el vehículo.');
-        },
+        error: (err) => this.alertas.error('No se pudo actualizar el vehículo', err),
       });
     } else {
       //  Modo creación
@@ -263,14 +260,7 @@ export class IngresoVehiculosComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarVehiculos();
         },
-        error: async (err) => {
-          console.error('Error al crear vehículo:', err);
-          if (err.status === 409) {
-            await this.presentToast('La patente ya está registrada.');
-          } else {
-            await this.presentToast('Error al registrar vehículo.');
-          }
-        },
+        error: (err) => this.alertas.error('No se pudo registrar el vehículo', err),
       });
     }
   }
@@ -292,23 +282,25 @@ export class IngresoVehiculosComponent implements OnInit {
     this.armarPropietarios();
   }
 
-  eliminarVehiculo(vehiculo: Vehiculo) {
-    if (!confirm(`¿Seguro que deseas eliminar el vehículo ${vehiculo.patente}?`)) return;
+  async eliminarVehiculo(vehiculo: Vehiculo) {
+    const confirmado = await this.alertas.confirmar('Eliminar vehículo', `¿Seguro que deseas eliminar el vehículo ${vehiculo.patente}?`, 'Eliminar');
+    if (!confirmado) return;
     this.vehiculosService.remove(vehiculo.id).subscribe({
       next: async () => {
         await this.presentToast('Vehículo eliminado.');
         this.cargarVehiculos();
       },
-      error: async () => {
-        await this.presentToast('Error al eliminar vehículo.');
-      },
+      error: (err) => this.alertas.error('No se pudo eliminar el vehículo', err),
     });
   }
 
-  cancelarEdicion() {
-    if (confirm('¿Deseas cancelar la edición actual?')) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
   limpiarFormulario() {

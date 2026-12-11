@@ -11,6 +11,7 @@ import {
   IonList,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+import { firstValueFrom } from 'rxjs';
 import {
   cloudUploadOutline,
   createOutline,
@@ -64,6 +65,8 @@ export class IngresoCasasComponent implements OnInit {
 
   id: number | null = null;
   direccion = '';
+  /** true mientras se registra/actualiza/elimina: evita el doble clic y bloquea el botón. */
+  guardando = false;
 
   // ---- Carga masiva desde Excel ----
   archivoExcel: File | null = null;
@@ -93,7 +96,7 @@ export class IngresoCasasComponent implements OnInit {
         }
         this.filtrarCasas();
       },
-      error: (err) => console.error('Error al cargar vehículos:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los vehículos', err),
     });
   }
 
@@ -103,7 +106,7 @@ export class IngresoCasasComponent implements OnInit {
         this.casas = data;
         this.filtrarCasas(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar casas:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar las casas', err),
     });
   }
 
@@ -140,6 +143,7 @@ export class IngresoCasasComponent implements OnInit {
       next: (blob) => {
         this.guardarArchivo(blob, `casas-${new Date().toISOString().slice(0, 10)}.xlsx`);
         this.descargandoBusqueda = false;
+        void this.alertas.exito('Excel descargado.');
       },
       error: (err) => {
         this.descargandoBusqueda = false;
@@ -181,27 +185,47 @@ export class IngresoCasasComponent implements OnInit {
     return (casa.vehiculos ?? []).map((v) => v.patente).join(', ');
   }
 
-  ingresarCasa() {
-    const payload: CreateCasaDto = {
-      direccion: this.direccion.trim(),
-    };
+  /** Valida el formulario. Devuelve el problema encontrado, o '' si está todo bien. */
+  private validarFormulario(): string {
+    const direccion = this.direccion.trim();
+    if (!direccion) return 'Ingresa la dirección de la casa.';
+    if (direccion.length > 150) return 'La dirección no puede superar los 150 caracteres.';
+    return '';
+  }
 
-    if (this.id) {
-      this.casasService.update(this.id, payload).subscribe({
-        next: () => {
-          this.limpiarFormulario();
-          this.cargarCasas();
-        },
-        error: (err) => console.error('Error al actualizar casa:', err),
-      });
-    } else {
-      this.casasService.create(payload).subscribe({
-        next: () => {
-          this.limpiarFormulario();
-          this.cargarCasas();
-        },
-        error: (err) => console.error('Error al crear casa:', err),
-      });
+  async ingresarCasa() {
+    if (this.guardando) return;
+
+    const problema = this.validarFormulario();
+    if (problema) {
+      await this.alertas.advertencia(problema);
+      return;
+    }
+
+    const payload: CreateCasaDto = { direccion: this.direccion.trim().replace(/\s+/g, ' ') };
+    const id = this.id;
+    const nombre = this.terminologia.protegido(payload.direccion);
+
+    this.guardando = true;
+    try {
+      if (id) {
+        await firstValueFrom(this.casasService.update(id, payload));
+      } else {
+        await firstValueFrom(this.casasService.create(payload));
+      }
+      this.limpiarFormulario();
+      // El aviso sale apenas se guarda; la lista se refresca en segundo plano.
+      void this.alertas.exito(
+        id ? `Casa actualizada correctamente: ${nombre}.` : `Casa registrada correctamente: ${nombre}.`,
+      );
+      this.cargarCasas();
+    } catch (err) {
+      await this.alertas.error(
+        id ? 'No se pudo actualizar la casa' : 'No se pudo registrar la casa',
+        err,
+      );
+    } finally {
+      this.guardando = false;
     }
   }
 
@@ -210,18 +234,49 @@ export class IngresoCasasComponent implements OnInit {
     this.direccion = casa.direccion;
   }
 
-  eliminarCasa(casa: Casa) {
-    if (!confirm(`¿Seguro que deseas eliminar la casa ${casa.direccion}?`)) return;
-    this.casasService.remove(casa.id).subscribe({
-      next: () => this.cargarCasas(),
-      error: (err) => console.error('Error al eliminar casa:', err),
-    });
+  async eliminarCasa(casa: Casa) {
+    if (this.guardando) return;
+
+    // Al borrar una casa, sus vehículos se eliminan y sus residentes quedan sin casa: se avisa antes.
+    const nVehiculos = casa.vehiculos?.length ?? 0;
+    const nResidentes = casa.residentes?.length ?? 0;
+    const efectos: string[] = [];
+    if (nVehiculos) efectos.push(`se eliminarán sus ${nVehiculos} vehículo${nVehiculos > 1 ? 's' : ''}`);
+    if (nResidentes) {
+      efectos.push(
+        `${nResidentes} residente${nResidentes > 1 ? 's quedarán' : ' quedará'} sin casa asignada`,
+      );
+    }
+    const nombre = this.terminologia.protegido(casa.direccion);
+    const detalle = efectos.length ? ` Además, ${efectos.join(' y ')}.` : '';
+
+    const confirmado = await this.alertas.confirmar(
+      'Eliminar casa',
+      `¿Seguro que deseas eliminar la casa ${nombre}?${detalle} Esta acción no se puede deshacer.`,
+      'Eliminar',
+    );
+    if (!confirmado) return;
+
+    this.guardando = true;
+    try {
+      await firstValueFrom(this.casasService.remove(casa.id));
+      if (this.id === casa.id) this.limpiarFormulario();
+      void this.alertas.exito(`Casa eliminada correctamente: ${nombre}.`);
+      this.cargarCasas();
+    } catch (err) {
+      await this.alertas.error('No se pudo eliminar la casa', err);
+    } finally {
+      this.guardando = false;
+    }
   }
 
-  cancelarEdicion() {
-    if (confirm('¿Deseas cancelar la edición actual?')) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
   limpiarFormulario() {
@@ -235,16 +290,22 @@ export class IngresoCasasComponent implements OnInit {
   descargarDatos() {
     this.errorImport = '';
     this.reportes.descargarCasasExcel().subscribe({
-      next: (blob) =>
-        this.guardarArchivo(blob, `casas-duenos-${new Date().toISOString().slice(0, 10)}.xlsx`),
-      error: () => (this.errorImport = 'No se pudo descargar el Excel con los datos.'),
+      next: (blob) => {
+        this.guardarArchivo(blob, `casas-duenos-${new Date().toISOString().slice(0, 10)}.xlsx`);
+        void this.alertas.exito('Excel con los datos registrados descargado.');
+      },
+      error: (err) => this.alertas.error('No se pudo descargar el Excel con los datos', err),
     });
   }
 
   descargarPlantilla() {
+    this.errorImport = '';
     this.casasService.descargarPlantilla().subscribe({
-      next: (blob) => this.guardarArchivo(blob, 'plantilla-casas-duenos.xlsx'),
-      error: () => (this.errorImport = 'No se pudo descargar la plantilla.'),
+      next: (blob) => {
+        this.guardarArchivo(blob, 'plantilla-casas-duenos.xlsx');
+        void this.alertas.exito('Plantilla descargada.');
+      },
+      error: (err) => this.alertas.error('No se pudo descargar la plantilla', err),
     });
   }
 
@@ -274,15 +335,39 @@ export class IngresoCasasComponent implements OnInit {
         this.archivoExcel = null;
         input.value = '';
         this.cargarCasas();
+        this.avisarResultadoImportacion(res);
       },
       error: (err) => {
         this.importando = false;
-        const msg = err?.error?.message;
-        this.errorImport = Array.isArray(msg)
-          ? msg.join(' ')
-          : msg || 'No se pudo procesar el archivo.';
+        // El archivo no se cargó: se deja también el texto en pantalla por si cierran el aviso.
+        this.errorImport = this.alertas.mensajeDeError(err, 'No se pudo procesar el archivo.');
+        void this.alertas.error('No se pudo cargar el Excel', err);
       },
     });
+  }
+
+  /** Resume en un aviso cómo salió la carga masiva (el detalle fila por fila queda en la tabla). */
+  private avisarResultadoImportacion(res: ResultadoImportacion) {
+    if (res.con_error === 0 && res.creados > 0) {
+      void this.alertas.exito(
+        `Carga completada: ${res.creados} de ${res.total} filas registradas` +
+          (res.omitidos ? ` (${res.omitidos} ya existían y se omitieron).` : '.'),
+      );
+    } else if (res.creados > 0) {
+      void this.alertas.advertencia(
+        `Se cargaron ${res.creados} de ${res.total} filas. ${res.con_error} tuvieron error y no se cargaron: revisa el detalle más abajo, corrígelas y vuelve a subirlas.`,
+      );
+    } else if (res.con_error > 0) {
+      void this.alertas.advertencia(
+        `No se cargó ninguna fila: ${res.con_error} tuvieron error. Revisa el detalle más abajo.`,
+      );
+    } else {
+      void this.alertas.advertencia(
+        res.total
+          ? 'Todas las filas ya estaban registradas, no se agregó nada nuevo.'
+          : 'El archivo no tiene filas para cargar.',
+      );
+    }
   }
 
   get filasCreadas() {

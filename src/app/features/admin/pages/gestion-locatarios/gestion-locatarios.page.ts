@@ -134,6 +134,10 @@ openSubMenu:
     return (this.seccionActiva && this.titulos[this.seccionActiva]) || { titulo: 'Inicio', detalle: 'Bienvenido administrador' };
   }
 
+  abrirComunidad() {
+    this.router.navigate(['/comunidad']);
+  }
+
   sidebarOpen = false;
  
 

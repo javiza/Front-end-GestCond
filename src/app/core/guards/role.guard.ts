@@ -13,7 +13,7 @@ export class RoleGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
-    const expectedRoles: string[] = route.data['roles'];
+    const expectedRoles: string[] = route.data['roles'] ?? [];
 
     // isLoggedIn() también descarta la sesión vencida
     if (!this.authService.isLoggedIn()) {

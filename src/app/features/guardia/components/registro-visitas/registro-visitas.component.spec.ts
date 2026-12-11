@@ -1,20 +1,24 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { RegistroVisitasComponent } from './registro-visitas.component';
 
 describe('RegistroVisitasComponent', () => {
   let component: RegistroVisitasComponent;
   let fixture: ComponentFixture<RegistroVisitasComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [RegistroVisitasComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegistroVisitasComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -23,10 +27,10 @@ describe('RegistroVisitasComponent', () => {
 
 /**
  * RUT del visitante: error en línea y autocompletado desde visitas anteriores.
- * Se instancia el componente sin TestBed (la lógica no usa los servicios inyectados).
  */
 describe('RegistroVisitasComponent · RUT del visitante', () => {
   const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any);
+
   const ingreso = (rut: string, nombre = 'alejandro sanhueza') => ({
     nombre,
     rut,
@@ -94,9 +98,10 @@ describe('RegistroVisitasComponent · RUT del visitante', () => {
   });
 });
 
-/** "Autorizado por": se autocompleta el nombre del responsable, sin la etiqueta "Responsable: … (autorizado)". */
+/** Autocompletar "Autorizado por". */
 describe('RegistroVisitasComponent · autocompletar "Autorizado por"', () => {
   const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any);
+
   const ingreso = (autorizadoPor: string) => ({
     nombre: 'alejandro sanhueza',
     rut: '15856137-9',

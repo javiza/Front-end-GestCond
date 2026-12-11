@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -42,6 +44,7 @@ export class SuscripcionPage implements OnInit {
     private auth: AuthService,
     private router: Router,
     private route: ActivatedRoute,
+    private alertas: AlertasService,
   ) {
     addIcons({
       alertCircleOutline,
@@ -101,9 +104,9 @@ export class SuscripcionPage implements OnInit {
           this.irAlPanel();
         }
       },
-      error: () => {
+      error: (err) => {
         this.cargando = false;
-        this.aviso = { tipo: 'error', texto: 'No se pudo cargar tu suscripción.' };
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo cargar tu suscripción.') };
       },
     });
   }
@@ -205,17 +208,20 @@ export class SuscripcionPage implements OnInit {
         this.trabajando = false;
         this.aviso = {
           tipo: 'error',
-          texto: err?.error?.message || 'No se pudo iniciar el registro de la tarjeta.',
+          texto: mensajeError(err, 'No se pudo iniciar el registro de la tarjeta.'),
         };
       },
     });
   }
 
-  pagarAhora() {
+  async pagarAhora() {
     if (this.trabajando || !this.est) return;
-    if (!confirm(`Se cobrarán ${this.precio} a tu tarjeta ${this.est.tarjeta?.marca ?? ''} •••• ${this.est.tarjeta?.ultimos4 ?? ''}. ¿Continuar?`)) {
-      return;
-    }
+    const continuar = await this.alertas.confirmar(
+      'Confirmar pago',
+      `Se cobrarán ${this.precio} a tu tarjeta ${this.est.tarjeta?.marca ?? ''} •••• ${this.est.tarjeta?.ultimos4 ?? ''}. ¿Continuar?`,
+      'Pagar',
+    );
+    if (!continuar || this.trabajando) return;
     this.trabajando = true;
     this.aviso = null;
     this.suscripcion.pagarAhora().subscribe({
@@ -232,17 +238,25 @@ export class SuscripcionPage implements OnInit {
       },
       error: (err) => {
         this.trabajando = false;
-        this.aviso = { tipo: 'error', texto: err?.error?.message || 'No se pudo procesar el pago.' };
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo procesar el pago.') };
       },
     });
   }
 
-  cancelar() {
-    if (!confirm('¿Cancelar tu suscripción? Podrás seguir usando el sistema hasta que termine el periodo actual.')) return;
+  async cancelar() {
+    const seguro = await this.alertas.confirmar(
+      'Cancelar suscripción',
+      '¿Cancelar tu suscripción? Podrás seguir usando el sistema hasta que termine el periodo actual.',
+      'Sí, cancelar',
+    );
+    if (!seguro) return;
     this.trabajando = true;
     this.suscripcion.cancelar().subscribe({
       next: (e) => { this.est = e; this.trabajando = false; },
-      error: () => { this.trabajando = false; },
+      error: (err) => {
+        this.trabajando = false;
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo cancelar la suscripción.') };
+      },
     });
   }
 
@@ -250,7 +264,10 @@ export class SuscripcionPage implements OnInit {
     this.trabajando = true;
     this.suscripcion.reactivar().subscribe({
       next: (e) => { this.est = e; this.trabajando = false; },
-      error: () => { this.trabajando = false; },
+      error: (err) => {
+        this.trabajando = false;
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo reactivar la suscripción.') };
+      },
     });
   }
 

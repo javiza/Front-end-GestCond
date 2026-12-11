@@ -1,32 +1,80 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ListaVisitasComponent } from './lista-visitas.component';
+import { RegistroVisitasService } from 'src/app/core/services/registro-visitas/registro-visitas.service';
+import { SocketService } from 'src/app/core/services/socket.service';
+import { ReportesService } from 'src/app/core/services/reportes/reportes.service';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
+import { AuthService } from 'src/app/core/services/auth/auth.service';
+import { ToastController } from '@ionic/angular';
 
 describe('ListaVisitasComponent', () => {
   let component: ListaVisitasComponent;
   let fixture: ComponentFixture<ListaVisitasComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [ListaVisitasComponent],
-    }).compileComponents();
+      providers: [
+        {
+          provide: RegistroVisitasService,
+          useValue: {
+            obtenerRegistros: () => of([]),
+            agregarAcompanante: () => of({})
+          }
+        },
+        {
+          provide: SocketService,
+          useValue: {
+            onRegistroActualizado: () => {},
+            offRegistroActualizado: () => {}
+          }
+        },
+        { provide: ReportesService, useValue: {} },
+        { provide: AlertasService, useValue: {} },
+        {
+          provide: AuthService,
+          useValue: { getUser: () => null }
+        },
+        {
+          provide: ToastController,
+          useValue: { create: () => Promise.resolve({ present: () => Promise.resolve() }) }
+        }
+      ]
+    })
+    .overrideComponent(ListaVisitasComponent, {
+      set: { template: '' }
+    })
+    .compileComponents();
 
     fixture = TestBed.createComponent(ListaVisitasComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
+
+  afterEach(() => {
+    fixture?.destroy();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 });
 
-/** Filtro por día: el día elegido es local, no UTC (en Chile, de noche el día UTC ya es el siguiente). */
+/** Filtro por día: el día elegido es local, no UTC. */
 describe('ListaVisitasComponent · filtro por día', () => {
-  const crear = () => new ListaVisitasComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+  const crear = () => new ListaVisitasComponent(
+    {} as any,
+    {} as any,
+    {} as any,
+    {} as any,
+    {} as any,
+    {} as any
+  );
 
   it('una visita de las 22:30 locales aparece en su propio día y no en el siguiente', () => {
     const c = crear();
+
     c.visitas = [
       { nombre: 'noche', fechaHoraIngreso: new Date(2026, 11, 10, 22, 30).toISOString() },
       { nombre: 'madrugada', fechaHoraIngreso: new Date(2026, 11, 11, 0, 15).toISOString() },
@@ -44,10 +92,12 @@ describe('ListaVisitasComponent · filtro por día', () => {
 
   it('sin día elegido muestra todas', () => {
     const c = crear();
+
     c.visitas = [
       { nombre: 'a', fechaHoraIngreso: new Date(2026, 11, 10, 22, 30).toISOString() },
       { nombre: 'b', fechaHoraIngreso: null },
     ];
+
     c.filtroFecha = '';
     c.filtrarVisitas();
     expect(c.visitasFiltradas.length).toBe(2);

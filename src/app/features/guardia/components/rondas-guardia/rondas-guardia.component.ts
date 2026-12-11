@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -84,7 +85,7 @@ this.rondaActiva = data.find(r =>
         this.mensaje = 'Ronda iniciada correctamente.';
       },
       error: (err) => {
-        this.mensaje = err?.error?.message || 'Error al iniciar la ronda.';
+        this.mensaje = mensajeError(err, 'Error al iniciar la ronda.');
         this.cargando = false;
       },
       complete: () => (this.cargando = false),
@@ -112,8 +113,8 @@ this.rondaActiva = data.find(r =>
         this.rondaActiva = null;
         this.observacion_termino = '';
       },
-      error: () => {
-        this.mensaje = 'Error al finalizar la ronda.';
+      error: (err) => {
+        this.mensaje = mensajeError(err, 'Error al finalizar la ronda.');
       },
       complete: () => (this.cargando = false),
     });

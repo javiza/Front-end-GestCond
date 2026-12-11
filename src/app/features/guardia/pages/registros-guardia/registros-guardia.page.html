@@ -61,6 +61,13 @@
             </button>
           </div>
 
+          <!-- SERVICIOS DE LA COMUNIDAD -->
+          <div class="menu-group">
+            <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
+              <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
+            </button>
+          </div>
+
           <!-- OBSERVACIONES DE LA GUARDIA -->
           <div class="menu-group">
             <button class="menu-button" [class.activo]="seccionActiva === 'observacionesTurno'"
@@ -248,6 +255,13 @@
             class="content-card"
           >
             <app-turnos-guardias></app-turnos-guardias>
+          </div>
+
+          <!-- SERVICIOS DE LA COMUNIDAD -->
+          <div class="menu-group">
+            <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
+              <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
+            </button>
           </div>
 
           <!-- OBSERVACIONES DE LA GUARDIA -->

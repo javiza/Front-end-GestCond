@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -92,7 +93,7 @@ export class LectorQrComponent implements OnDestroy {
         this.consultando = false;
         this.visita = null;
         this.mensaje = '';
-        this.error = err?.error?.message || 'Código inválido o no registrado.';
+        this.error = mensajeError(err, 'Código inválido o no registrado.');
       },
     });
   }
@@ -116,7 +117,7 @@ export class LectorQrComponent implements OnDestroy {
       },
       error: (err) => {
         this.confirmando = false;
-        this.error = err?.error?.message || 'No se pudo registrar el ingreso.';
+        this.error = mensajeError(err, 'No se pudo registrar el ingreso.');
         // el estado pudo cambiar (ya usado, fuera de horario): se vuelve a consultar
         this.consultar(v.codigo_qr);
       },

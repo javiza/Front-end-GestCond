@@ -129,7 +129,11 @@ export class DeliveryAlertasComponent implements OnInit, OnDestroy {
 
   marcarLeida(a: any) {
     if (this.procesando.has(a.id)) return;
-    this.servicio.marcarLeida(a.id);
+    this.procesando.add(a.id);
+    this.servicio.marcarLeida(a.id, (ok) => {
+      this.procesando.delete(a.id);
+      if (!ok) this.toast('No se pudo marcar la alerta como leída. Intenta nuevamente.', 'danger');
+    });
   }
 
   trackPorId(_: number, a: any) {

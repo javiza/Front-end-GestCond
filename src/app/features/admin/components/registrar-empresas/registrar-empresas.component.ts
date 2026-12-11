@@ -1,7 +1,8 @@
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -59,6 +60,8 @@ export class RegistrarEmpresasComponent implements OnInit {
   telefono = '';
   email = '';
 
+  private alertas = inject(AlertasService);
+
   constructor(
     private empresasService: EmpresasContratistasService,
     private toast: ToastController
@@ -76,7 +79,7 @@ export class RegistrarEmpresasComponent implements OnInit {
         this.empresas = data;
         this.filtrarLista(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar empresas:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar las empresas', err),
     });
   }
 
@@ -169,10 +172,7 @@ export class RegistrarEmpresasComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarEmpresas();
         },
-        error: async (err) => {
-          console.error('Error al actualizar empresa:', err);
-          await this.presentToast('No se pudo actualizar la empresa.');
-        },
+        error: (err) => this.alertas.error('No se pudo actualizar la empresa', err),
       });
     } else {
       this.empresasService.create(payload).subscribe({
@@ -181,17 +181,7 @@ export class RegistrarEmpresasComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarEmpresas();
         },
-        error: async (err) => {
-          console.error('Error al crear empresa:', err);
-          if (err.status === 409) {
-            await this.presentToast('La empresa o el correo ya están registrados.');
-          } else if (err.status === 400 && err.error?.message) {
-            const m = err.error.message;
-            await this.presentToast(Array.isArray(m) ? m.join(' · ') : m);
-          } else {
-            await this.presentToast('Error al registrar la empresa.');
-          }
-        },
+        error: (err) => this.alertas.error('No se pudo registrar la empresa', err),
       });
     }
   }
@@ -206,23 +196,25 @@ export class RegistrarEmpresasComponent implements OnInit {
     this.email = empresa.email || '';
   }
 
-  eliminarEmpresa(empresa: EmpresaContratista) {
-    if (!confirm(`¿Seguro que deseas eliminar ${empresa.nombre_empresa}?`)) return;
+  async eliminarEmpresa(empresa: EmpresaContratista) {
+    const confirmado = await this.alertas.confirmar('Eliminar empresa', `¿Seguro que deseas eliminar ${empresa.nombre_empresa}?`, 'Eliminar');
+    if (!confirmado) return;
     this.empresasService.remove(empresa.id).subscribe({
       next: async () => {
         await this.presentToast('Empresa eliminada.');
         this.cargarEmpresas();
       },
-      error: async () => {
-        await this.presentToast('Error al eliminar empresa.');
-      },
+      error: (err) => this.alertas.error('No se pudo eliminar la empresa', err),
     });
   }
 
-  cancelarEdicion() {
-    if (confirm('¿Deseas cancelar la edición actual?')) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
   limpiarFormulario() {

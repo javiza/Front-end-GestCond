@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -259,8 +260,7 @@ export class SolicitudesAccesoComponent implements OnInit, OnDestroy {
     await t.present();
   }
   private errorDe(e: any): string {
-    const m = e?.error?.message;
-    return Array.isArray(m) ? m.join(' · ') : m || 'No se pudo completar la acción.';
+    return mensajeError(e, 'No se pudo completar la acción.');
   }
 
   refrescar() {

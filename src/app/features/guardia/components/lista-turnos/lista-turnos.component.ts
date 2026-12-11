@@ -141,7 +141,7 @@ export class ListaTurnosComponent implements OnInit {
         this.sincronizarDetalle();
         this.filtrar(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar turnos:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los turnos', err),
     });
   }
 

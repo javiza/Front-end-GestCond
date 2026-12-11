@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -39,7 +41,10 @@ export class MisVehiculosComponent implements OnInit {
   error = false;
   errorForm = '';
 
-  constructor(private residentesService: ResidentesService) {}
+  constructor(
+    private residentesService: ResidentesService,
+    private alertas: AlertasService,
+  ) {}
 
   ngOnInit() {
     this.cargar();
@@ -49,7 +54,7 @@ export class MisVehiculosComponent implements OnInit {
     try {
       this.aplicar(await firstValueFrom(this.residentesService.miCasa()));
     } catch (err: any) {
-      this.avisar(err?.error?.message || 'No se pudieron cargar tus vehículos.', true);
+      this.avisar(mensajeError(err, 'No se pudieron cargar tus vehículos.'), true);
     }
   }
 
@@ -108,18 +113,15 @@ export class MisVehiculosComponent implements OnInit {
       this.avisar(vehiculo ? 'Vehículo actualizado.' : 'Vehículo registrado correctamente.', false);
       await this.cargar();
     } catch (err: any) {
-      const m = err?.error?.message;
-      this.errorForm =
-        err?.status === 409
-          ? 'Esa patente ya está registrada.'
-          : Array.isArray(m) ? m.join(' ') : m || 'No se pudo guardar el vehículo.';
+      this.errorForm = mensajeError(err, 'No se pudo guardar el vehículo.');
     } finally {
       this.guardando = false;
     }
   }
 
   async eliminar(f: VehiculoFila) {
-    if (this.guardando || !window.confirm(`¿Eliminar el vehículo ${f.v.patente}?`)) return;
+    if (this.guardando) return;
+    if (!(await this.alertas.confirmar('Eliminar vehículo', `¿Eliminar el vehículo ${f.v.patente}?`, 'Eliminar'))) return;
     this.guardando = true;
     try {
       await firstValueFrom(this.residentesService.eliminarVehiculoMiCasa(f.v.id));
@@ -127,7 +129,7 @@ export class MisVehiculosComponent implements OnInit {
       this.avisar(`Vehículo ${f.v.patente} eliminado.`, false);
       await this.cargar();
     } catch (err: any) {
-      this.avisar(err?.error?.message || 'No se pudo eliminar el vehículo.', true);
+      this.avisar(mensajeError(err, 'No se pudo eliminar el vehículo.'), true);
     } finally {
       this.guardando = false;
     }

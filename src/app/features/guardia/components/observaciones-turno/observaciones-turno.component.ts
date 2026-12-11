@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -137,6 +138,6 @@ export class ObservacionesTurnoComponent implements OnChanges {
 
   private fallo(err: any, porDefecto: string) {
     this.guardando = false;
-    this.mensaje = err?.error?.message || porDefecto;
+    this.mensaje = mensajeError(err, porDefecto);
   }
 }

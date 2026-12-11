@@ -2,13 +2,17 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { RegistrarPersonalComponent } from './registrar-personal.component';
 
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+
 describe('RegistrarPersonalComponent', () => {
   let component: RegistrarPersonalComponent;
   let fixture: ComponentFixture<RegistrarPersonalComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RegistrarPersonalComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+imports: [RegistrarPersonalComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegistrarPersonalComponent);

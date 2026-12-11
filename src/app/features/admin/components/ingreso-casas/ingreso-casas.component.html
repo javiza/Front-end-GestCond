@@ -20,7 +20,7 @@
         {{ 'Calle, avenida o pasaje más el número de la casa (no la dirección del condominio).' | unidad }}
       </p>
 
-      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+      <app-form-acciones [editando]="!!id" [deshabilitado]="guardando" (cancelar)="cancelarEdicion()"></app-form-acciones>
     </form>
   </div>
 

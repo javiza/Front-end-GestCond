@@ -147,6 +147,10 @@ export class LocatarioPage implements OnInit {
     this.router.navigate(['/mi-cuenta']);
   }
 
+  abrirComunidad() {
+    this.router.navigate(['/comunidad']);
+  }
+
   logout() {
     this.authService.logout();
     this.router.navigate(['/home'], { replaceUrl: true });

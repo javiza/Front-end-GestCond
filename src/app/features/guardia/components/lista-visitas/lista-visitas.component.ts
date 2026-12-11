@@ -177,7 +177,7 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
         // el detalle abierto sigue al día con la lista recién cargada
         if (this.detalle) this.detalle = this.visitas.find((v) => v.id === this.detalle.id) ?? this.detalle;
       },
-      error: (err) => console.error(' Error al obtener visitas:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar las visitas', err),
       complete: () => (this.cargando = false),
     });
   }
@@ -196,10 +196,7 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
         for (const a of this.acompanantesDe(v)) a.fechaHoraSalida ??= res.fechaHoraSalida;
         this.mostrarToast('Salida registrada correctamente.', 'success');
       },
-      error: (err) => {
-        console.error(' Error al registrar salida:', err);
-        this.mostrarToast('Error al registrar salida.', 'danger');
-      },
+      error: (err) => this.alertas.error('No se pudo registrar la salida', err),
     });
   }
 

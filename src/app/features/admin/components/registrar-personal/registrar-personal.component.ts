@@ -1,7 +1,8 @@
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -71,6 +72,8 @@ export class RegistrarPersonalComponent implements OnInit {
   id_empresa_contratista: number | null = null;
   activo = true;
 
+  private alertas = inject(AlertasService);
+
   constructor(
     private personalService: PersonalService,
     private empresasService: EmpresasContratistasService,
@@ -87,7 +90,7 @@ export class RegistrarPersonalComponent implements OnInit {
   cargarEmpresas() {
     this.empresasService.findAll().subscribe({
       next: (data) => (this.empresas = data),
-      error: (err) => console.error('Error al cargar empresas:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar las empresas', err),
     });
   }
 
@@ -97,7 +100,7 @@ export class RegistrarPersonalComponent implements OnInit {
         this.personalList = data;
         this.filtrarLista(); // respeta lo escrito en el buscador
       },
-      error: (err) => console.error('Error al cargar personal:', err),
+      error: (err) => this.alertas.errorCarga('No se pudo cargar el personal', err),
     });
   }
 
@@ -190,14 +193,7 @@ export class RegistrarPersonalComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarPersonal();
         },
-        error: async (err) => {
-          console.error('Error al actualizar personal:', err);
-          await this.presentToast(
-            err.status === 400 && /tel[eé]fono/i.test(JSON.stringify(err.error))
-              ? 'Teléfono inválido. Usa el formato +56912345678.'
-              : 'No se pudo actualizar el registro.',
-          );
-        },
+        error: (err) => this.alertas.error('No se pudo actualizar el registro', err),
       });
     } else {
       this.personalService.create(payload).subscribe({
@@ -206,16 +202,7 @@ export class RegistrarPersonalComponent implements OnInit {
           this.limpiarFormulario();
           this.cargarPersonal();
         },
-        error: async (err) => {
-          console.error('Error al crear personal:', err);
-          if (err.status === 409) {
-            await this.presentToast('El RUT ya está registrado.');
-          } else if (err.status === 400 && /tel[eé]fono/i.test(JSON.stringify(err.error))) {
-            await this.presentToast('Teléfono inválido. Usa el formato +56912345678.');
-          } else {
-            await this.presentToast('Error al registrar el personal.');
-          }
-        },
+        error: (err) => this.alertas.error('No se pudo registrar el personal', err),
       });
     }
   }
@@ -231,23 +218,25 @@ export class RegistrarPersonalComponent implements OnInit {
     this.activo = p.activo;
   }
 
-  eliminarPersonal(p: Personal) {
-    if (!confirm(`¿Seguro que deseas eliminar a ${p.nombre}?`)) return;
+  async eliminarPersonal(p: Personal) {
+    const confirmado = await this.alertas.confirmar('Eliminar personal', `¿Seguro que deseas eliminar a ${p.nombre}?`, 'Eliminar');
+    if (!confirmado) return;
     this.personalService.remove(p.id).subscribe({
       next: async () => {
         await this.presentToast('Registro eliminado.');
         this.cargarPersonal();
       },
-      error: async () => {
-        await this.presentToast('Error al eliminar registro.');
-      },
+      error: (err) => this.alertas.error('No se pudo eliminar el registro', err),
     });
   }
 
-  cancelarEdicion() {
-    if (confirm('¿Deseas cancelar la edición actual?')) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
   limpiarFormulario() {

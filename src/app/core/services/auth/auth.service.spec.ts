@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AuthService, LoginResponse } from './auth.service';
+import { environment } from 'src/environments/environment';
 import { ALMACEN_SEGURO, AlmacenSeguro, ESPERA_ALMACEN_MS } from './token-nativo.service';
 
 describe('AuthService: dónde queda el token', () => {
@@ -55,7 +56,10 @@ describe('AuthService: dónde queda el token', () => {
     dejarUsuario();
     guardado = 'tok-previo';
     const auth = crear(true);
-    await auth.inicializar();
+    const inicio = auth.inicializar();
+    await esperarCola();
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/auth/me`).flush({});
+    await inicio;
     expect(auth.getToken()).toBe('tok-previo');
     expect(auth.isLoggedIn()).toBeTrue();
   });
@@ -64,7 +68,10 @@ describe('AuthService: dónde queda el token', () => {
     dejarUsuario();
     localStorage.setItem('token', 'tok-antiguo');
     const auth = crear(true);
-    await auth.inicializar();
+    const inicio = auth.inicializar();
+    await esperarCola();
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/auth/me`).flush({});
+    await inicio;
     expect(guardado).toBe('tok-antiguo');
     expect(localStorage.getItem('token')).toBeNull();
     expect(auth.isLoggedIn()).toBeTrue();
@@ -82,6 +89,7 @@ describe('AuthService: dónde queda el token', () => {
     const auth = crear(true);
     auth.saveSession(sesion());
     auth.logout();
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/auth/logout`).flush({ message: 'ok' });
     expect(auth.getToken()).toBeNull();
     await esperarCola();
     expect(guardado).toBeNull();

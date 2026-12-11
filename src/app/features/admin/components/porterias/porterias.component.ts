@@ -1,8 +1,10 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { Guardia, GuardiasService } from 'src/app/core/services/guardia/guardia.service';
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import {
   AnalisisPorteria,
   AnalisisPorterias,
@@ -87,7 +89,7 @@ import {
         </ion-item>
         <p class="nota" *ngIf="guardias.length">Un guardia pertenece a una sola portería: si ya tenía otra, se mueve a esta.</p>
         <div class="rv-acciones">
-          <ion-button type="submit" [disabled]="!nombre.trim()">
+          <ion-button type="submit" [disabled]="!nombre.trim() || guardando">
             <svg slot="start" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Agregar
           </ion-button>
@@ -131,7 +133,7 @@ import {
             </div>
             <div class="acc">
               <ion-button size="small" fill="clear" color="medium" (click)="editandoId = null">Cancelar</ion-button>
-              <ion-button size="small" (click)="guardarEdicion(p)" [disabled]="!editNombre.trim()">Guardar</ion-button>
+              <ion-button size="small" (click)="guardarEdicion(p)" [disabled]="!editNombre.trim() || guardando">Guardar</ion-button>
             </div>
           </ng-container>
         </article>
@@ -211,14 +213,24 @@ export class PorteriasComponent implements OnInit {
   editActiva = true;
   editIds: number[] = [];
 
-  constructor(private terreno: TerrenoService, private guardiasSrv: GuardiasService) {}
+  /** true mientras se guarda: evita crear la misma portería dos veces con un doble clic. */
+  guardando = false;
+
+  constructor(
+    private terreno: TerrenoService,
+    private guardiasSrv: GuardiasService,
+    private alertas: AlertasService,
+  ) {}
 
   ngOnInit() {
     this.cargar();
     // La asignación es opcional: si no se pueden listar los guardias, el resto sigue funcionando.
     this.guardiasSrv.findAll().subscribe({
       next: (g) => (this.guardias = g.filter((x) => x.activo !== false)),
-      error: () => (this.guardias = []),
+      error: (e) => {
+        this.guardias = [];
+        void this.alertas.errorCarga('No se pudo cargar la lista de guardias', e);
+      },
     });
   }
 
@@ -229,7 +241,7 @@ export class PorteriasComponent implements OnInit {
         if (p.length > 1) this.cargarAnalisis();
         else this.analisis = null;
       },
-      error: (e) => (this.mensaje = e?.error?.message || 'No se pudieron cargar las porterías.'),
+      error: (e) => (this.mensaje = mensajeError(e, 'No se pudieron cargar las porterías.')),
     });
   }
 
@@ -247,11 +259,15 @@ export class PorteriasComponent implements OnInit {
   }
 
   agregar() {
+    if (this.guardando) return;
     const nombre = this.nombre.trim();
-    if (!nombre) return;
+    if (!nombre) {
+      void this.alertas.advertencia('Escribe el nombre de la portería.');
+      return;
+    }
     const datos: { nombre: string; activa: boolean; ids_guardias?: number[] } = { nombre, activa: true };
     if (this.idsNuevos.length) datos.ids_guardias = this.idsNuevos;
-    this.enviar(datos, undefined, () => {
+    this.enviar(datos, undefined, `Portería registrada correctamente: ${nombre}.`, () => {
       this.nombre = '';
       this.idsNuevos = [];
     });
@@ -265,25 +281,43 @@ export class PorteriasComponent implements OnInit {
   }
 
   guardarEdicion(p: Porteria) {
-    this.enviar({ nombre: this.editNombre.trim(), activa: this.editActiva, ids_guardias: this.editIds }, p.id, () => {
-      this.editandoId = null;
-    });
+    if (this.guardando) return;
+    const nombre = this.editNombre.trim();
+    if (!nombre) {
+      void this.alertas.advertencia('El nombre de la portería no puede quedar vacío.');
+      return;
+    }
+    this.enviar(
+      { nombre, activa: this.editActiva, ids_guardias: this.editIds },
+      p.id,
+      `Portería actualizada correctamente: ${nombre}.`,
+      () => {
+        this.editandoId = null;
+      },
+    );
   }
 
   private enviar(
     datos: { nombre: string; activa: boolean; ids_guardias?: number[] },
-    id?: number,
+    id: number | undefined,
+    textoExito: string,
     alTerminar?: () => void,
   ) {
     this.mensaje = '';
+    this.guardando = true;
     this.terreno.guardarPorteria(datos, id).subscribe({
       next: () => {
+        this.guardando = false;
         alTerminar?.();
+        void this.alertas.exito(textoExito);
         this.cargar();
         // Los guardias cambian de portería: se vuelven a leer para mostrar la asignación vigente.
         this.guardiasSrv.findAll().subscribe({ next: (g) => (this.guardias = g.filter((x) => x.activo !== false)) });
       },
-      error: (e) => (this.mensaje = e?.error?.message || 'No se pudo guardar.'),
+      error: (e) => {
+        this.guardando = false;
+        void this.alertas.error(id ? 'No se pudo actualizar la portería' : 'No se pudo registrar la portería', e);
+      },
     });
   }
 

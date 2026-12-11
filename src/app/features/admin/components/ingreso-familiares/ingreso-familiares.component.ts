@@ -1,6 +1,7 @@
+import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { coincide } from 'src/app/shared/utils/busqueda';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { VehiculosService, Vehiculo } from 'src/app/core/services/vehiculos/vehiculos.service';
 import { FormsModule } from '@angular/forms';
 
@@ -86,6 +87,8 @@ busquedaResidente = '';
 
   residenteSeleccionado = '';
 
+  private alertas = inject(AlertasService);
+
   constructor(
     private familiaresService: FamiliaresService,
     private residentesService: ResidentesService,
@@ -114,7 +117,7 @@ busquedaResidente = '';
         }
         this.filtrarLista();
       },
-      error: (err) => console.error('Error cargando vehículos:', err),
+      error: (err) => this.alertas.errorCarga('No se pudieron cargar los vehículos', err),
     });
   }
 
@@ -143,7 +146,7 @@ busquedaResidente = '';
       },
 
       error: (err) => {
-        console.error('Error cargando familiares:', err);
+        void this.alertas.errorCarga('No se pudieron cargar los familiares', err);
       },
     });
   }
@@ -156,7 +159,7 @@ busquedaResidente = '';
     },
 
     error: (err) => {
-      console.error('Error cargando residentes:', err);
+      void this.alertas.errorCarga('No se pudieron cargar los residentes', err);
     },
   });
  }
@@ -380,16 +383,7 @@ onRutInput(event:any){
             this.cargarFamiliares();
           },
 
-          error: async (err) => {
-            console.error(err);
-
-            const m = err?.error?.message;
-            await this.presentToast(
-              err?.status === 400 && m
-                ? (Array.isArray(m) ? m.join(' ') : String(m))
-                : 'Error al actualizar familiar.'
-            );
-          },
+          error: (err) => this.alertas.error('No se pudo actualizar el familiar', err),
         });
     } else {
       // CREAR
@@ -406,22 +400,7 @@ onRutInput(event:any){
             this.cargarFamiliares();
           },
 
-          error: async (err) => {
-            console.error(err);
-
-            if (err.status === 409) {
-              await this.presentToast(
-                'El RUT ya existe.'
-              );
-            } else if (err.status === 400 && err.error?.message) {
-              const m = err.error.message;
-              await this.presentToast(Array.isArray(m) ? m.join(' ') : String(m));
-            } else {
-              await this.presentToast(
-                'Error al registrar familiar.'
-              );
-            }
-          },
+          error: (err) => this.alertas.error('No se pudo registrar el familiar', err),
         });
     }
   }
@@ -461,14 +440,13 @@ seleccionarResidente(residente: Residente) {
       familiar.residente?.nombre || '';
   }
 
-  eliminarFamiliar(familiar: Familiar) {
-    if (
-      !confirm(
-        `¿Eliminar familiar ${familiar.nombre}?`
-      )
-    ) {
-      return;
-    }
+  async eliminarFamiliar(familiar: Familiar) {
+    const confirmado = await this.alertas.confirmar(
+      'Eliminar familiar',
+      `¿Eliminar familiar ${familiar.nombre}?`,
+      'Eliminar',
+    );
+    if (!confirmado) return;
 
     this.familiaresService
       .remove(familiar.id)
@@ -481,22 +459,17 @@ seleccionarResidente(residente: Residente) {
           this.cargarFamiliares();
         },
 
-        error: async () => {
-          await this.presentToast(
-            'Error al eliminar familiar.'
-          );
-        },
+        error: (err) => this.alertas.error('No se pudo eliminar el familiar', err),
       });
   }
 
-  cancelarEdicion() {
-    if (
-      confirm(
-        '¿Deseas cancelar la edición?'
-      )
-    ) {
-      this.limpiarFormulario();
-    }
+  async cancelarEdicion() {
+    const confirmado = await this.alertas.confirmar(
+      'Cancelar edición',
+      '¿Deseas cancelar la edición actual? Se perderán los cambios sin guardar.',
+      'Sí, cancelar',
+    );
+    if (confirmado) this.limpiarFormulario();
   }
 
  limpiarFormulario() {
