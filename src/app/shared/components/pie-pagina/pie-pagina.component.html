@@ -1,0 +1,25 @@
+<footer class="pie" role="contentinfo">
+  <div class="pie-contenido">
+    <div class="pie-marca">
+      <p class="pie-nombre">SENTRI <span>Control de accesos</span></p>
+      <p class="pie-descripcion">Sistema de gestión de condominios y control de accesos.</p>
+      <p class="pie-legal">
+        © {{ anio }} Jonathan Bustos Ramos. Todos los derechos reservados.
+      </p>
+    </div>
+
+    <div class="pie-soporte">
+      <p class="pie-etiqueta">Soporte técnico</p>
+      <a class="pie-correo" [href]="enlaceSoporte">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path
+            d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Zm2.3-.5L12 11.4 18.7 6H5.3ZM19 7.9l-6.4 5.2a1 1 0 0 1-1.2 0L5 7.9v9.6c0 .3.2.5.5.5h13c.3 0 .5-.2.5-.5V7.9Z"
+            fill="currentColor"
+          />
+        </svg>
+        {{ correoSoporte }}
+      </a>
+      <p class="pie-version">Versión {{ version }}</p>
+    </div>
+  </div>
+</footer>

@@ -15,6 +15,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/pages/registro/registro.page').then((m) => m.RegistroPage),
   },
 
+  // Política de privacidad (pública)
+  {
+    path: 'privacidad',
+    loadComponent: () => import('./features/legal/pages/privacidad/privacidad.page').then((m) => m.PrivacidadPage),
+  },
+
   // Recuperación de contraseña (sin sesión)
   {
     path: 'recuperar',

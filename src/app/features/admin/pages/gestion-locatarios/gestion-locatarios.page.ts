@@ -1,3 +1,4 @@
+import { AppFooterComponent } from 'src/app/shared/components/app-footer/app-footer.component';
 import { SessionInfoComponent } from 'src/app/shared/components/session-info/session-info.component';
 import { Component, Input, ViewChild } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
@@ -37,7 +38,7 @@ import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 @Component({
   selector: 'app-gestion-locatarios',
   standalone: true,
-  imports: [
+  imports: [AppFooterComponent, 
     UnidadPipe,
     TipoUnidadComponent,IonicModule, CommonModule, IngresoUsuarioComponent, 
     RegistrarPersonalComponent, IngresoCasasComponent, IngresoResidentesComponent, 

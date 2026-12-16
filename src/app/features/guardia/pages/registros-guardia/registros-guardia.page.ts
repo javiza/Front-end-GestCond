@@ -1,3 +1,4 @@
+import { PiePaginaComponent } from 'src/app/shared/components/pie-pagina/pie-pagina.component';
 import { SessionInfoComponent } from 'src/app/shared/components/session-info/session-info.component';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subscription, catchError, combineLatest, map, of, switchMap } from 'rxjs';
@@ -42,6 +43,7 @@ import { ProtocolosGuardiaComponent } from 'src/app/features/guardia/components/
   selector: 'app-registros-guardia',
   standalone: true,
   imports: [
+    PiePaginaComponent,
     SessionInfoComponent,
     IonicModule,
     CommonModule,

@@ -1,3 +1,4 @@
+import { AppFooterComponent } from 'src/app/shared/components/app-footer/app-footer.component';
 import { SessionInfoComponent } from 'src/app/shared/components/session-info/session-info.component';
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -46,7 +47,7 @@ type Seccion = 'inicio' | (typeof SECCIONES)[number];
   standalone: true,
   templateUrl: './locatario.page.html',
   styleUrls: ['./locatario.page.scss'],
-  imports: [
+  imports: [AppFooterComponent, 
     SessionInfoComponent,
     CommonModule,
     FormsModule,

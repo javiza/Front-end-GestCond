@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { addIcons } from 'ionicons';
 import {
   businessOutline,
@@ -47,7 +48,7 @@ function normalizarRut(valor: string): string {
   templateUrl: './registro-condominio.component.html',
   styleUrls: ['./registro-condominio.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IonIcon, IonSpinner],
+  imports: [CommonModule, FormsModule, RouterLink, IonIcon, IonSpinner, AceptacionDatosComponent],
 })
 export class RegistroCondominioComponent {
   readonly tiposVia = ['Calle', 'Avenida', 'Pasaje', 'Camino', 'Otro'];
@@ -107,6 +108,7 @@ export class RegistroCondominioComponent {
   modalidad: 'TRIAL' | 'PAGAR_AHORA' = 'TRIAL';
   readonly precioMensual = '$39.990';
 
+  aceptaDatos = false;
   showPassword = false;
   showPassword2 = false;
   loading = false;
@@ -176,7 +178,8 @@ export class RegistroCondominioComponent {
       this.adminRutOk &&
       this.adminEmailOk &&
       this.passwordOk &&
-      this.passwordsCoinciden
+      this.passwordsCoinciden &&
+      this.aceptaDatos
     );
   }
 
@@ -185,7 +188,9 @@ export class RegistroCondominioComponent {
     this.intentado = true;
     this.errorMessage = '';
     if (!this.formularioValido) {
-      this.errorMessage = 'Revisa los campos marcados en rojo.';
+      this.errorMessage = this.aceptaDatos
+        ? 'Revisa los campos marcados en rojo.'
+        : 'Revisa los campos marcados en rojo y acepta el tratamiento de datos personales.';
       return;
     }
 
@@ -205,6 +210,7 @@ export class RegistroCondominioComponent {
       admin_email: this.adminEmail.trim().toLowerCase(),
       admin_password: this.adminPassword,
       modalidad: this.modalidad,
+      acepta_tratamiento_datos: true,
     };
 
     this.loading = true;

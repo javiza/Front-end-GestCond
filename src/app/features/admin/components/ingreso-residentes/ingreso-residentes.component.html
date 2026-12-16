@@ -119,7 +119,8 @@
       </ng-container>
 
       <!-- Botones -->
-      <app-form-acciones [editando]="!!id" [deshabilitado]="guardando" (cancelar)="cancelarEdicion()"></app-form-acciones>
+      <app-aceptacion-datos *ngIf="!id" [(aceptado)]="aceptaDatos" [invalido]="intentoSinAceptar" variante="tercero"></app-aceptacion-datos>
+      <app-form-acciones [deshabilitado]="guardando || (!id && !aceptaDatos)" [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
     </form>
   </div>
 

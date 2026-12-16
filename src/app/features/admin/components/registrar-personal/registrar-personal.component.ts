@@ -1,3 +1,4 @@
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { rutValido } from 'src/app/shared/utils/rut';
@@ -35,7 +36,7 @@ import { FormAccionesComponent } from 'src/app/shared/components/form-acciones/f
   templateUrl: './registrar-personal.component.html',
   styleUrls: ['./registrar-personal.component.scss'],
   standalone: true,
-  imports: [ListaAdminComponent, FormAccionesComponent, 
+  imports: [AceptacionDatosComponent, ListaAdminComponent, FormAccionesComponent, 
     CommonModule,
     FormsModule,
     IonContent,
@@ -65,6 +66,8 @@ export class RegistrarPersonalComponent implements OnInit {
 
   // Formulario
   id: number | null = null;
+  aceptaDatos = false;
+  intentoSinAceptar = false;
   nombre = '';
   rut = '';
   cargo = '';
@@ -165,6 +168,11 @@ export class RegistrarPersonalComponent implements OnInit {
   }
 
   async ingresarPersonal() {
+    if (!this.id && !this.aceptaDatos) {
+      this.intentoSinAceptar = true;
+      await this.alertas.advertencia('Debes aceptar el tratamiento de datos personales para registrar a esta persona.');
+      return;
+    }
     if (!this.nombre || !this.rut || !this.cargo) {
       await this.presentToast('Completa todos los campos obligatorios.');
       return;
@@ -240,6 +248,8 @@ export class RegistrarPersonalComponent implements OnInit {
   }
 
   limpiarFormulario() {
+    this.aceptaDatos = false;
+    this.intentoSinAceptar = false;
     this.id = null;
     this.nombre = '';
     this.rut = '';

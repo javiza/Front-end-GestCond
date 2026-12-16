@@ -57,7 +57,8 @@
         </ion-toggle>
       </ion-item>
 
-      <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
+      <app-aceptacion-datos *ngIf="!id" [(aceptado)]="aceptaDatos" [invalido]="intentoSinAceptar" variante="tercero"></app-aceptacion-datos>
+      <app-form-acciones [deshabilitado]="!id && !aceptaDatos" [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>
     </form>
   </div>
 

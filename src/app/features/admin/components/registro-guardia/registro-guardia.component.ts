@@ -1,3 +1,4 @@
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { CommonModule } from '@angular/common';
 import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
@@ -38,7 +39,7 @@ import { FormAccionesComponent } from 'src/app/shared/components/form-acciones/f
   templateUrl: './registro-guardia.component.html', // ✅ HTML separado
   styleUrls: ['./registro-guardia.component.scss'],
   standalone: true,
-  imports: [ListaAdminComponent, FormAccionesComponent, 
+  imports: [AceptacionDatosComponent, ListaAdminComponent, FormAccionesComponent, 
     CommonModule,
     FormsModule,
     IonContent,
@@ -64,6 +65,8 @@ export class RegistroGuardiaComponent implements OnInit {
   currentPage = 1;
 
   id: number | null = null;
+  aceptaDatos = false;
+  intentoSinAceptar = false;
   nombre = '';
   rut = '';
   telefono = '';
@@ -195,6 +198,11 @@ formatearRut(rut: string): string {
 
   async ingresarGuardia() {
     if (this.guardando) return;
+    if (!this.id && !this.aceptaDatos) {
+      this.intentoSinAceptar = true;
+      await this.alertas.advertencia('Debes aceptar el tratamiento de datos personales para registrar a esta persona.');
+      return;
+    }
 
     const problema = this.validarFormulario();
     if (problema) {
@@ -347,6 +355,8 @@ formatearRut(rut: string): string {
   }
 
   limpiarFormulario() {
+    this.aceptaDatos = false;
+    this.intentoSinAceptar = false;
     this.id = null;
     this.nombre = '';
     this.rut = '';

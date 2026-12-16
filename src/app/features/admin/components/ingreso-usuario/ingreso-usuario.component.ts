@@ -1,3 +1,4 @@
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { BuscadorListaComponent } from 'src/app/shared/components/buscador-lista/buscador-lista.component';
 import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
@@ -36,7 +37,7 @@ import {
   templateUrl: './ingreso-usuario.component.html',
   styleUrls: ['./ingreso-usuario.component.scss'],
   standalone: true,
-  imports: [
+  imports: [AceptacionDatosComponent, 
     BuscadorListaComponent,
     IonRow,
     IonCol,
@@ -64,6 +65,8 @@ export class IngresoUsuarioComponent implements OnInit {
 
   // formulario
   id: number | null = null;
+  aceptaDatos = false;
+  intentoSinAceptar = false;
   nombre = '';
   rut = '';
   email = '';
@@ -139,6 +142,11 @@ export class IngresoUsuarioComponent implements OnInit {
 
   async ingresarUsuario() {
     if (this.guardando) return;
+    if (!this.id && !this.aceptaDatos) {
+      this.intentoSinAceptar = true;
+      await this.alertas.advertencia('Debes aceptar el tratamiento de datos personales para registrar a esta persona.');
+      return;
+    }
 
     const problema = this.validarFormulario();
     if (problema) {
@@ -233,6 +241,8 @@ export class IngresoUsuarioComponent implements OnInit {
   }
 
   limpiarFormulario() {
+    this.aceptaDatos = false;
+    this.intentoSinAceptar = false;
     this.id = null;
     this.nombre = '';
     this.rut = '';

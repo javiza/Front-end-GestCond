@@ -112,6 +112,7 @@
 
       <!-- BOTONES -->
 
+      <app-aceptacion-datos *ngIf="!id" [(aceptado)]="aceptaDatos" [invalido]="intentoSinAceptar" variante="tercero"></app-aceptacion-datos>
       <div class="rv-acciones">
 
         <ion-button
@@ -128,7 +129,7 @@
         <ion-button
           type="submit"
           class="primary-btn"
-          [disabled]="guardando"
+          [disabled]="guardando || (!id && !aceptaDatos)"
         >
           <svg slot="start" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           {{ id ? 'Actualizar' : 'Registrar' }}

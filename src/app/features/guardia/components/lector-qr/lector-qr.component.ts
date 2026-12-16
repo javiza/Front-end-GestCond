@@ -59,8 +59,9 @@ export class LectorQrComponent implements OnDestroy {
       this.camaraActiva = true;
       this.mensaje = 'Apunte la cámara hacia el código QR...';
 
-      this.controls = await this.codeReader.decodeFromVideoDevice(
-        devices[0].deviceId,
+      // Cámara trasera por defecto (en Android devices[0] suele ser la frontal)
+      this.controls = await this.codeReader.decodeFromConstraints(
+        { video: { facingMode: { ideal: 'environment' } } },
         'video',
         (result) => {
           if (result) {

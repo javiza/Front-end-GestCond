@@ -222,6 +222,8 @@
     </div>
     <p class="plan-nota">En el siguiente paso registrarás tu tarjeta en el sitio seguro de Flow.<ng-container *ngIf="modalidad === 'TRIAL'"> No se te cobra nada durante la prueba.</ng-container></p>
 
+    <app-aceptacion-datos [(aceptado)]="aceptaDatos" [invalido]="intentado" variante="titular"></app-aceptacion-datos>
+
     <button class="reg-btn" type="submit" [disabled]="loading">
       <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
       <span *ngIf="!loading">{{ modalidad === 'TRIAL' ? 'Crear cuenta y continuar' : 'Crear cuenta y pagar' }}</span>

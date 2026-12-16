@@ -1,3 +1,4 @@
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -41,7 +42,7 @@ import { FormAccionesComponent } from 'src/app/shared/components/form-acciones/f
   templateUrl: './ingreso-residentes.component.html',
   styleUrls: ['./ingreso-residentes.component.scss'],
   standalone: true,
-  imports: [ListaAdminComponent, FormAccionesComponent, 
+  imports: [AceptacionDatosComponent, ListaAdminComponent, FormAccionesComponent, 
     UnidadPipe,
     CommonModule,
     FormsModule,
@@ -74,6 +75,8 @@ export class IngresoResidentesComponent implements OnInit {
 
   // formulario
   id: number | null = null;
+  aceptaDatos = false;
+  intentoSinAceptar = false;
   nombre = '';
   rut = '';
   email = '';
@@ -275,6 +278,11 @@ export class IngresoResidentesComponent implements OnInit {
 
   async ingresarResidente() {
     if (this.guardando) return;
+    if (!this.id && !this.aceptaDatos) {
+      this.intentoSinAceptar = true;
+      await this.alertas.advertencia('Debes aceptar el tratamiento de datos personales para registrar a esta persona.');
+      return;
+    }
 
     const problema = this.validarFormulario();
     if (problema) {
@@ -425,6 +433,8 @@ export class IngresoResidentesComponent implements OnInit {
   }
 
   limpiarFormulario() {
+    this.aceptaDatos = false;
+    this.intentoSinAceptar = false;
     this.id = null;
     this.nombre = '';
     this.rut = '';

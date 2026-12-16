@@ -1,3 +1,4 @@
+import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
 import { coincide } from 'src/app/shared/utils/busqueda';
@@ -44,7 +45,7 @@ import { FormAccionesComponent } from 'src/app/shared/components/form-acciones/f
   templateUrl: './ingreso-familiares.component.html',
   styleUrls: ['./ingreso-familiares.component.scss'],
   standalone: true,
-  imports: [ListaAdminComponent, FormAccionesComponent, 
+  imports: [AceptacionDatosComponent, ListaAdminComponent, FormAccionesComponent, 
     UnidadPipe,
     CommonModule,
     FormsModule,
@@ -76,6 +77,8 @@ busquedaResidente = '';
 
   // FORMULARIO
   id: number | null = null;
+  aceptaDatos = false;
+  intentoSinAceptar = false;
 
   nombre = '';
   rut = '';
@@ -337,6 +340,11 @@ onRutInput(event:any){
   }
 
   async ingresarFamiliar() {
+    if (!this.id && !this.aceptaDatos) {
+      this.intentoSinAceptar = true;
+      await this.alertas.advertencia('Debes aceptar el tratamiento de datos personales para registrar a esta persona.');
+      return;
+    }
     if (!this.nombre.trim()) {
       await this.presentToast(
         'El nombre es obligatorio.'
@@ -473,6 +481,8 @@ seleccionarResidente(residente: Residente) {
   }
 
  limpiarFormulario() {
+    this.aceptaDatos = false;
+    this.intentoSinAceptar = false;
 
   this.id = null;
 

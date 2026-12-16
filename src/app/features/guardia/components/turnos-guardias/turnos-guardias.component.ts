@@ -209,7 +209,7 @@ export class TurnosGuardiasComponent implements OnInit {
     this.actualizarTurnoActivo();
   }
 
-  iniciarTurno() {
+  iniciarTurno(confirmarSalidaApoyo = false) {
     if (!this.observacion_inicio.trim()) {
       this.mensaje = 'Debe ingresar una observación de inicio.';
       return;
@@ -230,6 +230,7 @@ export class TurnosGuardiasComponent implements OnInit {
         // Un guardia no envía su id: el servidor usa el de su sesión.
         ...(this.esGuardia ? {} : { id_guardia: this.id_guardia }),
         ids_guardias_apoyo: this.ids_apoyo,
+        ...(confirmarSalidaApoyo ? { confirmar_salida_apoyo: true } : {}),
       })
       .subscribe({
         next: (res) => {
@@ -241,8 +242,19 @@ export class TurnosGuardiasComponent implements OnInit {
           this.turnos = [res, ...this.turnos];
           this.turnoActual.refrescar();
         },
-        error: (err) => {
+        error: async (err) => {
           console.error(err);
+          // Figura de apoyo en el turno de otro: se avisa y, si acepta, se reintenta confirmado
+          if (err?.status === 409 && err?.error?.error === 'APOYO_EN_OTRO_TURNO') {
+            this.cargando = false;
+            const acepta = await this.alertas.confirmar(
+              'Estás en el turno de otro guardia',
+              `${err.error.message} ¿Quieres iniciar tu turno de todas formas?`,
+              'Iniciar mi turno',
+            );
+            if (acepta) this.iniciarTurno(true);
+            return;
+          }
           this.mensaje = mensajeError(err, 'Error al iniciar el turno.');
           this.cargarOcupados();
           this.cargando = false;

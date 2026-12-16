@@ -1,0 +1,29 @@
+<div class="acepta" [class.invalido]="invalido && !aceptado">
+  <input
+    type="checkbox"
+    [id]="uid"
+    [checked]="aceptado"
+    (change)="cambiar($event)"
+    [attr.aria-invalid]="invalido && !aceptado"
+    [attr.aria-describedby]="uid + '-ayuda'"
+  />
+  <label [for]="uid">
+    <ng-container *ngIf="variante === 'titular'">
+      He leído y acepto la
+      <a routerLink="/privacidad" target="_blank" rel="noopener">política de privacidad y tratamiento de datos personales</a>.
+      Autorizo el tratamiento de mis datos (nombre, RUT, correo, dirección y los demás que ingrese)
+      y los del condominio para operar este servicio, conforme a la normativa chilena de
+      protección de datos personales.
+    </ng-container>
+    <ng-container *ngIf="variante === 'tercero'">
+      Declaro contar con la autorización o el fundamento legal para registrar los datos
+      personales de esta persona (nombre, RUT, contacto, dirección, vehículo u otros) y que serán
+      usados solo para la gestión y seguridad del condominio, según la
+      <a routerLink="/privacidad" target="_blank" rel="noopener">política de privacidad</a>
+      y la normativa chilena de protección de datos personales.
+    </ng-container>
+  </label>
+</div>
+<p class="acepta-error" [id]="uid + '-ayuda'" *ngIf="invalido && !aceptado" role="alert">
+  Debes aceptar para continuar.
+</p>

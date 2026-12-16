@@ -37,6 +37,8 @@ export interface RegistroCondominioPayload {
   admin_email: string;
   admin_password: string;
   modalidad?: 'TRIAL' | 'PAGAR_AHORA';
+  /** Aceptación del tratamiento de datos personales (obligatoria). */
+  acepta_tratamiento_datos: boolean;
 }
 
 export interface RegistroCondominioResponse extends LoginResponse {

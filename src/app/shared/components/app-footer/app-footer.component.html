@@ -1,0 +1,26 @@
+<footer class="pie" role="contentinfo">
+  <div class="pie-fila">
+    <div class="pie-marca">
+      <strong>{{ sistema }}</strong>
+      <span>Sistema de Gestión de Condominios</span>
+    </div>
+
+    <div class="pie-soporte">
+      <span class="pie-titulo">Soporte</span>
+      <p>
+        ¿Necesitas ayuda? Escríbenos y te responderemos a la brevedad.
+      </p>
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a>
+    </div>
+
+    <nav class="pie-legal" aria-label="Información legal">
+      <span class="pie-titulo">Legal</span>
+      <a routerLink="/privacidad">Privacidad y tratamiento de datos personales</a>
+    </nav>
+  </div>
+
+  <div class="pie-base">
+    <span>© {{ anio }} {{ titular }}. Todos los derechos reservados.</span>
+    <span>Versión 1.0</span>
+  </div>
+</footer>

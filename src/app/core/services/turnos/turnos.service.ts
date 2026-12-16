@@ -110,8 +110,10 @@ export class TurnosService {
   crearTurno(data: {
     observacion_inicio: string;
     id_guardia?: number;
- ids_guardias_apoyo?: number[];
+    ids_guardias_apoyo?: number[];
     id_porteria?: number;
+    /** El guardia acepta dejar el turno ajeno donde figura de apoyo para iniciar el suyo. */
+    confirmar_salida_apoyo?: boolean;
   }): Observable<Turno> { 
     return this.http.post<Turno>(this.apiUrl, data);
   }
