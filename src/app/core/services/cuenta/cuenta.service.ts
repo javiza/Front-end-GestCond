@@ -33,6 +33,33 @@ export const AYUDA_PASSWORD = 'Mínimo 8 caracteres, con mayúscula, minúscula,
 export const passwordSegura = (p: string): boolean =>
   /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,128}$/.test(p);
 
+export type TipoDerecho =
+  | 'acceso'
+  | 'rectificacion'
+  | 'supresion'
+  | 'oposicion'
+  | 'portabilidad'
+  | 'bloqueo';
+
+export interface SolicitudDerecho {
+  id: number;
+  tipo: TipoDerecho;
+  estado: string;
+  detalle?: string | null;
+  respuesta?: string | null;
+  creada_en: string;
+  vence_en: string;
+}
+
+export const ETIQUETA_DERECHO: Record<TipoDerecho, string> = {
+  acceso: 'Acceso a mis datos',
+  rectificacion: 'Rectificar datos erróneos',
+  supresion: 'Eliminar mis datos',
+  oposicion: 'Oponerme a un tratamiento',
+  portabilidad: 'Portabilidad',
+  bloqueo: 'Bloqueo temporal',
+};
+
 @Injectable({ providedIn: 'root' })
 export class CuentaService {
   private api = environment.apiUrl;
@@ -64,6 +91,22 @@ export class CuentaService {
       email,
       codigo,
       password_nueva,
+    });
+  }
+
+  /** Acceso / portabilidad: todos mis datos en JSON. */
+  misDatos(): Observable<unknown> {
+    return this.http.get<unknown>(`${this.api}/cuenta/mis-datos`);
+  }
+
+  solicitudesDerechos(): Observable<SolicitudDerecho[]> {
+    return this.http.get<SolicitudDerecho[]>(`${this.api}/cuenta/solicitudes-derechos`);
+  }
+
+  solicitarDerecho(tipo: TipoDerecho, detalle?: string): Observable<SolicitudDerecho> {
+    return this.http.post<SolicitudDerecho>(`${this.api}/cuenta/solicitudes-derechos`, {
+      tipo,
+      detalle: detalle || undefined,
     });
   }
 }

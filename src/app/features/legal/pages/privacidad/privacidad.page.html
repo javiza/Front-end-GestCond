@@ -5,13 +5,22 @@
     <h1>Política de privacidad y tratamiento de datos personales</h1>
     <p class="meta">{{ sistema }} · Versión {{ version }} · Vigente desde el {{ fecha }}</p>
 
-    <h2>1. Responsable del tratamiento</h2>
+    <h2>1. Quién es responsable de los datos</h2>
     <p>
-      El responsable de los datos personales tratados a través de {{ sistema }} es {{ titular }}.
-      Para consultas o para ejercer tus derechos puedes escribir a
-      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a>.
+      <strong>Datos de la cuenta, del condominio y de la suscripción:</strong> el responsable es
+      {{ titular }}, titular de {{ sistema }}.
     </p>
-
+    <p>
+      <strong>Datos de residentes, familiares, guardias, personal, visitas y vehículos:</strong>
+      el responsable es la administración de cada condominio, que decide qué datos registra y para
+      qué. {{ sistema }} los trata por encargo de ella, solo para prestar el servicio y siguiendo
+      sus instrucciones.
+    </p>
+    <p>
+      Para consultas o para ejercer tus derechos escribe a
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> o usa la sección
+      «Mi cuenta» de la aplicación.
+    </p>
     <h2>2. Datos que tratamos</h2>
     <ul>
       <li><strong>Cuenta y administrador:</strong> nombre, RUT, correo electrónico y contraseña (almacenada de forma cifrada).</li>
@@ -30,48 +39,67 @@
     </p>
 
     <h2>4. Fundamento del tratamiento</h2>
-    <ul>
-      <li>El <strong>consentimiento</strong> de quien se registra, que se solicita antes de crear la cuenta.</li>
-      <li>La <strong>ejecución del servicio</strong> contratado por el condominio.</li>
-      <li>
-        Cuando el administrador registra datos de otras personas (residentes, familiares, guardias,
-        personal), declara contar con la autorización o el fundamento legal para hacerlo y se
-        compromete a usarlos solo para la gestión y seguridad del condominio.
-      </li>
-    </ul>
-
-    <h2>5. Comunicación a terceros</h2>
     <p>
-      Los datos pueden ser tratados por proveedores que nos permiten operar el servicio, como
-      alojamiento de la aplicación, procesamiento de pagos de la suscripción (Flow) y envío de
-      correos o mensajes. Estos proveedores solo los utilizan para prestar ese servicio. Fuera de
-      esos casos, solo los entregaremos si una autoridad competente lo exige conforme a la ley.
+      Tratamos los datos porque son necesarios para ejecutar el contrato de servicio con el
+      condominio y para la seguridad del acceso a la comunidad (interés legítimo de la
+      administración y de los residentes), y, cuando corresponde, con tu consentimiento, que se
+      pide antes de crear la cuenta y puedes retirar en cualquier momento.
     </p>
-
+    <p>
+      Cuando el administrador registra datos de otras personas (residentes, familiares, guardias,
+      personal), declara contar con la autorización o el fundamento legal para hacerlo y se
+      compromete a usarlos solo para la gestión y seguridad del condominio.
+    </p>
+    <p>
+      <strong>Visitas y proveedores:</strong> al ingresar al condominio, su nombre, RUT, patente y
+      hora de ingreso se registran en portería con fines de seguridad y control de acceso. La
+      administración debe informarlo en la entrada del condominio.
+    </p>
+    <p>
+      <strong>Ubicación de guardias:</strong> la posición GPS solo se envía cuando el guardia
+      decide compartirla o activar el seguimiento, la ven únicamente quienes él elige y se
+      elimina automáticamente a las 24 horas.
+    </p>
+    <h2>5. Comunicación a terceros y transferencias al extranjero</h2>
+    <p>
+      Usamos proveedores que tratan datos por encargo nuestro: alojamiento de la aplicación y de la
+      base de datos, almacenamiento cifrado de respaldos, procesamiento de pagos (Flow), envío de
+      correos y mensajería de WhatsApp (Meta). Algunos operan fuera de Chile, por lo que tus datos
+      pueden transferirse al extranjero con las garantías contractuales y de seguridad que exige la
+      ley. Estos proveedores solo los usan para prestar el servicio. Fuera de esos casos, solo los
+      entregaremos si una autoridad competente lo exige conforme a la ley. No vendemos datos
+      personales.
+    </p>
     <h2>6. Conservación</h2>
     <p>
-      Conservamos los datos mientras la cuenta del condominio esté activa y, luego, durante el
-      tiempo necesario para cumplir obligaciones legales o resolver reclamaciones. Después se
-      eliminan o se anonimizan.
+      Los datos se conservan mientras la cuenta del condominio esté activa. Los registros de
+      ingreso y los datos identificables de las visitas se eliminan o anonimizan pasado el plazo
+      que define la administración (por defecto, 12 meses). Las cuentas desactivadas se anonimizan
+      a los 24 meses. Los respaldos cifrados se eliminan automáticamente: los diarios a los 30
+      días y los mensuales a los 12 meses, por lo que una supresión llega a ellos al vencer ese
+      plazo. Podemos conservar por más tiempo solo lo necesario para cumplir obligaciones legales
+      (por ejemplo, tributarias) o defendernos de reclamaciones.
     </p>
-
     <h2>7. Tus derechos</h2>
     <p>
       Puedes solicitar el <strong>acceso</strong>, la <strong>rectificación</strong>, la
-      <strong>supresión</strong> (cancelación) y la <strong>oposición</strong> al tratamiento de tus
-      datos. Con la entrada en vigencia de la Ley N° 21.719 también podrás pedir su
-      <strong>portabilidad</strong> y el <strong>bloqueo</strong> temporal. Escribe a
-      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> indicando tu nombre y RUT, y
-      responderemos dentro de los plazos legales.
+      <strong>supresión</strong>, la <strong>oposición</strong>, la <strong>portabilidad</strong> y
+      el <strong>bloqueo temporal</strong> de tus datos, y retirar tu consentimiento. Puedes
+      descargar una copia de tus datos y enviar solicitudes desde «Mi cuenta», o escribir a
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> indicando tu nombre y RUT. Si
+      tus datos los registró la administración de tu condominio, derivaremos la solicitud o te
+      indicaremos cómo dirigirla a ella. Respondemos en un máximo de 30 días corridos. Si no estás
+      conforme, podrás reclamar ante la Agencia de Protección de Datos Personales cuando esté en
+      funciones.
     </p>
-
     <h2>8. Seguridad</h2>
     <p>
-      Aplicamos medidas técnicas y organizativas razonables para proteger los datos: acceso según
-      el rol de cada persona, aislamiento de la información entre condominios y contraseñas
-      almacenadas cifradas. Las personas que acceden a los datos deben mantenerlos en reserva.
+      Aplicamos medidas técnicas y organizativas: acceso según el rol de cada persona, aislamiento
+      de la información entre condominios, contraseñas almacenadas con hash irreversible, sesión
+      en cookie protegida, conexiones cifradas y respaldos cifrados. Quienes acceden a los datos
+      deben mantenerlos en reserva. Si ocurre una vulneración que afecte tus datos, la
+      comunicaremos a las personas afectadas y a la autoridad cuando la ley lo exija.
     </p>
-
     <h2>9. Marco normativo</h2>
     <p>
       Este tratamiento se rige por la Ley N° 19.628 sobre protección de la vida privada. La Ley

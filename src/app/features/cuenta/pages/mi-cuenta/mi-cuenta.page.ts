@@ -10,9 +10,13 @@ import {
   CambiosCuenta,
   Cuenta,
   CuentaService,
+  ETIQUETA_DERECHO,
+  SolicitudDerecho,
+  TipoDerecho,
   passwordSegura,
 } from 'src/app/core/services/cuenta/cuenta.service';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
+import { descargarBlob } from 'src/app/shared/utils/descargar-archivo';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 
 const INICIO: Record<string, string> = {
@@ -45,6 +49,14 @@ export class MiCuentaPage {
   guardandoDatos = false;
   avisoDatos: Aviso | null = null;
 
+  readonly tiposDerecho = Object.entries(ETIQUETA_DERECHO) as [TipoDerecho, string][];
+  readonly etiquetaDerecho = ETIQUETA_DERECHO;
+  derecho: { tipo: TipoDerecho; detalle: string } = { tipo: 'rectificacion', detalle: '' };
+  solicitudes: SolicitudDerecho[] = [];
+  enviandoDerecho = false;
+  descargando = false;
+  avisoDerechos: Aviso | null = null;
+
   clave = { actual: '', nueva: '', repetir: '' };
   guardandoClave = false;
   avisoClave: Aviso | null = null;
@@ -63,6 +75,7 @@ export class MiCuentaPage {
   ionViewWillEnter(): void {
     this.limpiar();
     this.cargar();
+    this.cargarSolicitudes();
   }
 
   ionViewDidLeave(): void {
@@ -118,6 +131,51 @@ export class MiCuentaPage {
       error: (e) => {
         this.guardandoDatos = false;
         this.avisoDatos = { tipo: 'error', texto: this.alertas.mensajeDeError(e) };
+      },
+    });
+  }
+
+  descargarMisDatos(): void {
+    this.descargando = true;
+    this.avisoDerechos = null;
+    this.servicio.misDatos().subscribe({
+      next: (d) => {
+        this.descargando = false;
+        descargarBlob(
+          new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }),
+          'mis-datos-sentri.json',
+        );
+      },
+      error: () => {
+        this.descargando = false;
+        this.avisoDerechos = { tipo: 'error', texto: 'No se pudo generar la descarga. Intenta de nuevo.' };
+      },
+    });
+  }
+
+  cargarSolicitudes(): void {
+    this.servicio.solicitudesDerechos().subscribe({
+      next: (r) => (this.solicitudes = r),
+      error: () => {},
+    });
+  }
+
+  enviarDerecho(): void {
+    this.enviandoDerecho = true;
+    this.avisoDerechos = null;
+    this.servicio.solicitarDerecho(this.derecho.tipo, this.derecho.detalle.trim()).subscribe({
+      next: (r) => {
+        this.enviandoDerecho = false;
+        this.derecho.detalle = '';
+        this.avisoDerechos = {
+          tipo: 'ok',
+          texto: `Solicitud registrada. La responderemos antes del ${new Date(r.vence_en).toLocaleDateString('es-CL')}.`,
+        };
+        this.cargarSolicitudes();
+      },
+      error: () => {
+        this.enviandoDerecho = false;
+        this.avisoDerechos = { tipo: 'error', texto: 'No se pudo registrar la solicitud.' };
       },
     });
   }
