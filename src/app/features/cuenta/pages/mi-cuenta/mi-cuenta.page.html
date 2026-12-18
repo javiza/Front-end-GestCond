@@ -111,6 +111,30 @@
             </li>
           </ul>
         </section>
+
+        <section class="content-card sx-form" *ngIf="esAdministrador">
+          <h2>Eliminar mi cuenta y el condominio</h2>
+          <p>
+            Si no quedaste conforme, puedes dar de baja el servicio. Al confirmar: <strong>se cancela la suscripción
+            y no se te cobrará más</strong>, se elimina tu tarjeta en Flow, y nadie del condominio podrá ingresar.
+            Pasados 30 días se <strong>borran definitivamente</strong> los datos del condominio (residentes, guardias,
+            visitas, registros). Solo se conservan los comprobantes de cobro que la ley tributaria exige.
+            Antes de continuar, descarga lo que necesites (por ejemplo, desde «Descargar mis datos»).
+          </p>
+          <div class="sx-msg" role="alert" *ngIf="avisoBaja" [class.is-ok]="avisoBaja.tipo === 'ok'"
+               [class.is-error]="avisoBaja.tipo === 'error'">{{ avisoBaja.texto }}</div>
+          <label>Tu contraseña
+            <input type="password" name="bajaPassword" [(ngModel)]="baja.password" autocomplete="current-password" />
+          </label>
+          <label>Escribe ELIMINAR para confirmar
+            <input type="text" name="bajaConfirmacion" [(ngModel)]="baja.confirmacion" autocomplete="off" />
+          </label>
+          <button type="button" class="sx-btn" style="background:#c0392b;color:#fff"
+                  [disabled]="dandoDeBaja || !baja.password || baja.confirmacion !== 'ELIMINAR'"
+                  (click)="eliminarCuenta()">
+            {{ dandoDeBaja ? 'Eliminando…' : 'Eliminar mi cuenta y el condominio' }}
+          </button>
+        </section>
       </ng-container>
     </section>
   </main>

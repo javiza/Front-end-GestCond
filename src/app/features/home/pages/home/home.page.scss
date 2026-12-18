@@ -39,13 +39,13 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
+  justify-content: center;
+  gap: 28px;
   padding: clamp(32px, 6vw, 72px);
   padding-top: calc(clamp(32px, 6vw, 72px) + env(safe-area-inset-top));
 }
 
-.brand-logo { width: clamp(190px, 22vw, 250px); height: auto; }
+.brand-logo { width: clamp(300px, 32vw, 440px); max-width: 100%; height: auto; }
 
 .brand-copy h1 {
   margin: 0 0 18px;
@@ -170,8 +170,8 @@
 @media (max-width: 992px) {
   .main-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
 
-  .branding-content { gap: 20px; padding: 24px 20px 28px; padding-top: calc(24px + env(safe-area-inset-top)); }
-  .brand-logo { width: 170px; }
+  .branding-content { gap: 14px; padding: 24px 20px 28px; padding-top: calc(24px + env(safe-area-inset-top)); }
+  .brand-logo { width: min(360px, 88%); }
   .brand-copy h1 { max-width: none; font-size: 1.55rem; margin-bottom: 8px; }
   .brand-copy p { font-size: 0.95rem; }
   .role-list, .trust-strip { display: none; }
@@ -179,6 +179,10 @@
   .unit-chips { margin-bottom: 12px; gap: 8px; li { padding: 5px 11px; font-size: 0.82rem; } }
 
   .login-panel { align-items: flex-start; padding-top: 28px; }
+}
+
+@media (max-width: 480px) {
+  .brand-logo { width: min(320px, 92%); }
 }
 
 @media (min-width: 600px) and (max-width: 992px) {

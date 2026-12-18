@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { IngresoResidentesComponent } from './ingreso-residentes.component';
@@ -11,7 +12,7 @@ describe('IngresoResidentesComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
 imports: [IngresoResidentesComponent],
     }).compileComponents();
 

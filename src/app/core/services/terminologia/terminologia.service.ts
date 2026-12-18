@@ -166,7 +166,7 @@ export class TerminologiaService {
 
     this.preguntando = true;
     const alerta = await this.alertCtrl.create({
-      header: '¿Para qué usarás Sentri?',
+      header: '¿Para qué usarás Registeria?',
       message:
         'Elige cómo se llaman las unidades de tu condominio. Ese nombre reemplazará a "casa" en toda la aplicación. ' +
         `Después solo podrás cambiarlo ${estado.max_cambios} veces.`,

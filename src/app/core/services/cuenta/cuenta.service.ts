@@ -94,6 +94,14 @@ export class CuentaService {
     });
   }
 
+  /** Baja de la cuenta y del condominio (solo administrador). */
+  eliminarCuenta(password: string, confirmacion: string): Observable<{ ok: boolean; borrado_definitivo_en: string; dias_de_gracia: number }> {
+    return this.http.post<{ ok: boolean; borrado_definitivo_en: string; dias_de_gracia: number }>(
+      `${this.api}/cuenta/eliminar`,
+      { password, confirmacion },
+    );
+  }
+
   /** Acceso / portabilidad: todos mis datos en JSON. */
   misDatos(): Observable<unknown> {
     return this.http.get<unknown>(`${this.api}/cuenta/mis-datos`);
@@ -108,5 +116,40 @@ export class CuentaService {
       tipo,
       detalle: detalle || undefined,
     });
+  }
+}
+
+export interface SolicitudAdmin {
+  origen: 'usuario' | 'titular';
+  id: number;
+  tipo: TipoDerecho;
+  estado: 'pendiente' | 'en_proceso' | 'resuelta' | 'rechazada';
+  titular_nombre: string | null;
+  titular_rut: string;
+  detalle: string | null;
+  respuesta: string | null;
+  creada_en: string;
+  vence_en: string;
+  prorrogada_en: string | null;
+  vencida: boolean;
+}
+
+/** Atención de solicitudes de derechos por la administración del condominio. */
+@Injectable({ providedIn: 'root' })
+export class DerechosAdminService {
+  private api = `${environment.apiUrl}/derechos/solicitudes`;
+  constructor(private http: HttpClient) {}
+
+  listar(estado?: string): Observable<SolicitudAdmin[]> {
+    return this.http.get<SolicitudAdmin[]>(this.api, { params: estado ? { estado } : {} });
+  }
+  registrar(dto: { tipo: TipoDerecho; titular_rut: string; titular_nombre?: string; titular_email?: string; detalle?: string }) {
+    return this.http.post(this.api, dto);
+  }
+  gestionar(s: SolicitudAdmin, dto: { estado?: string; respuesta?: string; prorrogar?: boolean }) {
+    return this.http.patch(`${this.api}/${s.origen}/${s.id}`, dto);
+  }
+  suprimir(s: SolicitudAdmin) {
+    return this.http.post(`${this.api}/${s.origen}/${s.id}/supresion`, {});
   }
 }

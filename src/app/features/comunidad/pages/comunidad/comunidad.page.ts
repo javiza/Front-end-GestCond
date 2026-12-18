@@ -25,7 +25,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
     </ion-header>
     <ion-content class="ion-padding">
       <section class="intro">
-        <h1>Comunidad SENTRI</h1>
+        <h1>Comunidad REGISTERIA</h1>
         <p>Gestiona encomiendas, incidentes, reservas, mantenciones y alertas.</p>
       </section>
 

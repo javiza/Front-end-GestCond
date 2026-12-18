@@ -1,3 +1,23 @@
+import { addIcons as addIconsMenu } from 'ionicons';
+import {
+  addCircleOutline,
+  albumsOutline,
+  chevronDownOutline,
+  bookOutline,
+  clipboardOutline,
+  createOutline,
+  listOutline,
+  locationOutline,
+  logInOutline,
+  logOutOutline,
+  menuOutline,
+  notificationsOutline,
+  personAddOutline,
+  personCircleOutline,
+  searchOutline,
+  timeOutline,
+  walkOutline,
+} from 'ionicons/icons';
 import { PiePaginaComponent } from 'src/app/shared/components/pie-pagina/pie-pagina.component';
 import { SessionInfoComponent } from 'src/app/shared/components/session-info/session-info.component';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
@@ -5,15 +25,6 @@ import { Observable, Subscription, catchError, combineLatest, map, of, switchMap
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 
-import { addIcons } from 'ionicons';
-
-import {
-  addCircleOutline,
-  menuOutline,
-  logOutOutline,
-  chevronDownOutline,
-  locationOutline
-} from 'ionicons/icons';
 
 import { Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
@@ -78,16 +89,16 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
 
   /** Título y ubicación que se muestran arriba según el botón del menú elegido. */
   private readonly titulos: Record<string, { titulo: string; detalle: string }> = {
-    registrarVisitas: { titulo: 'Registrar visita', detalle: 'Visitas' },
-    listarVisitas: { titulo: 'Lista de visitas', detalle: 'Visitas' },
-    observacionesTurno: { titulo: 'Observaciones de la guardia', detalle: 'Novedades anotadas durante el turno' },
-    registrarTurnos: { titulo: 'Turno actual', detalle: 'Información del turno' },
-    listarTurnos: { titulo: 'Historial de turnos', detalle: 'Información del turno' },
-    registrarRondas: { titulo: 'Registrar ronda', detalle: 'Gestión de rondas' },
-    listarRondas: { titulo: 'Lista de rondas', detalle: 'Gestión de rondas' },
+    registrarVisitas: { titulo: 'Registrar visita', detalle: 'Acceso' },
+    listarVisitas: { titulo: 'Lista de visitas', detalle: 'Acceso' },
+    observacionesTurno: { titulo: 'Observaciones del turno', detalle: 'Mi turno · Novedades anotadas durante el turno' },
+    registrarTurnos: { titulo: 'Turno actual', detalle: 'Mi turno' },
+    listarTurnos: { titulo: 'Historial de turnos', detalle: 'Mi turno' },
+    registrarRondas: { titulo: 'Registrar ronda', detalle: 'Rondas' },
+    listarRondas: { titulo: 'Lista de rondas', detalle: 'Rondas' },
     autorizacionesAcceso: { titulo: 'Autorizaciones de acceso', detalle: 'Solicitudes de ingreso' },
-    ubicaciones: { titulo: 'Ubicaciones', detalle: 'Guardias en turno' },
-    protocolos: { titulo: 'Protocolos', detalle: 'Procedimientos del condominio' },
+    ubicaciones: { titulo: 'Ubicaciones', detalle: 'Rondas · Guardias en turno' },
+    protocolos: { titulo: 'Protocolos', detalle: 'Consulta · Procedimientos del condominio' },
   };
 
   get cabecera() {
@@ -210,6 +221,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     private ubicacion: UbicacionService,
     private terreno: TerrenoService,
   ) {
+    addIconsMenu({ chevronDownOutline, addCircleOutline, albumsOutline, bookOutline, clipboardOutline, createOutline, listOutline, locationOutline, logInOutline, logOutOutline, menuOutline, notificationsOutline, personAddOutline, personCircleOutline, searchOutline, timeOutline, walkOutline });
     this.turno$ = this.turnoActual.estado$;
     // Se relee cuando cambia el estado del turno (al iniciar o cerrar cambia la portería vigente).
     this.miPorteria$ = this.turnoActual.estado$.pipe(
@@ -224,13 +236,6 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     this.pendientesHoy$ = combineLatest([this.esperadas.lista$, this.turnoActual.estado$]).pipe(
       map(([l, e]) => (e.turno ? l.length : 0)),
     );
-    addIcons({
-      addCircleOutline,
-      menuOutline,
-      logOutOutline,
-      chevronDownOutline,
-      locationOutline
-    });
   }
 
   toggleMenu(

@@ -19,398 +19,46 @@
 
         <!-- MENU -->
         <div class="sidebar-menu">
-          <!-- USUARIOS -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="grupoActivo('usuarios')" (click)="toggleMenu('usuarios')">
-              <span><ion-icon name="people-outline"></ion-icon>Gestión Usuarios</span>
+          <!-- El menú se genera desde `menu` (ver .ts): secciones por contexto, máximo dos niveles. -->
+          <nav *ngFor="let bloque of menu" class="menu-section" [attr.aria-label]="bloque.titulo">
+            <p class="menu-section-title">{{ bloque.titulo }}</p>
 
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'usuarios'"
-              ></ion-icon>
-            </button>
-
-            <div class="submenu" *ngIf="openMenu === 'usuarios'">
+            <div class="menu-group" *ngFor="let it of bloque.items">
               <button
-                [class.activo]="seccionActiva === 'registrarUsuarios'" (click)="mostrarSeccion('registrarUsuarios'); sidebarOpen=false"
+                class="menu-button"
+                [class.activo]="itemActivo(it)"
+                [attr.aria-expanded]="it.hojas ? openMenu === it.clave : null"
+                (click)="abrirItem(it)"
               >
-                <ion-icon name="person-add-outline"></ion-icon>
-                Agregar usuario
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'listarUsuarios'" (click)="mostrarSeccion('listarUsuarios'); sidebarOpen=false"
-              >
-                <ion-icon name="list-outline"></ion-icon>
-                Lista usuarios
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'gestionSesiones'" (click)="mostrarSeccion('gestionSesiones'); sidebarOpen=false"
-              >
-                <ion-icon name="key-outline"></ion-icon>
-                Sesiones de acceso
-              </button>
-            </div>
-          </div>
-
-          <!-- CONFIGURACIONES -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="grupoActivo('configuraciones')" (click)="toggleMenu('configuraciones')">
-              <span><ion-icon name="settings-outline"></ion-icon>Configuraciones</span>
-
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'configuraciones'"
-              ></ion-icon>
-            </button>
-
-            <div class="submenu" *ngIf="openMenu === 'configuraciones'">
-              <button
-                [class.activo]="seccionActiva === 'accesoAutorizaciones'" (click)="mostrarSeccion('accesoAutorizaciones'); sidebarOpen=false"
-              >
-                <ion-icon name="lock-closed-outline"></ion-icon>
-                Protocolos de acceso
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'comunicaciones'" (click)="mostrarSeccion('comunicaciones'); sidebarOpen=false"
-              >
-                <ion-icon name="chatbubbles-outline"></ion-icon>
-                Configuración de comunicaciones
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'tipoUnidad'" (click)="mostrarSeccion('tipoUnidad'); sidebarOpen=false"
-              >
-                <ion-icon name="pricetag-outline"></ion-icon>
-                Tipo de propiedad
-              </button>
-            </div>
-          </div>
-
-          <!-- CASAS (con Residentes y Vehículos dentro) -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="grupoActivo('casas')" (click)="toggleMenu('casas')">
-              <span><ion-icon name="home-outline"></ion-icon>{{ 'Gestión Casas' | unidad }}</span>
-
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'casas'"
-              ></ion-icon>
-            </button>
-
-            <div class="submenu" *ngIf="openMenu === 'casas'">
-              <button
-                [class.activo]="seccionActiva === 'registrarCasa'" (click)="mostrarSeccion('registrarCasa'); sidebarOpen=false"
-              >
-                <ion-icon name="add-circle-outline"></ion-icon>
-                {{ 'Agregar casa' | unidad }}
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'listarCasas'" (click)="mostrarSeccion('listarCasas'); sidebarOpen=false"
-              >
-                <ion-icon name="list-outline"></ion-icon>
-                {{ 'Lista casas' | unidad }}
-              </button>
-
-              <!-- RESIDENTES -->
-              <button class="submenu-title" [class.activo]="grupoActivo('residentes')" (click)="toggleSubMenu('residentes')">
-                <ion-icon name="people-circle-outline"></ion-icon>Residentes
-
+                <span><ion-icon [name]="it.icono"></ion-icon>{{ it.unidad ? (it.texto | unidad) : it.texto }}</span>
                 <ion-icon
+                  *ngIf="it.hojas"
                   name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'residentes'"
+                  [class.rotate]="openMenu === it.clave"
                 ></ion-icon>
               </button>
 
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'residentes'"
-              >
+              <div class="submenu" *ngIf="it.hojas && openMenu === it.clave">
                 <button
-                  [class.activo]="seccionActiva === 'registrarResidente'" (click)="mostrarSeccion('registrarResidente'); sidebarOpen=false"
+                  *ngFor="let h of it.hojas"
+                  [class.activo]="seccionActiva === h.id"
+                  (click)="mostrarSeccion(h.id); sidebarOpen = false"
                 >
-                  <ion-icon name="person-add-outline"></ion-icon>
-                  Agregar residente
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarResidentes'" (click)="mostrarSeccion('listarResidentes'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Lista residentes
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'gestionarFamiliares'" (click)="mostrarSeccion('gestionarFamiliares'); sidebarOpen=false"
-                >
-                  <ion-icon name="people-outline"></ion-icon>
-                  Gestionar familiares
-                </button>
-              </div>
-
-              <!-- VEHICULOS -->
-              <button class="submenu-title" [class.activo]="grupoActivo('vehiculos')" (click)="toggleSubMenu('vehiculos')">
-                <ion-icon name="car-outline"></ion-icon>Vehículos
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'vehiculos'"
-                ></ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'vehiculos'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'registrarVehiculo'" (click)="mostrarSeccion('registrarVehiculo'); sidebarOpen=false"
-                >
-                  <ion-icon name="add-circle-outline"></ion-icon>
-                  Agregar vehículo
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarVehiculos'" (click)="mostrarSeccion('listarVehiculos'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Lista vehículos
+                  <ion-icon [name]="h.icono"></ion-icon>
+                  {{ h.unidad ? (h.texto | unidad) : h.texto }}
                 </button>
               </div>
             </div>
-          </div>
-
-          <!-- TRABAJADORES -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="grupoActivo('trabajadores')" (click)="toggleMenu('trabajadores')">
-              <span><ion-icon name="briefcase-outline"></ion-icon>Trabajadores</span>
-
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'trabajadores'"
-              ></ion-icon>
-            </button>
-
-            <!-- SUBMENU TRABAJADORES -->
-            <div class="submenu" *ngIf="openMenu === 'trabajadores'">
-              <!-- PERSONAL -->
-              <button class="submenu-title" [class.activo]="grupoActivo('personal')" (click)="toggleSubMenu('personal')">
-                <ion-icon name="person-outline"></ion-icon>Personal
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'personal'"
-                ></ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'personal'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'registrarPersonal'" (click)="mostrarSeccion('registrarPersonal'); sidebarOpen=false"
-                >
-                  <ion-icon name="person-add-outline"></ion-icon>
-                  Agregar personal
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarPersonal'" (click)="mostrarSeccion('listarPersonal'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Listado personal
-                </button>
-              </div>
-
-              <!-- GUARDIAS -->
-
-              <button class="submenu-title" [class.activo]="grupoActivo('guardias')" (click)="toggleSubMenu('guardias')">
-                <ion-icon name="shield-checkmark-outline"></ion-icon>Guardias
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'guardias'"
-                >
-                </ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'guardias'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'registrarGuardia'" (click)="mostrarSeccion('registrarGuardia'); sidebarOpen=false"
-                >
-                  <ion-icon name="add-circle-outline"></ion-icon>
-                  Agregar guardia
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarGuardias'" (click)="mostrarSeccion('listarGuardias'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Lista guardias
-                </button>
-              </div>
-
-              <!-- EMPRESAS -->
-              <button class="submenu-title" [class.activo]="grupoActivo('empresas')" (click)="toggleSubMenu('empresas')">
-                <ion-icon name="business-outline"></ion-icon>Empresas
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'empresas'"
-                ></ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'empresas'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'registrarEmpresas'" (click)="mostrarSeccion('registrarEmpresas'); sidebarOpen=false"
-                >
-                  <ion-icon name="add-circle-outline"></ion-icon>
-                  Agregar empresa
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarEmpresas'" (click)="mostrarSeccion('listarEmpresas'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Lista empresas
-                </button>
-              </div>
-              <!-- TRABAJOS -->
-
-              <button class="submenu-title" [class.activo]="grupoActivo('trabajos')" (click)="toggleSubMenu('trabajos')">
-                <ion-icon name="construct-outline"></ion-icon>Trabajos
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'trabajos'"
-                >
-                </ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'trabajos'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'registrarTrabajos'" (click)="mostrarSeccion('registrarTrabajos'); sidebarOpen=false"
-                >
-                  <ion-icon name="add-circle-outline"></ion-icon>
-                  Agregar trabajo
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarTrabajos'" (click)="mostrarSeccion('listarTrabajos'); sidebarOpen=false"
-                >
-                  <ion-icon name="list-outline"></ion-icon>
-                  Lista trabajos
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- DESCARGAR EXCEL -->
-          <div class="menu-group">
-            <button
-              class="menu-button"
-              [class.activo]="seccionActiva === 'exportarExcel'" (click)="mostrarSeccion('exportarExcel'); sidebarOpen=false"
-            >
-              <span><ion-icon name="download-outline"></ion-icon>Descargar Excel</span>
-            </button>
-          </div>
-
-          <!-- SERVICIOS DE LA COMUNIDAD -->
-          <div class="menu-group">
-            <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
-              <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
-            </button>
-          </div>
-
-          <!-- GUARDIAS (antes «Registros de guardia») -->
-          <div class="menu-group">
-            <button
-              class="menu-button"
-              [class.activo]="grupoActivo('registrosGuardia')" (click)="toggleMenu('registrosGuardia')"
-            >
-              <span><ion-icon name="clipboard-outline"></ion-icon>Guardias</span>
-
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'registrosGuardia'"
-              >
-              </ion-icon>
-            </button>
-
-            <div class="submenu" *ngIf="openMenu === 'registrosGuardia'">
-              <!-- PORTERÍAS -->
-              <button
-                [class.activo]="seccionActiva === 'porterias'" (click)="mostrarSeccion('porterias'); sidebarOpen=false"
-              >
-                <ion-icon name="business-outline"></ion-icon>
-                Porterías
-              </button>
-
-              <!-- ANÁLISIS DE VISITAS -->
-              <button
-                [class.activo]="seccionActiva === 'listarInformaciones'" (click)="mostrarSeccion('listarInformaciones'); sidebarOpen=false"
-              >
-                <ion-icon name="analytics-outline"></ion-icon>
-                Análisis de visitas
-              </button>
-
-              <!-- OBSERVACIONES GUARDIA -->
-              <button
-                class="submenu-title"
-                [class.activo]="grupoActivo('observacionesGuardia')" (click)="toggleSubMenu('observacionesGuardia')"
-              >
-                <ion-icon name="reader-outline"></ion-icon>Observaciones guardia
-
-                <ion-icon
-                  name="chevron-down-outline"
-                  [class.rotate]="openSubMenu === 'observacionesGuardia'"
-                >
-                </ion-icon>
-              </button>
-
-              <div
-                class="submenu nested-submenu"
-                *ngIf="openSubMenu === 'observacionesGuardia'"
-              >
-                <button
-                  [class.activo]="seccionActiva === 'listarTurnos'" (click)="mostrarSeccion('listarTurnos'); sidebarOpen=false"
-                >
-                  <ion-icon name="time-outline"></ion-icon>
-                  Observaciones turno
-                </button>
-
-                <button
-                  [class.activo]="seccionActiva === 'listarRondas'" (click)="mostrarSeccion('listarRondas'); sidebarOpen=false"
-                >
-                  <ion-icon name="walk-outline"></ion-icon>
-                  Observaciones rondas
-                </button>
-              </div>
-
-              <!-- VER REGISTROS DE INGRESOS -->
-              <button
-                [class.activo]="seccionActiva === 'listarVisitas'" (click)="mostrarSeccion('listarVisitas'); sidebarOpen=false"
-              >
-                <ion-icon name="eye-outline"></ion-icon>
-                Ver registros de ingresos
-              </button>
-            </div>
-          </div>
+          </nav>
         </div>
       </div>
 
       <!-- FOOTER -->
       <div class="sidebar-footer">
+        <button class="account-btn" (click)="irA('derechos-datos'); sidebarOpen=false">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          Derechos de datos
+        </button>
         <button class="account-btn" (click)="irA('mi-cuenta'); sidebarOpen=false">
           <ion-icon name="person-circle-outline"></ion-icon>
           Mi cuenta
@@ -573,7 +221,7 @@
 
           <!-- DEFAULT -->
           <div *ngSwitchDefault class="welcome-card">
-            <h2>Bienvenido a SENTRI</h2>
+            <h2>Bienvenido a REGISTERIA</h2>
 
             <p>Plataforma moderna para administración y control de accesos.</p>
             <div class="quick-grid">

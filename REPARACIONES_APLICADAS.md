@@ -1,4 +1,4 @@
-# SENTRI Frontend — reparaciones aplicadas
+# REGISTERIA Frontend — reparaciones aplicadas
 
 ## Cambios
 

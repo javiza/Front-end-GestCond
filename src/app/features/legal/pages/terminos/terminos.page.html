@@ -1,0 +1,102 @@
+<ion-content fullscreen="true" class="privacidad-content">
+  <article class="doc">
+    <a class="volver" routerLink="/home">← Volver al inicio</a>
+
+    <h1>Términos de uso</h1>
+    <p class="meta">{{ sistema }} · Versión {{ version }} · Vigente desde el {{ fecha }}</p>
+
+    <h2>1. Qué es {{ sistema }} y quién lo ofrece</h2>
+    <p>
+      {{ sistema }} es una plataforma de gestión y control de accesos para condominios: permite registrar
+      visitas, turnos y rondas de guardias, autorizar ingresos con código QR, administrar propiedades,
+      residentes, vehículos y trabajadores, y comunicarse con la comunidad. Es ofrecida por
+      <strong>{{ titular }}</strong> (en adelante, «el proveedor»). Contacto:
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a>.
+    </p>
+
+    <h2>2. Aceptación</h2>
+    <p>
+      Para usar {{ sistema }} debes aceptar estos términos y la
+      <a routerLink="/privacidad">política de privacidad</a>. Se aceptan juntos, una vez por versión: si
+      cambian, se te pedirá aceptarlos de nuevo antes de continuar. Si no estás de acuerdo, no podrás usar
+      la plataforma. Solo pueden usarla personas mayores de 18 años, o quienes actúen con autorización de
+      su representante legal.
+    </p>
+
+    <h2>3. Tu cuenta</h2>
+    <ul>
+      <li>La cuenta es personal e intransferible. No compartas tu contraseña ni tu código de acceso.</li>
+      <li>Eres responsable de lo que se haga con tu sesión. Si sospechas un uso indebido, cambia tu contraseña y avisa al administrador o a soporte.</li>
+      <li>Los datos que ingresas deben ser verdaderos y mantenerse actualizados.</li>
+    </ul>
+
+    <h2>4. Uso permitido</h2>
+    <p>La plataforma se usa solo para la gestión y la seguridad del condominio. Está prohibido:</p>
+    <ul>
+      <li>Ingresar datos falsos o de personas sin contar con el fundamento legal o la autorización para hacerlo.</li>
+      <li>Usar la información para fines distintos de la gestión y seguridad del condominio, o comunicarla a terceros sin derecho a ello.</li>
+      <li>Intentar acceder a cuentas, datos o funciones que no te corresponden, incluidos los de otros condominios.</li>
+      <li>Alterar, sobrecargar, copiar o hacer ingeniería inversa de la plataforma, o usarla para actividades ilícitas.</li>
+      <li>Falsificar, reenviar o usar indebidamente códigos QR de acceso.</li>
+    </ul>
+
+    <h2>5. Responsabilidades según tu rol</h2>
+    <p>
+      <strong>Administrador:</strong> es quien decide qué datos de residentes, guardias, trabajadores y
+      visitantes se registran y para qué. Debe contar con el fundamento legal o la autorización para
+      registrarlos, informar a las personas del tratamiento y atender sus solicitudes de acceso,
+      rectificación, supresión u oposición, tal como se explica en la política de privacidad.
+    </p>
+    <p>
+      <strong>Guardia:</strong> registra ingresos y salidas, turnos y rondas con veracidad, y mantiene en
+      reserva la información a la que accede.
+    </p>
+    <p>
+      <strong>Locatario o residente:</strong> autoriza visitas con su código QR bajo su responsabilidad,
+      mantiene al día los datos de su propiedad y vehículos, y no entrega su acceso a otras personas.
+    </p>
+
+    <h2>6. Suscripción y pagos</h2>
+    <p>
+      El servicio se contrata por condominio, con un periodo de prueba y luego cobro mensual con tarjeta a
+      través de una pasarela de pago externa; {{ sistema }} no almacena el número completo de la tarjeta.
+      Si el pago no se regulariza tras los reintentos de cobro, el acceso del condominio se suspende. Desde
+      el corte de acceso se conservan los datos por un plazo de 14 días; si el pago no se regulariza en ese
+      plazo, los datos del condominio se eliminan de forma definitiva, salvo los registros de cobro que
+      deban conservarse por obligación legal. El administrador puede cancelar la suscripción o eliminar la
+      cuenta en cualquier momento desde la plataforma.
+    </p>
+
+    <h2>7. Disponibilidad y alcance del servicio</h2>
+    <p>
+      {{ sistema }} es una herramienta de apoyo a la gestión y la seguridad; no reemplaza el criterio de
+      los guardias ni de la administración, ni los servicios de emergencia. Nos esforzamos por mantener el
+      servicio disponible y seguro, pero pueden existir interrupciones por mantención o por causas ajenas
+      (fallas de internet, proveedores externos, fuerza mayor). Salvo lo que la ley no permita excluir, el
+      proveedor no responde por daños indirectos derivados de esas interrupciones ni por el uso indebido
+      que hagan las personas usuarias.
+    </p>
+
+    <h2>8. Propiedad intelectual</h2>
+    <p>
+      La plataforma, su diseño y su código pertenecen al proveedor. Los datos que cada condominio ingresa
+      siguen siendo del condominio y de las personas a quienes se refieren; se usan solo para prestar el
+      servicio, según la <a routerLink="/privacidad">política de privacidad</a>.
+    </p>
+
+    <h2>9. Suspensión y término</h2>
+    <p>
+      Podemos suspender o cerrar una cuenta que incumpla estos términos, ponga en riesgo la seguridad de la
+      plataforma o de otras personas, o tenga el pago pendiente según lo indicado en el punto 6. Tú puedes
+      dejar de usar el servicio y solicitar la eliminación de tus datos conforme a la política de privacidad.
+    </p>
+
+    <h2>10. Cambios y ley aplicable</h2>
+    <p>
+      Podemos actualizar estos términos; la nueva versión se publica aquí con su fecha y, cuando cambie, se
+      te pedirá aceptarla antes de seguir usando la plataforma. Estos términos se rigen por las leyes de la
+      República de Chile. Para dudas o soporte:
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a>.
+    </p>
+  </article>
+</ion-content>

@@ -1,0 +1,57 @@
+<ion-content>
+  <div class="wrap">
+    <button class="link" (click)="volver()">← Volver</button>
+    <h1>Derechos sobre datos personales</h1>
+    <p class="ayuda">
+      Las personas pueden pedir acceso, rectificación, supresión, oposición, portabilidad o bloqueo de sus datos.
+      Debes responder en <strong>30 días corridos</strong> (prorrogables una vez por otros 30, con motivo). Si no
+      accedes, la negativa debe ser fundada. Las visitas y proveedores no tienen cuenta: regístrales aquí su solicitud.
+    </p>
+
+    <p class="aviso" *ngIf="mensaje">{{ mensaje }}</p>
+
+    <button class="btn" (click)="mostrarNueva = !mostrarNueva">+ Registrar solicitud de una persona sin cuenta</button>
+    <form *ngIf="mostrarNueva" class="card" (ngSubmit)="registrar()">
+      <label>Derecho
+        <select name="tipo" [(ngModel)]="nueva.tipo">
+          <option *ngFor="let t of tipos" [value]="t">{{ etiqueta[t] }}</option>
+        </select>
+      </label>
+      <label>RUT <input name="rut" [(ngModel)]="nueva.titular_rut" placeholder="12345678-9" required /></label>
+      <label>Nombre <input name="nombre" [(ngModel)]="nueva.titular_nombre" /></label>
+      <label>Correo de respuesta <input name="email" type="email" [(ngModel)]="nueva.titular_email" /></label>
+      <label>Detalle <textarea name="detalle" [(ngModel)]="nueva.detalle" maxlength="1000"></textarea></label>
+      <button class="btn" type="submit">Registrar</button>
+    </form>
+
+    <p *ngIf="cargando">Cargando…</p>
+    <p *ngIf="!cargando && !solicitudes.length">No hay solicitudes.</p>
+
+    <div class="card" *ngFor="let s of solicitudes" [class.vencida]="s.vencida">
+      <div class="fila" (click)="abrir(s)">
+        <div>
+          <strong>{{ etiqueta[s.tipo] }}</strong>
+          <small>{{ s.titular_nombre || 'Sin nombre' }} · {{ s.titular_rut }}</small>
+        </div>
+        <div class="estado">
+          <span>{{ s.estado.replace('_', ' ') }}</span>
+          <small *ngIf="abierta_(s)">{{ s.vencida ? 'VENCIDA' : diasRestantes(s) + ' días' }}</small>
+        </div>
+      </div>
+
+      <div *ngIf="abierta === s">
+        <p *ngIf="s.detalle"><em>{{ s.detalle }}</em></p>
+        <p *ngIf="s.respuesta"><strong>Respuesta:</strong> {{ s.respuesta }}</p>
+        <ng-container *ngIf="abierta_(s)">
+          <textarea [(ngModel)]="respuesta" maxlength="1000" placeholder="Respuesta o motivo (mín. 10 caracteres)"></textarea>
+          <div class="botones">
+            <button class="btn" (click)="accion(s, { estado: 'resuelta' })">Marcar resuelta</button>
+            <button class="btn sec" (click)="accion(s, { estado: 'rechazada' })">Rechazar (con motivo)</button>
+            <button class="btn sec" *ngIf="!s.prorrogada_en" (click)="accion(s, { prorrogar: true })">Prorrogar 30 días</button>
+            <button class="btn peligro" *ngIf="s.tipo === 'supresion'" (click)="suprimir(s)">Ejecutar supresión</button>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</ion-content>

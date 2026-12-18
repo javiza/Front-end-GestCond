@@ -9,7 +9,7 @@
   <!-- Sala de espera: sin turno propio ni asignación del responsable no se usa la app -->
   <div class="espera" *ngIf="enEspera; else panel">
     <div class="espera-tarjeta">
-      <img src="assets/img/logo1.png" alt="SENTRI" />
+      <img src="assets/img/logo1.png" alt="REGISTERIA" />
       <h2>Esperando asignación</h2>
       <p *ngIf="estado.turnoApoyo as t; else sinAsignar">
         Tu salida del turno de <strong>{{ t.guardia?.nombre }}</strong><ng-container *ngIf="t.porteria"> ({{ t.porteria.nombre }})</ng-container> quedó registrada.
@@ -38,118 +38,79 @@
 
         <!-- MENU -->
         <div class="sidebar-menu">
-
-          <!-- REGISTRAR VISITA (acción principal del guardia) -->
-          <div class="menu-group">
-            <button
-              class="menu-button destacado" [class.activo]="seccionActiva === 'registrarVisitas'"
-              (click)="mostrarSeccion('registrarVisitas'); sidebarOpen=false"
-            >
-              <span><ion-icon name="log-in-outline"></ion-icon>Registrar visita</span>
-              <span class="aviso-hoy" *ngIf="pendientesHoy$ | async as n" [attr.aria-label]="n + ' visitas esperadas hoy'">{{ n }}</span>
-            </button>
-          </div>
-
-          <!-- LISTA DE VISITAS -->
-          <div class="menu-group">
-            <button
-              class="menu-button" [class.activo]="seccionActiva === 'listarVisitas'"
-              (click)="mostrarSeccion('listarVisitas'); sidebarOpen=false"
-            >
-              <span><ion-icon name="list-outline"></ion-icon>Lista visitas</span>
-              <span class="aviso-hoy" *ngIf="alertasDelivery$ | async as n" [attr.aria-label]="n + ' deliveries con más de 20 minutos'">{{ n }}</span>
-            </button>
-          </div>
-
-          <!-- SERVICIOS DE LA COMUNIDAD -->
-          <div class="menu-group">
-            <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
-              <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
-            </button>
-          </div>
-
-          <!-- OBSERVACIONES DE LA GUARDIA -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="seccionActiva === 'observacionesTurno'"
-              (click)="mostrarSeccion('observacionesTurno'); sidebarOpen=false">
-              <span><ion-icon name="create-outline"></ion-icon>Observaciones de la guardia</span>
-            </button>
-          </div>
-
-          <!-- INFORMACIÓN DEL TURNO -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="seccionActiva === 'registrarTurnos' || seccionActiva === 'listarTurnos'"
-              (click)="toggleMenu('registrarTurnos')">
-              <span><ion-icon name="time-outline"></ion-icon>Información del turno</span>
-              <ion-icon name="chevron-down-outline" [class.rotate]="openMenu === 'registrarTurnos'"></ion-icon>
-            </button>
-
-            <div class="submenu" *ngIf="openMenu === 'registrarTurnos'">
-              <button [class.activo]="seccionActiva === 'registrarTurnos'"
+          <nav class="menu-section" aria-label="Acceso">
+            <p class="menu-section-title">Acceso</p>
+            <div class="menu-group">
+              <button class="menu-button destacado" [class.activo]="seccionActiva === 'registrarVisitas'"
+                (click)="mostrarSeccion('registrarVisitas'); sidebarOpen=false">
+                <span><ion-icon name="log-in-outline"></ion-icon>Registrar visita</span>
+                <span class="aviso-hoy" *ngIf="pendientesHoy$ | async as n" [attr.aria-label]="n + ' visitas esperadas hoy'">{{ n }}</span>
+              </button>
+            </div>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'listarVisitas'"
+                (click)="mostrarSeccion('listarVisitas'); sidebarOpen=false">
+                <span><ion-icon name="list-outline"></ion-icon>Lista de visitas</span>
+                <span class="aviso-hoy" *ngIf="alertasDelivery$ | async as n" [attr.aria-label]="n + ' deliveries con más de 20 minutos'">{{ n }}</span>
+              </button>
+            </div>
+          </nav>
+          <nav class="menu-section" aria-label="Mi turno">
+            <p class="menu-section-title">Mi turno</p>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'registrarTurnos'"
                 (click)="mostrarSeccion('registrarTurnos'); sidebarOpen=false">
-                <ion-icon name="time-outline"></ion-icon>
-                Turno actual
+                <span><ion-icon name="time-outline"></ion-icon>Turno actual</span>
               </button>
-              <button [class.activo]="seccionActiva === 'listarTurnos'"
+            </div>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'observacionesTurno'"
+                (click)="mostrarSeccion('observacionesTurno'); sidebarOpen=false">
+                <span><ion-icon name="create-outline"></ion-icon>Observaciones del turno</span>
+              </button>
+            </div>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'listarTurnos'"
                 (click)="mostrarSeccion('listarTurnos'); sidebarOpen=false">
-                <ion-icon name="list-outline"></ion-icon>
-                Historial de turnos
+                <span><ion-icon name="albums-outline"></ion-icon>Historial de turnos</span>
               </button>
             </div>
-          </div>
-
-          <!-- RONDAS -->
-          <div class="menu-group">
-            <button
-              class="menu-button"
-              [class.activo]="seccionActiva === 'registrarRondas' || seccionActiva === 'listarRondas'"
-              (click)="toggleMenu('registrarRondas')"
-            >
-              <span><ion-icon name="search-outline"></ion-icon>Gestión Rondas</span>
-
-              <ion-icon
-                name="chevron-down-outline"
-                [class.rotate]="openMenu === 'registrarRondas'"
-              >
-              </ion-icon>
-            </button>
-
-            <div
-              class="submenu"
-              *ngIf="openMenu === 'registrarRondas'"
-            >
-              <button
-                [class.activo]="seccionActiva === 'registrarRondas'"
-                (click)="mostrarSeccion('registrarRondas'); sidebarOpen=false"
-              >
-                <ion-icon name="add-circle-outline"></ion-icon>
-                Registrar ronda
-              </button>
-
-              <button
-                [class.activo]="seccionActiva === 'listarRondas'"
-                (click)="mostrarSeccion('listarRondas'); sidebarOpen=false"
-              >
-                <ion-icon name="list-outline"></ion-icon>
-                Lista rondas
+          </nav>
+          <nav class="menu-section" aria-label="Rondas">
+            <p class="menu-section-title">Rondas</p>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'registrarRondas'"
+                (click)="mostrarSeccion('registrarRondas'); sidebarOpen=false">
+                <span><ion-icon name="add-circle-outline"></ion-icon>Registrar ronda</span>
               </button>
             </div>
-          </div>
-
-          <!-- UBICACIONES GPS -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="seccionActiva === 'ubicaciones'" (click)="mostrarSeccion('ubicaciones'); sidebarOpen=false">
-              <span><ion-icon name="walk-outline"></ion-icon>Ubicaciones</span>
-            </button>
-          </div>
-
-          <!-- PROTOCOLOS -->
-          <div class="menu-group">
-            <button class="menu-button" [class.activo]="seccionActiva === 'protocolos'" (click)="mostrarSeccion('protocolos'); sidebarOpen=false">
-              <span><ion-icon name="book-outline"></ion-icon>Protocolos</span>
-            </button>
-          </div>
-
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'listarRondas'"
+                (click)="mostrarSeccion('listarRondas'); sidebarOpen=false">
+                <span><ion-icon name="list-outline"></ion-icon>Lista de rondas</span>
+              </button>
+            </div>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'ubicaciones'"
+                (click)="mostrarSeccion('ubicaciones'); sidebarOpen=false">
+                <span><ion-icon name="walk-outline"></ion-icon>Ubicaciones</span>
+              </button>
+            </div>
+          </nav>
+          <nav class="menu-section" aria-label="Consulta">
+            <p class="menu-section-title">Consulta</p>
+            <div class="menu-group">
+              <button class="menu-button" [class.activo]="seccionActiva === 'protocolos'"
+                (click)="mostrarSeccion('protocolos'); sidebarOpen=false">
+                <span><ion-icon name="book-outline"></ion-icon>Protocolos</span>
+              </button>
+            </div>
+            <div class="menu-group">
+              <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
+                <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
+              </button>
+            </div>
+          </nav>
         </div>
       </div>
 
@@ -312,7 +273,7 @@
           </div>
 
           <div *ngSwitchDefault class="welcome-card">
-            <h2>Bienvenido a SENTRI</h2>
+            <h2>Bienvenido a REGISTERIA</h2>
 
             <p>
               Plataforma moderna para administración y control de accesos.

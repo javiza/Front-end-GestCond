@@ -57,6 +57,10 @@ export class MiCuentaPage {
   descargando = false;
   avisoDerechos: Aviso | null = null;
 
+  baja = { password: '', confirmacion: '' };
+  dandoDeBaja = false;
+  avisoBaja: Aviso | null = null;
+
   clave = { actual: '', nueva: '', repetir: '' };
   guardandoClave = false;
   avisoClave: Aviso | null = null;
@@ -143,7 +147,7 @@ export class MiCuentaPage {
         this.descargando = false;
         descargarBlob(
           new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }),
-          'mis-datos-sentri.json',
+          'mis-datos-registeria.json',
         );
       },
       error: () => {
@@ -206,6 +210,28 @@ export class MiCuentaPage {
 
   volver(): void {
     this.nav.navigateBack(INICIO[this.auth.getUser()?.rol] ?? '/home');
+  }
+
+  get esAdministrador(): boolean {
+    return this.cuenta?.rol === 'administrador';
+  }
+
+  eliminarCuenta(): void {
+    if (this.dandoDeBaja) return;
+    this.dandoDeBaja = true;
+    this.avisoBaja = null;
+    this.servicio.eliminarCuenta(this.baja.password, this.baja.confirmacion).subscribe({
+      next: () => {
+        this.dandoDeBaja = false;
+        this.auth.logout();
+        this.router.navigate(['/home']);
+      },
+      error: (e) => {
+        this.dandoDeBaja = false;
+        const m = e?.error?.message;
+        this.avisoBaja = { tipo: 'error', texto: Array.isArray(m) ? m.join(' ') : m || 'No se pudo eliminar la cuenta.' };
+      },
+    });
   }
 
   salir(): void {

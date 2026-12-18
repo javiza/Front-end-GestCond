@@ -3,7 +3,7 @@
     <a class="volver" routerLink="/home">← Volver al inicio</a>
 
     <h1>Política de privacidad y tratamiento de datos personales</h1>
-    <p class="meta">{{ sistema }} · Versión {{ version }} · Vigente desde el {{ fecha }}</p>
+    <p class="meta">{{ sistema }} · Versión {{ version }} · Vigente desde el {{ fecha }} · <a routerLink="/terminos">Ver términos de uso</a></p>
 
     <h2>1. Quién es responsable de los datos</h2>
     <p>
@@ -72,10 +72,8 @@
     </p>
     <h2>6. Conservación</h2>
     <p>
-      Los datos se conservan mientras la cuenta del condominio esté activa. Los registros de
-      ingreso y los datos identificables de las visitas se eliminan o anonimizan pasado el plazo
-      que define la administración (por defecto, 12 meses). Las cuentas desactivadas se anonimizan
-      a los 24 meses. Los respaldos cifrados se eliminan automáticamente: los diarios a los 30
+      Los datos se conservan mientras la cuenta del condominio esté activa. Los registros de ingreso, las autorizaciones QR y las solicitudes de acceso con datos de visitas se eliminan o anonimizan a los 12 meses; las sesiones (IP y navegador) a los 6 meses; los mensajes de correo/WhatsApp y las notificaciones internas a los 12 meses. Las cuentas desactivadas se anonimizan
+      a los 24 meses. Si el administrador elimina la cuenta, se cancela la suscripción de inmediato y, pasados 30 días, se borran definitivamente los datos del condominio (se conservan solo los comprobantes de cobro por obligación tributaria). Los respaldos cifrados se eliminan automáticamente: los diarios a los 30
       días y los mensuales a los 12 meses, por lo que una supresión llega a ellos al vencer ese
       plazo. Podemos conservar por más tiempo solo lo necesario para cumplir obligaciones legales
       (por ejemplo, tributarias) o defendernos de reclamaciones.
@@ -87,8 +85,7 @@
       el <strong>bloqueo temporal</strong> de tus datos, y retirar tu consentimiento. Puedes
       descargar una copia de tus datos y enviar solicitudes desde «Mi cuenta», o escribir a
       <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> indicando tu nombre y RUT. Si
-      tus datos los registró la administración de tu condominio, derivaremos la solicitud o te
-      indicaremos cómo dirigirla a ella. Respondemos en un máximo de 30 días corridos. Si no estás
+      tus datos los registró la administración de tu condominio, la administración la recibe en REGISTERIA (te avisa por la propia aplicación) y debe responderla. Si eres visita o proveedor y no tienes cuenta, pídelo en la portería o a la administración del condominio: ellos registran tu solicitud. Se responde en un máximo de 30 días corridos, prorrogables una sola vez por otros 30 con motivo; si se rechaza, se te explica el fundamento. Si no estás
       conforme, podrás reclamar ante la Agencia de Protección de Datos Personales cuando esté en
       funciones.
     </p>

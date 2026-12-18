@@ -1,0 +1,25 @@
+<ion-content fullscreen class="planes-content">
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">REGISTERIA · CONTROL DE ACCESO</p>
+      <h1>Planes para tu condominio</h1>
+      <p>Compara los planes disponibles. El precio se consulta directamente desde la configuración vigente de la plataforma.</p>
+    </header>
+
+    <div class="loading" *ngIf="cargando">Cargando planes…</div>
+    <p class="error" role="alert" *ngIf="error">{{ error }}</p>
+
+    <section class="cards" *ngIf="!cargando && !error">
+      <article *ngFor="let p of planes">
+        <h2>{{ p.nombre }}</h2>
+        <p>{{ p.descripcion || 'Herramientas para organizar el control de acceso y la operación de tu comunidad.' }}</p>
+        <strong>{{ precio(p.precio_mensual) }}<small *ngIf="p.precio_mensual !== null"> / mes</small></strong>
+        <ul><li>{{ diasTrial }} días de prueba inicial</li><li>Administración centralizada</li><li>Control de acceso por perfiles</li></ul>
+        <a routerLink="/registro">Registrar mi condominio</a>
+      </article>
+      <p *ngIf="!planes.length">No hay planes publicados por el momento. Contáctanos para conocer disponibilidad.</p>
+    </section>
+
+    <footer><a routerLink="/home">Volver al inicio de sesión</a></footer>
+  </main>
+</ion-content>

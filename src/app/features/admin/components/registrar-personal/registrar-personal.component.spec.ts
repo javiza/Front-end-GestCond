@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { RegistrarPersonalComponent } from './registrar-personal.component';
@@ -11,7 +12,7 @@ describe('RegistrarPersonalComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
 imports: [RegistrarPersonalComponent],
     }).compileComponents();
 

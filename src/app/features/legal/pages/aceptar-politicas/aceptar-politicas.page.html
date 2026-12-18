@@ -1,0 +1,46 @@
+<ion-content fullscreen="true" class="aceptar-content">
+  <main class="tarjeta">
+    <img src="assets/img/logo1.png" alt="{{ sistema }}" class="logo" />
+
+    <h1>Antes de continuar</h1>
+    <p class="intro" *ngIf="nombre">Hola, {{ nombre }}.</p>
+    <p class="intro">
+      Para usar {{ sistema }} necesitamos que leas y aceptes los términos de uso y la política de
+      privacidad. Así cumplimos con la normativa chilena de protección de datos personales
+      (Ley N° 19.628 y, desde el 15 de octubre de 2027, Ley N° 21.719).
+    </p>
+
+    <ul class="docs">
+      <li>
+        <a routerLink="/terminos" target="_blank" rel="noopener">Términos de uso</a>
+        <span>Cómo se usa la plataforma, qué debes y qué no debes hacer según tu rol.</span>
+      </li>
+      <li>
+        <a routerLink="/privacidad" target="_blank" rel="noopener">Política de privacidad y tratamiento de datos personales</a>
+        <span>Qué datos tratamos, para qué, por cuánto tiempo y cuáles son tus derechos.</span>
+      </li>
+    </ul>
+
+    <p class="cargando" *ngIf="cargando">Comprobando…</p>
+
+    <ng-container *ngIf="!cargando && estado">
+      <label class="acepta">
+        <input type="checkbox" [checked]="acepto" (change)="acepto = $any($event.target).checked" />
+        <span>
+          He leído y acepto los términos de uso y la política de privacidad (versión
+          {{ estado.version_vigente }}, vigente desde el {{ fecha }}). Autorizo el tratamiento de mis datos
+          personales para el funcionamiento del servicio, conforme a esa política.
+        </span>
+      </label>
+
+      <button type="button" class="primario" [disabled]="!acepto || enviando" (click)="aceptar()">
+        {{ enviando ? 'Guardando…' : 'Aceptar y continuar' }}
+      </button>
+    </ng-container>
+
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+    <button type="button" class="reintentar" *ngIf="error && !estado" (click)="ngOnInit()">Reintentar</button>
+
+    <button type="button" class="salir" (click)="salir()">No acepto, cerrar sesión</button>
+  </main>
+</ion-content>

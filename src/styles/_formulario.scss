@@ -1,4 +1,4 @@
-// Patrón de formulario SENTRI.
+// Patrón de formulario REGISTERIA.
 // Referencia: «Registrar visita» de la sesión del guardia (registro-visitas.component.scss).
 // Aquí se aplica el mismo diseño a los formularios heredados (.formulario > form) sin reescribir cada plantilla:
 // título a la izquierda, campos en dos columnas (una en móvil), avisos a todo el ancho,
@@ -120,7 +120,7 @@
   .rv-acciones { justify-content: stretch; ion-button { flex: 1; } }
 }
 
-// Pestañas (segmentado) en el azul SENTRI
+// Pestañas (segmentado) en el azul REGISTERIA
 .sx-tabs {
   display: inline-flex;
   align-self: flex-start;
