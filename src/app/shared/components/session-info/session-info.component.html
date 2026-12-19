@@ -3,7 +3,16 @@
     <span class="condo-icon"><ion-icon name="business-outline"></ion-icon></span>
     <span class="session-text">
       <small>Condominio</small>
-      <strong>{{ condominio }}</strong>
+      <select
+        *ngIf="condominios.length > 1; else unico"
+        class="condo-select"
+        aria-label="Cambiar de condominio"
+        [disabled]="cambiando"
+        (change)="cambiarCondominio($any($event.target).value)"
+      >
+        <option *ngFor="let c of condominios" [value]="c.id" [selected]="c.id === condominioId">{{ c.nombre }}</option>
+      </select>
+      <ng-template #unico><strong>{{ condominio }}</strong></ng-template>
     </span>
   </div>
 

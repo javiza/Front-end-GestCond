@@ -18,6 +18,8 @@ export interface LoginResponse {
     rol: 'administrador' | 'guardia' | 'locatario' | 'super_admin';
     condominio_id?: number | null;
     condominio_nombre?: string | null;
+    /** Solo si la persona pertenece a más de un condominio. */
+    condominios?: { id: number; nombre: string }[];
   };
 }
 
@@ -108,6 +110,19 @@ export class AuthService {
   // Login: el servidor fija la cookie de sesión y devuelve los datos del usuario
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { email, password });
+  }
+
+  // Quien tiene casa en más de un condominio elige en cuál trabajar; el servidor emite una sesión nueva
+  cambiarCondominio(condominioId: number): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/cambiar-condominio`, { condominio_id: condominioId })
+      .pipe(
+        tap((res) => {
+          this.saveSession(res);
+          // el nombre de las unidades (casas/departamentos) es de cada condominio
+          localStorage.removeItem('sentri_tipo_unidad');
+        }),
+      );
   }
 
   // Registro de un nuevo condominio + su administrador (devuelve sesión iniciada)

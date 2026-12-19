@@ -7,7 +7,7 @@
     <section class="steps">
       <article *ngFor="let paso of pasos">
         <span class="number">{{ paso.numero }}</span>
-        <div><h2>{{ paso.titulo }}</h2><p>{{ paso.detalle }}</p></div>
+        <div><h2>{{ paso.titulo | unidad }}</h2><p>{{ paso.detalle | unidad }}</p></div>
         <button type="button" (click)="ir(paso.destino)">{{ paso.accion }}</button>
       </article>
     </section>

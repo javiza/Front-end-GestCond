@@ -60,7 +60,7 @@
           <button type="button" class="quick-tile" *ngIf="puedeVerIntegrantes" (click)="abrir('vehiculos')">
             <span class="tile-icon"><ion-icon name="car-outline"></ion-icon></span>
             <strong>Mis vehículos</strong>
-            <span class="tile-text">Registra, edita o elimina los vehículos de tu casa.</span>
+            <span class="tile-text">{{ 'Registra, edita o elimina los vehículos de tu casa.' | unidad }}</span>
           </button>
 
           <button type="button" class="quick-tile" (click)="abrirComunidad()">

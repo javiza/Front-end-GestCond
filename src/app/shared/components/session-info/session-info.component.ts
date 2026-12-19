@@ -30,6 +30,9 @@ export class SessionInfoComponent implements OnInit, OnDestroy {
   nombre = '';
   rol = '';
   iniciales = '';
+  condominioId: number | null = null;
+  condominios: { id: number; nombre: string }[] = [];
+  cambiando = false;
 
   constructor(private auth: AuthService) {
     addIcons({ businessOutline });
@@ -52,9 +55,25 @@ export class SessionInfoComponent implements OnInit, OnDestroy {
     this.suscripcion?.unsubscribe();
   }
 
+  /** Personas con casa en varios condominios: cambia de condominio y recarga con sus datos. */
+  cambiarCondominio(valor: string): void {
+    const id = Number(valor);
+    if (!id || id === this.condominioId || this.cambiando) return;
+    this.cambiando = true;
+    this.auth.cambiarCondominio(id).subscribe({
+      next: () => window.location.reload(),
+      error: () => {
+        this.cambiando = false;
+        this.cargar(); // vuelve a mostrar el condominio actual
+      },
+    });
+  }
+
   private cargar(): void {
     const user = this.auth.getUser();
     this.condominio = user?.condominio_nombre || '';
+    this.condominioId = user?.condominio_id ?? null;
+    this.condominios = user?.condominios ?? [];
     this.nombre = user?.nombre || '';
     this.rol = ROLES[user?.rol] || '';
     this.iniciales = this.nombre
