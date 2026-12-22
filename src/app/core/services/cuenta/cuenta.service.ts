@@ -94,7 +94,29 @@ export class CuentaService {
     });
   }
 
-  /** Baja de la cuenta y del condominio (solo administrador). */
+  /** Solicitud pública externa de eliminación de una cuenta individual; no afecta al condominio. */
+  solicitarEliminacionPublica(datos: {
+    nombre: string;
+    email: string;
+    tipo_cuenta: 'residente' | 'guardia' | 'administrador' | 'otro';
+    condominio?: string;
+    detalle?: string;
+  }): Observable<{ ok: boolean; solicitud_id: number; mensaje: string }> {
+    return this.http.post<{ ok: boolean; solicitud_id: number; mensaje: string }>(
+      `${this.api}/cuenta/solicitud-eliminacion`, datos,
+    );
+  }
+
+  /** Verifica el código enviado al correo y procesa la eliminación individual de la cuenta. */
+  verificarEliminacionPublica(solicitud_id: number, email: string, codigo: string): Observable<{
+    ok: boolean; solicitud_id: number; estado: string; mensaje: string; evidencia?: unknown;
+  }> {
+    return this.http.post<any>(`${this.api}/cuenta/solicitud-eliminacion/verificar`, {
+      solicitud_id, email, codigo,
+    });
+  }
+
+  /** Baja del condominio completo (solo administrador). */
   eliminarCuenta(password: string, confirmacion: string): Observable<{ ok: boolean; borrado_definitivo_en: string; dias_de_gracia: number }> {
     return this.http.post<{ ok: boolean; borrado_definitivo_en: string; dias_de_gracia: number }>(
       `${this.api}/cuenta/eliminar`,

@@ -1,0 +1,56 @@
+<ion-content fullscreen="true" class="eliminar-content">
+  <main class="solicitud">
+    <a class="volver" routerLink="/home">← Volver al inicio</a>
+    <p class="marca">{{ sistema }}</p>
+    <h1>Solicitar eliminación de mi cuenta</h1>
+    <p>Este formulario permite iniciar la eliminación de una cuenta personal de REGISTERIA, incluso si ya no puedes entrar a la aplicación. <strong>No solicita la baja del condominio</strong> ni elimina las cuentas de otras personas.</p>
+
+    <div *ngIf="solicitudId && !verificada" class="resultado" role="status">
+      <h2>Verifica tu correo</h2>
+      <p>{{ resultado }} Número de solicitud: <strong>#{{ solicitudId }}</strong>.</p>
+      <form (ngSubmit)="verificar()" #codigoForm="ngForm">
+        <label>Código de 6 dígitos enviado a tu correo
+          <input name="codigo" [(ngModel)]="codigo" required minlength="6" maxlength="6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" />
+        </label>
+        <p class="nota">El código vence en 20 minutos. Si eres el único administrador activo de algún condominio, primero tendrás que transferir esa función.</p>
+        <div *ngIf="error" class="error" role="alert">{{ error }}</div>
+        <button class="solicitar" type="submit" [disabled]="codigoForm.invalid || verificando">{{ verificando ? 'Verificando…' : 'Verificar y eliminar mi cuenta' }}</button>
+      </form>
+    </div>
+
+    <div *ngIf="solicitudId && verificada" class="resultado" role="status">
+      <h2>Proceso completado</h2>
+      <p>{{ resultado }}</p>
+      <p>Solicitud <strong>#{{ solicitudId }}</strong>. Recibirás una confirmación en tu correo.</p>
+    </div>
+
+    <form *ngIf="!solicitudId" (ngSubmit)="enviar()" #form="ngForm">
+      <label>Nombre completo
+        <input name="nombre" [(ngModel)]="datos.nombre" required minlength="2" maxlength="120" autocomplete="name" />
+      </label>
+      <label>Correo asociado a tu cuenta
+        <input name="email" [(ngModel)]="datos.email" required email maxlength="100" type="email" autocomplete="email" />
+      </label>
+      <label>Tipo de cuenta
+        <select name="tipo_cuenta" [(ngModel)]="datos.tipo_cuenta" required>
+          <option value="residente">Residente / locatario</option>
+          <option value="guardia">Guardia</option>
+          <option value="administrador">Administrador</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+      <label>Condominio (opcional)
+        <input name="condominio" [(ngModel)]="datos.condominio" maxlength="120" />
+      </label>
+      <label>Información adicional (opcional)
+        <textarea name="detalle" [(ngModel)]="datos.detalle" maxlength="1000" rows="3"></textarea>
+      </label>
+      <p class="nota">Te enviaremos un código al correo indicado para verificar que tienes acceso a él. No incluyas contraseñas ni códigos de acceso. Esta solicitud elimina tu cuenta personal, no da de baja los condominios.</p>
+      <div *ngIf="error" class="error" role="alert">{{ error }}</div>
+      <button class="solicitar" type="submit" [disabled]="form.invalid || enviando">{{ enviando ? 'Enviando…' : 'Enviar código de verificación' }}</button>
+    </form>
+
+    <p class="contacto">Si no puedes utilizar el formulario, escribe a <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> con el asunto «Solicitud de eliminación de cuenta REGISTERIA».</p>
+    <a routerLink="/privacidad">Consultar política de privacidad</a>
+  </main>
+</ion-content>

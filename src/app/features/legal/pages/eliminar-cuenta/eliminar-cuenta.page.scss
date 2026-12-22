@@ -1,0 +1,16 @@
+.eliminar-content { --background: #f3f5fa; }
+.solicitud { width: min(100% - 32px, 760px); margin: 36px auto; padding: clamp(22px, 5vw, 44px); background: #fff; border: 1px solid #e2e7f1; border-radius: 18px; color: #0f1a33; line-height: 1.65; }
+.volver { display: inline-block; margin-bottom: 28px; }
+.marca { margin: 0; color: #2457f5; font-size: .85rem; font-weight: 800; letter-spacing: .12em; }
+h1 { margin: 8px 0 18px; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
+li { margin: 10px 0; padding-left: 4px; }
+.solicitar { display: inline-flex; margin: 12px 0; padding: 13px 20px; border-radius: 10px; background: #2457f5; color: #fff; font-weight: 700; text-decoration: none; }
+.contacto { margin-top: 12px; }
+a { color: #2457f5; }
+
+label { display: block; margin: 16px 0; font-weight: 650; }
+input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #cbd3e1; border-radius: 9px; font: inherit; background: #fff; color: #0f1a33; }
+.nota { font-size: .9rem; color: #4d5a70; }
+.error { color: #a32020; margin: 12px 0; }
+.resultado { padding: 16px; margin: 16px 0; border: 1px solid #9bb8a5; border-radius: 10px; background: #f4faf6; }
+.solicitar:disabled { opacity: .55; cursor: not-allowed; }

@@ -18,16 +18,17 @@
     </p>
     <p>
       Para consultas o para ejercer tus derechos escribe a
-      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> o usa la sección
-      «Mi cuenta» de la aplicación.
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a>, usa la sección
+      «Mi cuenta» de la aplicación o visita <a routerLink="/eliminar-cuenta">Solicitud de eliminación de cuenta</a>.
     </p>
     <h2>2. Datos que tratamos</h2>
     <ul>
-      <li><strong>Cuenta y administrador:</strong> nombre, RUT, correo electrónico y contraseña (almacenada de forma cifrada).</li>
+      <li><strong>Cuenta y administrador:</strong> nombre, RUT, correo electrónico y contraseña (se almacena un hash irreversible, no la contraseña en texto).</li>
       <li><strong>Condominio:</strong> nombre, RUT, correo de contacto y dirección.</li>
       <li><strong>Personas del condominio:</strong> residentes, familiares, guardias, personal y empresas: nombre, RUT, teléfono, correo y la vivienda o cargo asociado.</li>
       <li><strong>Vehículos:</strong> patente y datos del vehículo asociados a un residente o familiar.</li>
-      <li><strong>Operación:</strong> registros de visitas e ingresos, turnos, rondas, códigos QR de autorización y notificaciones.</li>
+      <li><strong>Operación:</strong> registros de visitas e ingresos, turnos, rondas, códigos QR de autorización, notificaciones y, cuando la función está habilitada y el guardia decide compartirla, ubicación GPS temporal.</li>
+      <li><strong>Solicitudes y soporte:</strong> datos de contacto y antecedentes que entregues al ejercer derechos o solicitar la eliminación de tu cuenta.</li>
     </ul>
 
     <h2>3. Finalidades</h2>
@@ -51,9 +52,7 @@
       compromete a usarlos solo para la gestión y seguridad del condominio.
     </p>
     <p>
-      <strong>Visitas y proveedores:</strong> al ingresar al condominio, su nombre, RUT, patente y
-      hora de ingreso se registran en portería con fines de seguridad y control de acceso. La
-      administración debe informarlo en la entrada del condominio.
+      <strong>Visitas y proveedores:</strong> se puede registrar un nombre, la hora de ingreso y salida, y datos de autorización o del vehículo cuando corresponda. El RUT es opcional y solo debe solicitarse cuando la administración haya definido y comunicado una justificación para ello. REGISTERIA no requiere fotografías de visitantes para el registro ordinario de acceso. La administración debe informar el tratamiento antes de recopilar los datos.
     </p>
     <p>
       <strong>Ubicación de guardias:</strong> la posición GPS solo se envía cuando el guardia
@@ -72,22 +71,15 @@
     </p>
     <h2>6. Conservación</h2>
     <p>
-      Los datos se conservan mientras la cuenta del condominio esté activa. Los registros de ingreso, las autorizaciones QR y las solicitudes de acceso con datos de visitas se eliminan o anonimizan a los 12 meses; las sesiones (IP y navegador) a los 6 meses; los mensajes de correo/WhatsApp y las notificaciones internas a los 12 meses. Las cuentas desactivadas se anonimizan
-      a los 24 meses. Si el administrador elimina la cuenta, se cancela la suscripción de inmediato y, pasados 30 días, se borran definitivamente los datos del condominio (se conservan solo los comprobantes de cobro por obligación tributaria). Los respaldos cifrados se eliminan automáticamente: los diarios a los 30
-      días y los mensuales a los 12 meses, por lo que una supresión llega a ellos al vencer ese
-      plazo. Podemos conservar por más tiempo solo lo necesario para cumplir obligaciones legales
-      (por ejemplo, tributarias) o defendernos de reclamaciones.
+      Los datos se conservan mientras sean necesarios para prestar el servicio y cumplir las finalidades informadas. Como plazos operativos configurados, los registros de ingreso se purgan a los 12 meses; las autorizaciones QR vencidas se anonimizan a los 12 meses; las solicitudes de acceso se anonimizan a los 12 meses; las sesiones con IP y navegador se purgan a los 6 meses; y los mensajes de comunicaciones y notificaciones internas se purgan a los 12 meses. Las cuentas desactivadas se anonimizan a los 24 meses. Las solicitudes externas de eliminación cerradas o pendientes de transferencia se conservan hasta 12 meses desde su recepción; las solicitudes no verificadas se eliminan a los 30 días y los códigos de verificación vencen a los 20 minutos y se purgan. Cuando el administrador solicita la baja del condominio, la suscripción se cancela y el borrado de los datos operativos se programa, por regla general, para 30 días después; se pueden conservar comprobantes de pago y antecedentes estrictamente necesarios por obligaciones legales o defensa de reclamaciones. Los respaldos tienen ciclos de vida propios y una supresión puede reflejarse en ellos al vencer esos ciclos. Los plazos efectivos pueden variar si existe una obligación legal, una reclamación pendiente o una necesidad de seguridad debidamente justificada.
     </p>
     <h2>7. Tus derechos</h2>
     <p>
       Puedes solicitar el <strong>acceso</strong>, la <strong>rectificación</strong>, la
       <strong>supresión</strong>, la <strong>oposición</strong>, la <strong>portabilidad</strong> y
       el <strong>bloqueo temporal</strong> de tus datos, y retirar tu consentimiento. Puedes
-      descargar una copia de tus datos y enviar solicitudes desde «Mi cuenta», o escribir a
-      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> indicando tu nombre y RUT. Si
-      tus datos los registró la administración de tu condominio, la administración la recibe en REGISTERIA (te avisa por la propia aplicación) y debe responderla. Si eres visita o proveedor y no tienes cuenta, pídelo en la portería o a la administración del condominio: ellos registran tu solicitud. Se responde en un máximo de 30 días corridos, prorrogables una sola vez por otros 30 con motivo; si se rechaza, se te explica el fundamento. Si no estás
-      conforme, podrás reclamar ante la Agencia de Protección de Datos Personales cuando esté en
-      funciones.
+      descargar una copia de tus datos y enviar solicitudes desde «Mi cuenta», escribir a
+      <a [href]="'mailto:' + soporteEmail">{{ soporteEmail }}</a> o utilizar el <a routerLink="/eliminar-cuenta">formulario público de eliminación de cuenta</a>. Para eliminar una cuenta se envía un código de seis dígitos al correo asociado, válido por 20 minutos y con un máximo de cinco intentos. La eliminación individual no da de baja ningún condominio ni elimina las cuentas de otras personas. Si la misma cuenta está vinculada a varios condominios, se elimina esa cuenta global y se desactivan sus membresías en todos ellos; los condominios y las cuentas de los demás usuarios permanecen activos. Si la persona es la única administradora activa de algún condominio, la solicitud queda pendiente hasta que se designe otro administrador. Los datos personales de la cuenta y sus fichas se eliminan o anonimizan; se revocan sesiones, se eliminan credenciales de recuperación y ubicaciones GPS asociadas, y se desvinculan los identificadores directos de los registros operativos. Se eliminan los vehículos asociados a la ficha del titular y las ubicaciones GPS del guardia; se revocan los tickets de activación. Se puede conservar evidencia mínima y anonimizada de operaciones, aceptación de políticas, pagos o reclamaciones cuando exista una razón legal o de seguridad. Los datos que la administración del condominio deba conservar por sus propias finalidades se tramitan también con ella, que actúa como responsable de esos tratamientos. Las solicitudes se atenderán dentro de los plazos legales aplicables y, si corresponde, se informará el fundamento de una conservación o rechazo. Si no estás conforme, podrás recurrir a las vías que establezca la legislación vigente.
     </p>
     <h2>8. Seguridad</h2>
     <p>

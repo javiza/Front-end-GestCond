@@ -3,13 +3,14 @@ import { IonApp, IonRouterOutlet, AlertController, ToastController } from '@ioni
 import { AlertController as AlertControllerModulo, ToastController as ToastControllerModulo } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { AuthService } from './core/services/auth/auth.service';
+import { AyudaComponent } from './shared/components/ayuda/ayuda.component';
 import { TerminologiaService } from './core/services/terminologia/terminologia.service';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet],
+  imports: [IonApp, IonRouterOutlet, AyudaComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AppComponent implements OnDestroy {

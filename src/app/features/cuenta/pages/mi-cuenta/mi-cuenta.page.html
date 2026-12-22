@@ -112,10 +112,16 @@
           </ul>
         </section>
 
+        <section class="content-card sx-form">
+          <h2>Eliminar mi cuenta</h2>
+          <p>Si quieres eliminar únicamente tu cuenta personal y los datos asociados, puedes iniciar una solicitud aunque no seas administrador del condominio.</p>
+          <a routerLink="/eliminar-cuenta">Solicitar eliminación de mi cuenta</a>
+        </section>
+
         <section class="content-card sx-form" *ngIf="esAdministrador">
-          <h2>Eliminar mi cuenta y el condominio</h2>
+          <h2>Dar de baja el condominio</h2>
           <p>
-            Si no quedaste conforme, puedes dar de baja el servicio. Al confirmar: <strong>se cancela la suscripción
+            Solo como administrador puedes solicitar la baja completa del condominio. Esto es distinto de eliminar tu cuenta personal. Al confirmar: <strong>se cancela la suscripción
             y no se te cobrará más</strong>, se elimina tu tarjeta en Flow, y nadie del condominio podrá ingresar.
             Pasados 30 días se <strong>borran definitivamente</strong> los datos del condominio (residentes, guardias,
             visitas, registros). Solo se conservan los comprobantes de cobro que la ley tributaria exige.
@@ -132,7 +138,7 @@
           <button type="button" class="sx-btn" style="background:#c0392b;color:#fff"
                   [disabled]="dandoDeBaja || !baja.password || baja.confirmacion !== 'ELIMINAR'"
                   (click)="eliminarCuenta()">
-            {{ dandoDeBaja ? 'Eliminando…' : 'Eliminar mi cuenta y el condominio' }}
+            {{ dandoDeBaja ? 'Procesando…' : 'Dar de baja el condominio' }}
           </button>
         </section>
       </ng-container>

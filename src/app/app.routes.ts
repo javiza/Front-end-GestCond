@@ -22,6 +22,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/pages/privacidad/privacidad.page').then((m) => m.PrivacidadPage),
   },
 
+  // Solicitud externa de eliminación de cuenta (pública, sin sesión).
+  {
+    path: 'eliminar-cuenta',
+    loadComponent: () => import('./features/legal/pages/eliminar-cuenta/eliminar-cuenta.page').then((m) => m.EliminarCuentaPage),
+  },
+
   // Términos de uso (público)
   {
     path: 'terminos',

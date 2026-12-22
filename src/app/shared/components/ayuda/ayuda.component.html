@@ -1,0 +1,87 @@
+<!-- Botón flotante: disponible en todas las pantallas -->
+<button
+  *ngIf="visible && !tourActivo"
+  type="button"
+  class="ayuda-fab"
+  (click)="alternarPanel()"
+  [attr.aria-expanded]="panelAbierto"
+  aria-label="Ayuda"
+  title="Ayuda"
+>
+  <span aria-hidden="true">?</span>
+</button>
+
+<!-- Panel de ayuda -->
+<div class="ayuda-fondo" *ngIf="panelAbierto" (click)="cerrarPanel()"></div>
+<aside class="ayuda-panel" *ngIf="panelAbierto" role="dialog" aria-modal="true" aria-labelledby="ayuda-titulo">
+  <header>
+    <div>
+      <h2 id="ayuda-titulo">Ayuda</h2>
+      <p>Cómo usar REGISTERIA · {{ rolEtiqueta }}</p>
+    </div>
+    <button type="button" class="cerrar" (click)="cerrarPanel()" aria-label="Cerrar ayuda">✕</button>
+  </header>
+
+  <div class="ayuda-cuerpo">
+    <button type="button" class="tutorial-btn" *ngIf="hayTutorial" (click)="verTutorial()">
+      <strong>▶ Ver tutorial guiado</strong>
+      <span>Un recorrido corto por las pantallas principales</span>
+    </button>
+
+    <input
+      type="search"
+      class="buscador"
+      [(ngModel)]="busqueda"
+      name="busquedaAyuda"
+      placeholder="Busca tu pregunta (ej: contraseña, QR, turno)"
+      aria-label="Buscar en la ayuda"
+      autocomplete="off"
+    />
+
+    <p class="vacio" *ngIf="!grupos.length">
+      No encontramos esa pregunta. Prueba con otra palabra o consulta a tu administrador.
+    </p>
+
+    <section *ngFor="let g of grupos" class="grupo">
+      <h3>{{ g.categoria }}</h3>
+      <details *ngFor="let p of g.preguntas" [open]="!!busqueda.trim() && grupos.length === 1 && g.preguntas.length === 1">
+        <summary>{{ p.pregunta }}</summary>
+        <div class="resp">
+          <p>{{ p.respuesta }}</p>
+          <ol *ngIf="p.pasos?.length">
+            <li *ngFor="let s of p.pasos">{{ s }}</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+  </div>
+</aside>
+
+<!-- Tutorial guiado -->
+<div class="tour" *ngIf="tourActivo && paso" role="dialog" aria-modal="true" aria-label="Tutorial guiado">
+  <div class="tour-bloqueo"></div>
+  <div
+    *ngIf="foco"
+    class="tour-foco"
+    [style.top.px]="foco.top"
+    [style.left.px]="foco.left"
+    [style.width.px]="foco.width"
+    [style.height.px]="foco.height"
+  ></div>
+  <div *ngIf="!foco" class="tour-velo"></div>
+
+  <div #tarjeta class="tour-tarjeta" [class.centrada]="!foco" [ngStyle]="tarjetaEstilo">
+    <p class="contador">Paso {{ indice + 1 }} de {{ pasos.length }}</p>
+    <h3>{{ paso.titulo }}</h3>
+    <p class="texto">{{ paso.texto }}</p>
+    <div class="puntos" aria-hidden="true">
+      <span *ngFor="let _ of pasos; let i = index" [class.act]="i === indice"></span>
+    </div>
+    <div class="acciones">
+      <button type="button" class="omitir" (click)="omitir()">Omitir</button>
+      <span class="espacio"></span>
+      <button type="button" class="sec" *ngIf="indice > 0" (click)="anterior()">Atrás</button>
+      <button type="button" class="pri" (click)="siguiente()">{{ esUltimo ? 'Finalizar' : 'Siguiente' }}</button>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,8 @@
 .home-content { --background: var(--sentri-paper); }
 
 .branding-panel, .login-panel { min-width: 0; }
+// El formulario debe poder achicarse en teléfonos angostos, aunque sus campos pidan más ancho.
+.login-panel > * { flex: 1; min-width: 0; }
 
 .main-layout {
   min-height: 100%;

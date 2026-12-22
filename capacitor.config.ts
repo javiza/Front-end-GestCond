@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'cl.sentri.app',
+  appId: 'cl.registeria.app',
   appName: 'REGISTERIA',
   webDir: 'www',
   server: {
