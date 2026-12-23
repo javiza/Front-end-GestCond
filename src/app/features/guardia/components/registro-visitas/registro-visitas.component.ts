@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -621,9 +622,7 @@ export class RegistroVisitasComponent implements OnInit {
       console.error('Error al registrar ingreso:', err);
       const detalle = err?.error?.message;
       const texto = Array.isArray(detalle) ? detalle.join(' ') : detalle;
-      this.mensaje = texto
-        ? `Error al registrar el ingreso: ${texto}`
-        : 'Error al registrar el ingreso.';
+      this.mensaje = this.mensajeFallo(err);
       // 403 por contingencia: el guardia puede registrar con la autorización verbal/telefónica del responsable
       this.exigeAutorizacion =
         err?.status === 403 && /exige solicitar autorizaci/i.test(texto ?? '');
@@ -633,6 +632,14 @@ export class RegistroVisitasComponent implements OnInit {
   });
 }
 
+
+  /** Sin respuesta del servidor no se sabe si el ingreso alcanzó a guardarse. */
+  private mensajeFallo(err: any): string {
+    if (err?.status === 0) {
+      return 'Sin conexión: no se pudo confirmar el ingreso. Los datos siguen en el formulario. Al volver la señal, revisa la lista de visitas antes de reintentar.';
+    }
+    return mensajeError(err, 'Error al registrar el ingreso.');
+  }
 
   /** Registra el ingreso con la autorización del responsable (interruptor "Autorizado"). */
   private registrarConAutorizacion() {
@@ -671,11 +678,7 @@ export class RegistroVisitasComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al registrar con autorización:', err);
-        const detalle = err?.error?.message;
-        const texto = Array.isArray(detalle) ? detalle.join(' ') : detalle;
-        this.mensaje = texto
-          ? `Error al registrar el ingreso: ${texto}`
-          : 'Error al registrar el ingreso.';
+        this.mensaje = this.mensajeFallo(err);
         this.cargando = false;
       },
     });

@@ -115,6 +115,7 @@ this.rondaActiva = data.find(r =>
       },
       error: (err) => {
         this.mensaje = mensajeError(err, 'Error al finalizar la ronda.');
+        this.cargando = false;
       },
       complete: () => (this.cargando = false),
     });

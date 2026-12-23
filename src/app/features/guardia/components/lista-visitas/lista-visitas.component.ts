@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs';
 import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -169,7 +170,7 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
   cargarVisitas() {
     this.cargando = true;
     // El guardia trabaja con lo reciente; el administrador sigue viendo todo el historial.
-    this.registroService.obtenerRegistros(this.esGuardia ? 500 : undefined).subscribe({
+    this.registroService.obtenerRegistros(this.esGuardia ? 500 : undefined).pipe(finalize(() => (this.cargando = false))).subscribe({
       next: (res) => {
         this.visitas = res;
         this.reindexar();
@@ -178,7 +179,6 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
         if (this.detalle) this.detalle = this.visitas.find((v) => v.id === this.detalle.id) ?? this.detalle;
       },
       error: (err) => this.alertas.errorCarga('No se pudieron cargar las visitas', err),
-      complete: () => (this.cargando = false),
     });
   }
 

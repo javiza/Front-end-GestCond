@@ -4,13 +4,14 @@ import { AlertController as AlertControllerModulo, ToastController as ToastContr
 import { Subscription } from 'rxjs';
 import { AuthService } from './core/services/auth/auth.service';
 import { AyudaComponent } from './shared/components/ayuda/ayuda.component';
+import { AvisoConexionComponent } from './shared/components/aviso-conexion/aviso-conexion.component';
 import { TerminologiaService } from './core/services/terminologia/terminologia.service';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, AyudaComponent],
+  imports: [IonApp, IonRouterOutlet, AyudaComponent, AvisoConexionComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AppComponent implements OnDestroy {
