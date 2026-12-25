@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,7 +25,7 @@ import { IngresosDiariosChartComponent } from './charts/ingresos-diarios-chart/i
 @Component({
   selector: 'app-analytics-dashboard',
   standalone: true,
-  imports: [
+  imports: [UnidadPipe, 
     CommonModule,
     FormsModule,
     IonContent,

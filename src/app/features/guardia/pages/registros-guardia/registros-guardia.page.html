@@ -51,7 +51,7 @@
               <button class="menu-button" [class.activo]="seccionActiva === 'listarVisitas'"
                 (click)="mostrarSeccion('listarVisitas'); sidebarOpen=false">
                 <span><ion-icon name="list-outline"></ion-icon>Lista de visitas</span>
-                <span class="aviso-hoy" *ngIf="alertasDelivery$ | async as n" [attr.aria-label]="n + ' deliveries con más de 20 minutos'">{{ n }}</span>
+                <span class="aviso-hoy" *ngIf="alertasDelivery$ | async as n" [attr.aria-label]="n + (esEmpresa ? ' encomiendas' : ' deliveries') + ' con más de 20 minutos'">{{ n }}</span>
               </button>
             </div>
           </nav>
@@ -190,7 +190,7 @@
               <app-visitas-esperadas class="panel-esperadas"></app-visitas-esperadas>
             </div>
 
-            <div class="mt-6">
+            <div class="mt-6" *ngIf="!esEmpresa">
               <app-lector-qr></app-lector-qr>
             </div>
             </ng-container>
@@ -216,13 +216,6 @@
             class="content-card"
           >
             <app-turnos-guardias></app-turnos-guardias>
-          </div>
-
-          <!-- SERVICIOS DE LA COMUNIDAD -->
-          <div class="menu-group">
-            <button class="menu-button" (click)="abrirComunidad(); sidebarOpen=false">
-              <span><ion-icon name="notifications-outline"></ion-icon>Servicios de comunidad</span>
-            </button>
           </div>
 
           <!-- OBSERVACIONES DE LA GUARDIA -->
@@ -287,7 +280,7 @@
               <button type="button" class="quick-tile" (click)="mostrarSeccion('listarVisitas')">
                 <span class="tile-icon"><ion-icon name="clipboard-outline"></ion-icon></span>
                 <strong>Lista de visitas</strong>
-                <span class="tile-text">Revisa los ingresos y alertas de delivery.</span>
+                <span class="tile-text">{{ esEmpresa ? 'Revisa los ingresos y alertas de encomienda.' : 'Revisa los ingresos y alertas de delivery.' }}</span>
               </button>
               <button type="button" class="quick-tile" (click)="mostrarSeccion('observacionesTurno')">
                 <span class="tile-icon"><ion-icon name="create-outline"></ion-icon></span>

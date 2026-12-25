@@ -9,7 +9,7 @@ import { Component, NgZone, OnDestroy } from '@angular/core';
       @if (estado === 'sin') {
         <div class="franja sin">Sin conexión. Los cambios no se guardarán hasta que vuelva la señal.</div>
       } @else if (estado === 'volvio') {
-        <div class="franja volvio">Conexión recuperada. Actualiza la pantalla para ver datos al día.</div>
+        <div class="franja volvio">Conexión recuperada.</div>
       }
     </div>
   `,

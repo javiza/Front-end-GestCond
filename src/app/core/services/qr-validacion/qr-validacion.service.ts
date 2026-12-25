@@ -44,6 +44,17 @@ export interface VisitaEsperada {
   llegada_hasta: string | null;
   total_personas: number;
   estado_horario: 'sin_horario' | 'antes' | 'dentro' | 'despues';
+  /** Anotada por el guardia tras un aviso telefónico. */
+  telefonica?: boolean;
+}
+
+export interface VisitaTelefonica {
+  nombre_visita: string;
+  coordinado_con: string;
+  lugar_destino: string;
+  llegada_desde: string;
+  rut?: string;
+  patente?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -58,8 +69,20 @@ export class QrValidacionService {
   }
 
   /** Paso 2: el guardia confirma; recién aquí el código se usa y se registra el ingreso. */
-  validarQR(codigo: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/validar`, { codigo_qr: codigo });
+  validarQR(codigo: string, clave: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/validar`, { codigo_qr: codigo, clave_envio: clave });
+  }
+
+  anotarTelefonica(visita: VisitaTelefonica): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/telefonica`, visita);
+  }
+
+  confirmarLlegada(id: number, clave: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/${id}/llegada`, { clave_envio: clave });
+  }
+
+  quitarTelefonica(id: number): Observable<unknown> {
+    return this.http.delete(`${this.apiUrl}/telefonica/${id}`);
   }
 
   programadasHoy(): Observable<VisitaEsperada[]> {

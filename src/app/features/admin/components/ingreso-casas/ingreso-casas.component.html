@@ -4,12 +4,13 @@
     <h3 class="text-xl font-semibold text-center w-full block">
       {{ 'Registro de Casas' | unidad }}
     </h3>
-    <p class="form-intro">Completa los datos de la propiedad. Todo se puede editar antes de registrar.</p>
+    <p class="form-intro">{{ 'Completa los datos de la casa. Todo se puede editar antes de registrar.' | unidad }}</p>
 
     <form (ngSubmit)="ingresarCasa()" class="flex flex-col gap-3">
       <ion-item>
-        <ion-label position="stacked">{{ 'Dirección de la casa' | unidad }}</ion-label>
         <ion-input
+          label="{{ 'Dirección de la casa' | unidad }}"
+          labelPlacement="stacked"
           [(ngModel)]="direccion"
           name="direccion"
           [placeholder]="'Los Lirios 123' | unidad"
@@ -25,11 +26,11 @@
   </div>
 
   <!-- CARGA MASIVA DESDE EXCEL -->
-  <div class="w-full max-w-4xl rounded-lg p-5 bg-gray-50">
+  <div class="w-full max-w-4xl rounded-lg p-5 bg-gray-50" *ngIf="!esEmpresa">
     <h3 class="text-lg font-semibold mb-1">Carga masiva desde Excel</h3>
     <p class="text-sm text-gray-600 mb-4">
       {{ 'Sube un Excel con una fila por casa y estas columnas:' | unidad }} <strong>nombre_dueno, rut, email, telefono, direccion_casa</strong> {{ '(ej. Los Lirios 123)' | unidad }} y <strong>vehiculos_registrados</strong> (patentes separadas por coma).
-      {{ 'Todas las personas del archivo se registran como' | unidad }} <strong>dueño</strong> {{ 'de la casa y quedan' | unidad }}
+      {{ 'Todas las personas del archivo se registran como' | unidad }} <strong>{{ 'dueño' | unidad }}</strong> {{ 'de la casa y quedan' | unidad }}
       con acceso de <strong>locatario</strong>. Cada una recibe una contraseña temporal que se
       muestra una sola vez al terminar.
     </p>
@@ -121,7 +122,7 @@
     <app-lista-admin
     id="tablaCasas"
     [titulo]="'Lista de Casas' | unidad"
-    placeholder="Buscar dirección o residente"
+    [placeholder]="'Buscar casa o residente' | unidad"
     [texto]="busqueda"
     [resultados]="casasFiltradas.length"
     [total]="casas.length"
@@ -140,7 +141,7 @@
     <table class="tabla-lista min-w-full text-sm">        <thead>
           <tr>
             <th class="py-2 px-3">{{ 'Dirección casa' | unidad }}</th>
-            <th class="py-2 px-3">Dueño</th>
+            <th class="py-2 px-3">{{ 'Dueño' | unidad }}</th>
             <th class="py-2 px-3">RUT</th>
             <th class="py-2 px-3">Email</th>
             <th class="py-2 px-3">Teléfono</th>

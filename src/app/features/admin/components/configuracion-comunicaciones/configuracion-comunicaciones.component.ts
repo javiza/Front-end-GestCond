@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -55,7 +56,7 @@ interface FormWhatsApp {
 @Component({
   selector: 'app-configuracion-comunicaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [UnidadPipe, CommonModule, FormsModule],
   templateUrl: './configuracion-comunicaciones.component.html',
   styleUrls: ['./configuracion-comunicaciones.component.scss'],
 })

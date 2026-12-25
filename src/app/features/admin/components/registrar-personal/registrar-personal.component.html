@@ -7,23 +7,27 @@
 
     <form (ngSubmit)="ingresarPersonal()" class="flex flex-col gap-3">
       <ion-item>
-        <ion-label position="stacked">Nombre</ion-label>
-        <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
+        <ion-input
+          label="Nombre"
+          labelPlacement="stacked" [(ngModel)]="nombre" name="nombre" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">RUT</ion-label>
-        <ion-input [(ngModel)]="rut" name="rut" (ionInput)="onRutInput($event)" required></ion-input>
+        <ion-input
+          label="RUT"
+          labelPlacement="stacked" [(ngModel)]="rut" name="rut" (ionInput)="onRutInput($event)" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Cargo</ion-label>
-        <ion-input [(ngModel)]="cargo" name="cargo" required></ion-input>
+        <ion-input
+          label="Cargo"
+          labelPlacement="stacked" [(ngModel)]="cargo" name="cargo" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Teléfono WhatsApp (para avisarle sus trabajos)</ion-label>
-        <ion-input [(ngModel)]="telefono" name="telefono" type="tel" placeholder="+56912345678"></ion-input>
+        <ion-input
+          label="Teléfono WhatsApp (para avisarle sus trabajos)"
+          labelPlacement="stacked" [(ngModel)]="telefono" name="telefono" type="tel" placeholder="+56912345678"></ion-input>
       </ion-item>
 
     <ion-item>

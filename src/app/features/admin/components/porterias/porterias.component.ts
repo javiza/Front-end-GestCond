@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-porterias',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonicModule],
   styles: [`
     .nota { font-size: 12.5px; color: var(--sentri-muted); margin: 6px 2px 0; }
     .opcional { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--sentri-muted); }
@@ -72,7 +73,7 @@ import {
     <section class="rv">
       <header class="rv-head">
         <h3>Porterías</h3>
-        <p>Opcional. Si el condominio tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.</p>
+        <p>{{ 'Opcional. Si el condominio tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.' | unidad }}</p>
       </header>
 
       <form (ngSubmit)="agregar()" class="rv-form">
@@ -177,7 +178,7 @@ import {
                 </div>
                 <div class="leyenda">
                   <span><em class="c-visita"></em>Visitas {{ x.visitas }}</span>
-                  <span><em class="c-delivery"></em>Delivery {{ x.deliveries }}</span>
+                  <span><em class="c-delivery"></em>{{ 'Delivery' | unidad }} {{ x.deliveries }}</span>
                   <span><em class="c-trabajador"></em>Trabajadores {{ x.trabajadores }}</span>
                 </div>
                 <div class="horas" aria-hidden="true">

@@ -7,6 +7,9 @@ import { ReportesService } from 'src/app/core/services/reportes/reportes.service
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 import { ToastController } from '@ionic/angular';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
+
+const terminos = { t: (x: string) => x, tipo: () => 'condominio' };
 
 describe('ListaVisitasComponent', () => {
   let component: ListaVisitasComponent;
@@ -16,6 +19,7 @@ describe('ListaVisitasComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ListaVisitasComponent],
       providers: [
+        { provide: TerminologiaService, useValue: terminos },
         {
           provide: RegistroVisitasService,
           useValue: {
@@ -27,7 +31,8 @@ describe('ListaVisitasComponent', () => {
           provide: SocketService,
           useValue: {
             onRegistroActualizado: () => {},
-            offRegistroActualizado: () => {}
+            offRegistroActualizado: () => {},
+            reconectado$: of()
           }
         },
         { provide: ReportesService, useValue: {} },
@@ -63,14 +68,15 @@ describe('ListaVisitasComponent', () => {
 
 /** Filtro por día: el día elegido es local, no UTC. */
 describe('ListaVisitasComponent · filtro por día', () => {
-  const crear = () => new ListaVisitasComponent(
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any
-  );
+  // el componente usa inject(): hay que crearlo dentro de un contexto de inyección
+  const crear = () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: TerminologiaService, useValue: terminos }],
+    });
+    return TestBed.runInInjectionContext(() => new ListaVisitasComponent(
+      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+    ));
+  };
 
   it('una visita de las 22:30 locales aparece en su propio día y no en el siguiente', () => {
     const c = crear();

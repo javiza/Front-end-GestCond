@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { PUEDE_COMPRAR } from 'src/app/core/compras';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -44,6 +45,7 @@ import { CommonModule } from '@angular/common';
   ],
 })
 export class InicioSesionComponent implements OnInit {
+  readonly puedeComprar = inject(PUEDE_COMPRAR);
   email = '';
   password = '';
   loading = false;

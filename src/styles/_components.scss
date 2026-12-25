@@ -235,3 +235,10 @@ ion-textarea .native-textarea::placeholder,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Campos con etiqueta propia (label + labelPlacement="stacked"): aire entre etiqueta y valor. */
+ion-input.input-label-placement-stacked,
+ion-select.select-label-placement-stacked { min-height: 60px; }
+ion-input.input-label-placement-stacked .label-text-wrapper { color: var(--sentri-muted); margin-bottom: 4px; }
+ion-select.select-label-placement-stacked::part(text),
+ion-select.select-label-placement-stacked::part(placeholder) { margin-top: 4px; }

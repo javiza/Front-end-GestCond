@@ -1,11 +1,11 @@
 <section class="rv">
   <header class="rv-head">
     <h3>Sesiones de acceso</h3>
-    <p>Habilita, activa o desactiva la sesión de locatarios y guardias, y cambia sus contraseñas.</p>
+    <p>{{ esEmpresa ? 'Habilita, activa o desactiva la sesión de los guardias, y cambia sus contraseñas.' : 'Habilita, activa o desactiva la sesión de locatarios y guardias, y cambia sus contraseñas.' }}</p>
   </header>
 
   <!-- Locatarios / Guardias -->
-  <div class="sx-tabs" role="tablist">
+  <div class="sx-tabs" role="tablist" *ngIf="!esEmpresa">
     <button type="button" role="tab" [attr.aria-selected]="tipo === 'locatario'" [class.activo]="tipo === 'locatario'" (click)="cambiarTipo('locatario')">
       Locatarios
     </button>

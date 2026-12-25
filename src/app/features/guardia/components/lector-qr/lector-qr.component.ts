@@ -1,7 +1,10 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
+import { timeout } from 'rxjs';
+import { ClavesDeEnvio, ESPERA_REGISTRO_MS, sinRespuesta } from 'src/app/shared/utils/envio';
 import { addIcons } from 'ionicons';
 import { qrCodeOutline } from 'ionicons/icons';
 import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
@@ -15,12 +18,13 @@ import { VisitasEsperadasService } from '../visitas-esperadas/visitas-esperadas.
 @Component({
   selector: 'app-lector-qr',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, IonicModule],
   templateUrl: './lector-qr.component.html',
   styleUrls: ['./lector-qr.component.scss'],
 })
 export class LectorQrComponent implements OnDestroy {
   private codeReader = new BrowserMultiFormatReader();
+  private claves = new ClavesDeEnvio();
   private controls: IScannerControls | null = null;
 
   mensaje = 'Presione el botón para iniciar el escáner.';
@@ -105,7 +109,7 @@ export class LectorQrComponent implements OnDestroy {
     const v = this.visita;
     this.confirmando = true;
     this.error = '';
-    this.qrService.validarQR(v.codigo_qr).subscribe({
+    this.qrService.validarQR(v.codigo_qr, this.claves.para(v.codigo_qr)).pipe(timeout(ESPERA_REGISTRO_MS)).subscribe({
       next: (res) => {
         this.confirmando = false;
         this.ingresado = {
@@ -118,9 +122,14 @@ export class LectorQrComponent implements OnDestroy {
       },
       error: (err) => {
         this.confirmando = false;
-        this.error = mensajeError(err, 'No se pudo registrar el ingreso.');
+        if (sinRespuesta(err)) {
+          // se mantiene la visita en pantalla: reintentar usa la misma clave
+          this.error = 'No se pudo confirmar por falta de señal. Vuelve a tocar Confirmar: no se duplicará.';
+          return;
+        }
         // el estado pudo cambiar (ya usado, fuera de horario): se vuelve a consultar
         this.consultar(v.codigo_qr);
+        this.error = mensajeError(err, 'No se pudo registrar el ingreso.');
       },
     });
   }

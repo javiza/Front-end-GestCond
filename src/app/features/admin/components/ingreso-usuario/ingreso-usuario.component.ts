@@ -1,9 +1,11 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { BuscadorListaComponent } from 'src/app/shared/components/buscador-lista/buscador-lista.component';
 import { rutValido } from 'src/app/shared/utils/rut';
 import { coincide } from 'src/app/shared/utils/busqueda';
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
@@ -37,7 +39,7 @@ import {
   templateUrl: './ingreso-usuario.component.html',
   styleUrls: ['./ingreso-usuario.component.scss'],
   standalone: true,
-  imports: [AceptacionDatosComponent, 
+  imports: [UnidadPipe, AceptacionDatosComponent, 
     BuscadorListaComponent,
     IonRow,
     IonCol,
@@ -73,6 +75,11 @@ export class IngresoUsuarioComponent implements OnInit {
   password = '';
   showPassword = false;
   guardando = false; // evita envíos dobles
+
+  private terminologia = inject(TerminologiaService);
+  get esEmpresa(): boolean {
+    return this.terminologia.tipo() === 'empresa';
+  }
 
   constructor(
     private usuariosService: UsuariosService,

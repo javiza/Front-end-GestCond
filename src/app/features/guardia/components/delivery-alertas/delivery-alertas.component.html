@@ -15,8 +15,8 @@
     </span>
 
     <span class="da-texto">
-      <strong>{{ etiqueta }}</strong>
-      <small>Más de {{ umbral }} min dentro del conjunto<ng-container *ngIf="criticos > 0"> · {{ criticos }} sobre {{ umbralCritico }} min</ng-container></small>
+      <strong>{{ etiqueta | unidad }}</strong>
+      <small>{{ 'Más de ' + umbral + ' min dentro del conjunto' | unidad }}<ng-container *ngIf="criticos > 0"> · {{ criticos }} sobre {{ umbralCritico }} min</ng-container></small>
     </span>
 
     <svg class="da-flecha" [class.girada]="abierto" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -26,13 +26,13 @@
   <div id="da-panel" class="da-panel" [class.abierto]="abierto" [attr.aria-hidden]="!abierto">
     <div class="da-panel-interior">
       <p class="da-vacio" *ngIf="alertas.length === 0">
-        No hay deliveries con más de {{ umbral }} minutos. Todo en orden.
+        {{ 'No hay deliveries con más de ' + umbral + ' minutos. Todo en orden.' | unidad }}
       </p>
 
       <ul class="da-lista" *ngIf="alertas.length > 0">
         <li class="da-item" *ngFor="let a of visibles; trackBy: trackPorId" [attr.data-gravedad]="gravedad(a)">
           <div class="da-item-info">
-            <b>{{ a.nombre || 'Delivery sin nombre' }}</b>
+            <b>{{ a.nombre || ('Delivery sin nombre' | unidad) }}</b>
             <span class="da-meta">
               <ng-container *ngIf="a.lugarDestino || a.lugar_destino as dest">Destino: {{ dest }} · </ng-container>
               <ng-container *ngIf="a.patente">{{ a.patente }} · </ng-container>

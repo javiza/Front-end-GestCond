@@ -1,20 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-
+import { describeServicio } from 'src/app/testing/peticiones';
 import { RegistroAdminService } from './registro-admin.service';
 
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
-describe('RegistroAdminService', () => {
-  let service: RegistroAdminService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()],
-});
-    service = TestBed.inject(RegistroAdminService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+describeServicio('RegistroAdminService', RegistroAdminService, [
+  ['todas las visitas', (s) => s.obtenerTodasLasVisitas(), 'GET', '/registro-ingresos-admin/todas'],
+]);

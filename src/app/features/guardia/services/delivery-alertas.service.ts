@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, map } from 'rxjs';
 import { RegistroVisitasService } from 'src/app/core/services/registro-visitas/registro-visitas.service';
 
 /** Minutos desde los que un delivery se considera demasiado largo (el backend usa el mismo valor). */
@@ -24,6 +24,7 @@ export class DeliveryAlertasService implements OnDestroy {
 
   private socketSub?: { unsubscribe: () => void };
   private iniciado = false;
+  private subReconexion?: Subscription;
 
   constructor(private visitas: RegistroVisitasService) {}
 
@@ -32,11 +33,13 @@ export class DeliveryAlertasService implements OnDestroy {
     this.iniciado = true;
     this.recargar();
     this.socketSub = this.visitas.onAlertaDelivery((r) => this.alRecibir(r));
+    this.subReconexion = this.visitas.reconectado$?.subscribe(() => this.recargar());
   }
 
   detener() {
     this.socketSub?.unsubscribe();
     this.socketSub = undefined;
+    this.subReconexion?.unsubscribe();
     this.iniciado = false;
   }
 

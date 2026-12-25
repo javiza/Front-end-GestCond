@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -35,7 +36,7 @@ interface Aviso {
 @Component({
   selector: 'app-mi-cuenta',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, RouterLink],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonContent, IonIcon, RouterLink],
   templateUrl: './mi-cuenta.page.html',
   styleUrls: ['./mi-cuenta.page.scss'],
 })

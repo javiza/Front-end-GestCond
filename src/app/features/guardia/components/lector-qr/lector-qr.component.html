@@ -2,7 +2,7 @@
   <header class="lq-head">
     <div>
       <h3>Escanear código QR</h3>
-      <p>Para visitas con autorización anticipada del residente.</p>
+      <p>{{ 'Para visitas con autorización anticipada del residente.' | unidad }}</p>
     </div>
     <div class="lq-botones">
       <ion-button size="small" color="primary" (click)="iniciarCamara()" [disabled]="camaraActiva || !!visita || confirmando">

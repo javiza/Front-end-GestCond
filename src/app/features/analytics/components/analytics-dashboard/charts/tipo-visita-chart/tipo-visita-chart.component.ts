@@ -12,6 +12,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
+
 Chart.register(...registerables, ChartDataLabels);
 
 @Component({
@@ -27,7 +29,10 @@ export class TipoVisitaChartComponent implements OnChanges, AfterViewInit {
   chart?: Chart;
   domReady = false;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private terminos: TerminologiaService,
+  ) {}
 
   ngAfterViewInit() {
     this.domReady = true;
@@ -50,7 +55,7 @@ export class TipoVisitaChartComponent implements OnChanges, AfterViewInit {
     this.chart = new Chart(canvas, {
       type: 'doughnut',
       data: {
-        labels: sorted.map(i => i.tipo_visita),
+        labels: sorted.map(i => this.terminos.t(i.tipo_visita)),
         datasets: [
           {
             data: sorted.map(i => i.total),

@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,11 @@ import { RegistroVisitasService } from 'src/app/core/services/registro-visitas/r
 import { SharedQrService } from 'src/app/shared/services/shared-qr.service';
 import { CasasService } from 'src/app/core/services/casas/casas.service';
 import { addIcons } from 'ionicons';
+import { timeout } from 'rxjs';
+import { ColaIngresosService } from 'src/app/core/services/registro-visitas/cola-ingresos.service';
+import { uuid } from 'src/app/shared/utils/uuid';
 import { logInOutline } from 'ionicons/icons';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { AccesoService } from 'src/app/core/services/acceso/acceso.service';
 
 
@@ -22,7 +27,7 @@ const patentePlana = (p: string) => (p ?? '').replace(/[^0-9a-zA-Z]/g, '').toUpp
 const nombreAutorizador = (t: unknown) =>
   String(t ?? '')
     .replace(/^\s*Responsable:\s*/i, '')
-    .replace(/\s*\(autorizado\)\s*$/i, '')
+    .replace(/\s*\((autorizado|telefónica|verbal)\)\s*$/i, '')
     .trim();
 
 /** Dos nombres se consideran de la misma persona si uno contiene al otro o comparten 2 palabras. */
@@ -62,12 +67,15 @@ interface Sugerencia {
   destino?: string;
 }
 
+/** Espera máxima al registrar antes de devolver el control al guardia. */
+export const ESPERA_REGISTRO_MS = 20_000;
+
 type Campo = 'nombre' | 'rut' | 'patente' | 'destino' | 'autorizado';
 
 @Component({
   selector: 'app-registro-visitas',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonicModule],
   templateUrl: './registro-visitas.component.html',
   styleUrls: ['./registro-visitas.component.scss'],
 })
@@ -98,7 +106,7 @@ export class RegistroVisitasComponent implements OnInit {
 
   /** El mensaje de estado es de éxito (se muestra en verde). */
   get mensajeEsExito(): boolean {
-    return /registrado correctamente|registrado con autorizaci/i.test(this.mensaje);
+    return /registrado correctamente|registrado con autorizaci|guardado en este equipo/i.test(this.mensaje);
   }
 
   // ───────────── Otras personas que entran en el mismo vehículo ─────────────
@@ -178,6 +186,8 @@ export class RegistroVisitasComponent implements OnInit {
     private sharedQr: SharedQrService,
     private casasService: CasasService,
     private accesoService: AccesoService,
+    private terminos: TerminologiaService,
+    public cola?: ColaIngresosService,
   ) {
     addIcons({ logInOutline });
   }
@@ -208,11 +218,16 @@ export class RegistroVisitasComponent implements OnInit {
     this.cargarHistorial();
     this.accesoService.configGuardia().subscribe({
       next: (c) => {
-        this.exigirPrevia = !!c.exigir_autorizacion_previa;
-        this.tiposExigidos = c.tipos_exigidos ?? [];
+        this.aplicarPolitica(!!c.exigir_autorizacion_previa, c.tipos_exigidos ?? []);
+        localStorage.setItem(
+          this.clavePolitica(),
+          JSON.stringify([this.exigirPrevia, this.tiposExigidos]),
+        );
       },
       error: () => {
-        /* sin config: si el servidor rechaza por autorización, el interruptor aparece igual */
+        // sin señal se usa la última conocida; sin ninguna no se guardan ingresos en el equipo
+        const copia = JSON.parse(localStorage.getItem(this.clavePolitica()) ?? 'null');
+        if (copia) this.aplicarPolitica(copia[0], copia[1]);
       },
     });
     this.casasService.findAll().subscribe({
@@ -229,6 +244,29 @@ export class RegistroVisitasComponent implements OnInit {
         /* sin permiso o sin conexión: se sugiere solo con el historial */
       },
     });
+  }
+
+  /** Sin conocer la política de autorización no se puede decidir qué aceptar sin conexión. */
+  private politicaConocida = false;
+
+  private aplicarPolitica(exigir: boolean, tipos: string[]): void {
+    this.exigirPrevia = exigir;
+    this.tiposExigidos = tipos;
+    this.politicaConocida = true;
+  }
+
+  private clavePolitica(): string {
+    return `sentri_politica:${this.authService.getUser()?.condominio_id}`;
+  }
+
+  /**
+   * Sin respuesta, el ingreso manual queda en el equipo. Los de QR o con autorización exigida no:
+   * necesitan que el servidor los valide antes de dejar entrar.
+   */
+  private guardarSinConexion(err: any, body: any): boolean {
+    const sinRed = err?.name === 'TimeoutError' || [0, 502, 503, 504].includes(err?.status);
+    if (!sinRed || !this.politicaConocida || body.id_autorizacion_qr || !this.cola) return false;
+    return this.cola.encolar(body);
   }
 
   private cargarHistorial(): void {
@@ -472,7 +510,7 @@ export class RegistroVisitasComponent implements OnInit {
     poner('lugar_destino', p.lugarDestino);
 
     this.aviso = p.dentroDesde
-      ? `Datos de su última visita (puedes cambiarlos). Atención: figura dentro del conjunto desde ${new Date(p.dentroDesde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} y aún no tiene salida.`
+      ? `Datos de su última visita (puedes cambiarlos). Atención: figura dentro del ${this.terminos.tipo() === 'empresa' ? 'recinto' : 'conjunto'} desde ${new Date(p.dentroDesde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} y aún no tiene salida.`
       : 'Datos tomados de su última visita. Puedes cambiarlos si va a otro destino o viene con otro vehículo.';
     if (p.rutInvalido) {
       this.aviso += ' Su RUT quedó mal guardado en esa visita (dígito verificador incorrecto), por eso no se completó: pídeselo de nuevo.';
@@ -528,6 +566,15 @@ export class RegistroVisitasComponent implements OnInit {
   validarRut(rut: string): boolean {
     // Misma regla en toda la app: 7 u 8 dígitos y dígito verificador correcto (shared/utils/rut.ts)
     return rutValido(rut);
+  }
+
+  /** Clave del envío en curso: se repite al reintentar los mismos datos y cambia si se editan. */
+  private envio?: { datos: string; clave: string };
+
+  private claveDe(body: object): string {
+    const datos = JSON.stringify(body);
+    if (this.envio?.datos !== datos) this.envio = { datos, clave: uuid() };
+    return this.envio.clave;
   }
 
   registrarIngreso() {
@@ -596,7 +643,10 @@ export class RegistroVisitasComponent implements OnInit {
   const acompanantes = this.acompanantesParaEnviar();
   if (acompanantes.length) registro.acompanantes = acompanantes;
 
-  this.registroService.crearRegistro(registro).subscribe({
+  registro.clave_envio = this.claveDe(registro);
+  const anotado = new Date().toISOString();
+
+  this.registroService.crearRegistro(registro).pipe(timeout(ESPERA_REGISTRO_MS)).subscribe({
     next: () => {
       this.mensaje = acompanantes.length
         ? `Ingreso registrado correctamente (con ${acompanantes.length} acompañante${acompanantes.length > 1 ? 's' : ''}).`
@@ -620,6 +670,12 @@ export class RegistroVisitasComponent implements OnInit {
     },
     error: (err) => {
       console.error('Error al registrar ingreso:', err);
+      if (this.guardarSinConexion(err, { ...registro, ingreso_sin_conexion: anotado })) {
+        this.resetFormulario();
+        this.mensaje = 'Sin señal: ingreso guardado en este equipo. Se enviará solo al recuperarla.';
+        this.cargando = false;
+        return;
+      }
       const detalle = err?.error?.message;
       const texto = Array.isArray(detalle) ? detalle.join(' ') : detalle;
       this.mensaje = this.mensajeFallo(err);
@@ -633,10 +689,10 @@ export class RegistroVisitasComponent implements OnInit {
 }
 
 
-  /** Sin respuesta del servidor no se sabe si el ingreso alcanzó a guardarse. */
+  /** Sin respuesta del servidor no se sabe si el ingreso alcanzó a guardarse; reintentar no duplica. */
   private mensajeFallo(err: any): string {
-    if (err?.status === 0) {
-      return 'Sin conexión: no se pudo confirmar el ingreso. Los datos siguen en el formulario. Al volver la señal, revisa la lista de visitas antes de reintentar.';
+    if (err?.name === 'TimeoutError' || err?.status === 0 || err?.status === 504) {
+      return 'No se pudo confirmar el ingreso por falta de señal. Los datos siguen en el formulario: sin cambiarlos, vuelve a tocar "Registrar ingreso". No se duplicará.';
     }
     return mensajeError(err, 'Error al registrar el ingreso.');
   }
@@ -647,6 +703,7 @@ export class RegistroVisitasComponent implements OnInit {
       tipo_visita: this.tipo_visita,
       lugar_destino: this.lugar_destino.trim(),
       autorizado_por: this.autorizado_por.trim(),
+      canal: 'TELEFONICA', // el guardia llama al responsable para autorizar
     };
     if (this.nombre) body.nombre_visita = this.nombre.trim();
     if (this.rut) body.rut = normalizarRut(this.rut); // el backend exige "12345678-5" (sin puntos)
@@ -655,7 +712,9 @@ export class RegistroVisitasComponent implements OnInit {
     const acompanantes = this.acompanantesParaEnviar();
     if (acompanantes.length) body.acompanantes = acompanantes;
 
-    this.registroService.registrarConAutorizacionVerbal(body).subscribe({
+    body.clave_envio = this.claveDe(body);
+
+    this.registroService.registrarConAutorizacionVerbal(body).pipe(timeout(ESPERA_REGISTRO_MS)).subscribe({
       next: () => {
         this.mensaje = 'Ingreso registrado con autorización del responsable.';
         this.registros.unshift({
@@ -664,7 +723,7 @@ export class RegistroVisitasComponent implements OnInit {
           patente: body.patente ?? '',
           tipoVehiculo: body.tipo_vehiculo ?? '',
           tipoVisita: body.tipo_visita,
-          autorizadoPor: `Responsable: ${body.autorizado_por} (autorizado)`,
+          autorizadoPor: `Responsable: ${body.autorizado_por} (telefónica)`,
           lugarDestino: body.lugar_destino,
           fechaHoraIngreso: new Date().toISOString(),
           fechaHoraSalida: null,
@@ -685,6 +744,7 @@ export class RegistroVisitasComponent implements OnInit {
   }
 
   resetFormulario() {
+    this.envio = undefined;
     this.nombre = '';
     this.rut = '';
     this.rutTocado = false;

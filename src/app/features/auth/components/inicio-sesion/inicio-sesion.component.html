@@ -66,8 +66,8 @@
     <a routerLink="/privacidad">política de privacidad</a>.
   </p>
 
-  <p class="register-cta">
-    ¿Tu condominio aún no usa Registeria?
-    <a routerLink="/registro">Registra tu condominio</a>
+  <p class="register-cta" *ngIf="puedeComprar">
+    ¿Tu organización aún no usa Registeria?
+    <a routerLink="/registro">Registra tu organización</a>
   </p>
 </div>

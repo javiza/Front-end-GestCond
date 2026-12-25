@@ -27,8 +27,9 @@
     <h5>Registrar un cambio</h5>
     <div class="at-grid">
       <ion-item>
-        <ion-label position="stacked">¿Qué ocurrió?</ion-label>
-        <ion-select [(ngModel)]="tipo" name="tipo" (ionChange)="alCambiarTipo()" interface="popover">
+        <ion-select
+          label="¿Qué ocurrió?"
+          labelPlacement="stacked" [(ngModel)]="tipo" name="tipo" (ionChange)="alCambiarTipo()" interface="popover">
           <ion-select-option value="salida">Se retira antes</ion-select-option>
           <ion-select-option value="llegada">Llega después / se suma</ion-select-option>
           <ion-select-option value="ausencia">No asistió</ion-select-option>
@@ -36,22 +37,25 @@
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Guardia</ion-label>
-        <ion-select [(ngModel)]="id_guardia" name="id_guardia" (ionChange)="alCambiarGuardia()" interface="popover" placeholder="Selecciona">
+        <ion-select
+          label="Guardia"
+          labelPlacement="stacked" [(ngModel)]="id_guardia" name="id_guardia" (ionChange)="alCambiarGuardia()" interface="popover" placeholder="Selecciona">
           <ion-select-option *ngFor="let c of candidatos; trackBy: porId" [value]="c.id" [disabled]="!!c.ocupado">{{ c.nombre }}{{ c.ocupado ? ' (' + c.ocupado + ')' : '' }}</ion-select-option>
         </ion-select>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">{{ seRetiraElEncargado ? 'Queda a cargo del turno' : 'Compañero responsable' }}</ion-label>
-        <ion-select [(ngModel)]="id_responsable" name="id_responsable" interface="popover" placeholder="Selecciona">
+        <ion-select
+          label="{{ seRetiraElEncargado ? 'Queda a cargo del turno' : 'Compañero responsable' }}"
+          labelPlacement="stacked" [(ngModel)]="id_responsable" name="id_responsable" interface="popover" placeholder="Selecciona">
           <ion-select-option *ngFor="let r of responsables; trackBy: porId" [value]="r.id">{{ r.nombre }}</ion-select-option>
         </ion-select>
       </ion-item>
 
       <ion-item *ngIf="esAdmin">
-        <ion-label position="stacked">Hora real (solo si se anota con retraso)</ion-label>
-        <ion-input type="datetime-local" [(ngModel)]="fecha_hora_evento" name="fecha_hora_evento"></ion-input>
+        <ion-input
+          label="Hora real (solo si se anota con retraso)"
+          labelPlacement="stacked" type="datetime-local" [(ngModel)]="fecha_hora_evento" name="fecha_hora_evento"></ion-input>
       </ion-item>
     </div>
 

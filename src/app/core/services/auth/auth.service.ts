@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Capacitor } from "@capacitor/core";
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
+import { RevocacionService } from "./revocacion.service";
 import { Observable, Subject, tap, firstValueFrom, catchError, of, timeout } from "rxjs";
 import { environment } from "src/environments/environment";
 import { TokenNativoService } from "./token-nativo.service";
@@ -10,6 +11,8 @@ export interface LoginResponse {
   access_token?: string;
   /** Vencimiento de la sesión (ms epoch). */
   expira_en?: number | null;
+  /** Solo sirve para completar más tarde un cierre de sesión hecho sin señal. */
+  token_revocacion?: string;
   user: {
     id: number;
     id_guardia?: number | null; 
@@ -59,6 +62,7 @@ export interface RegistroCondominioResponse extends LoginResponse {
   providedIn: 'root',
 })
 export class AuthService {
+  private revocacion = inject(RevocacionService);
   private apiUrl = `${environment.apiUrl}/auth`;
 
   private cambios = new Subject<void>();
@@ -133,14 +137,17 @@ export class AuthService {
   // Guarda solo datos de pantalla (nombre, rol...) y el vencimiento; el token NO se guarda en la web
   saveSession(res: LoginResponse) {
     if (this.esNativo() && res.access_token) void this.tokenNativo.guardar(res.access_token);
+    this.revocacion.olvidarUsuario(res.user.id);
+    this.guardarRevocacion(res.token_revocacion);
     localStorage.setItem('user', JSON.stringify(res.user));
     this.guardarVencimiento(res.expira_en);
     this.cambios.next();
   }
 
   // Tras editar la cuenta el servidor entrega un token nuevo (el anterior queda revocado)
-  renovarSesion(res: { access_token?: string; expira_en?: number | null }, datos: { nombre: string; email: string }) {
+  renovarSesion(res: { access_token?: string; expira_en?: number | null; token_revocacion?: string }, datos: { nombre: string; email: string }) {
     if (this.esNativo() && res.access_token) void this.tokenNativo.guardar(res.access_token);
+    this.guardarRevocacion(res.token_revocacion);
     localStorage.setItem('user', JSON.stringify({ ...this.getUser(), ...datos }));
     this.guardarVencimiento(res.expira_en);
     this.cambios.next();
@@ -148,10 +155,18 @@ export class AuthService {
 
   logout() {
     const habiaSesion = !!this.getUser();
+    // Se anota antes de enviar: si no hay señal (o se cierra la app) se reintenta después
+    const uid = this.getUser()?.id;
+    const token = localStorage.getItem('sentri_revocacion');
+    const pendiente = uid && token ? { uid, token } : null;
+    if (pendiente) this.revocacion.anotar(pendiente);
     // El interceptor adjunta cookie web o Bearer nativo. Se envía antes de borrar el token
     // para que el backend pueda incrementar token_version y revocar sesiones copiadas.
     if (habiaSesion) {
-      this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => undefined });
+      this.http.post(`${this.apiUrl}/logout`, {}).subscribe({
+        next: () => pendiente && this.revocacion.quitar(pendiente.token),
+        error: () => pendiente && this.revocacion.programar(),
+      });
     }
     this.limpiarLocal();
     this.cambios.next();
@@ -162,7 +177,13 @@ export class AuthService {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('sesion_exp');
+    localStorage.removeItem('sentri_turno');
+    localStorage.removeItem('sentri_revocacion');
     localStorage.removeItem('sentri_tipo_unidad');
+  }
+
+  private guardarRevocacion(token?: string) {
+    if (token) localStorage.setItem('sentri_revocacion', token);
   }
 
   private guardarVencimiento(exp?: number | null) {

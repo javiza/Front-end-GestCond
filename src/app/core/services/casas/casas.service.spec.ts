@@ -1,20 +1,11 @@
-import { TestBed } from '@angular/core/testing';
-
+import { describeServicio } from 'src/app/testing/peticiones';
 import { CasasService } from './casas.service';
 
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
-describe('CasasService', () => {
-  let service: CasasService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()],
-});
-    service = TestBed.inject(CasasService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+describeServicio('CasasService', CasasService, [
+  ['lista', (s) => s.findAll(), 'GET', '/casas'],
+  ['busca uno', (s) => s.findOne(7), 'GET', '/casas/7'],
+  ['crea', (s) => s.create({ nombre: "Ana" } as any), 'POST', '/casas', { nombre: "Ana" }],
+  ['edita', (s) => s.update(7, { nombre: "Ana" } as any), 'PUT', '/casas/7', { nombre: "Ana" }],
+  ['elimina', (s) => s.remove(7), 'DELETE', '/casas/7'],
+  ['baja la plantilla', (s) => s.descargarPlantilla(), 'GET', '/casas/importar/plantilla'],
+]);

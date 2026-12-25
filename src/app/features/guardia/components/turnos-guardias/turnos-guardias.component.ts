@@ -284,6 +284,7 @@ export class TurnosGuardiasComponent implements OnInit {
           this.turnoActivo = null;
           this.asistenciaLista = false;
           this.cargarTurnos();
+          this.turnoActual.olvidar();
           this.turnoActual.refrescar();
         },
         error: (err) => {

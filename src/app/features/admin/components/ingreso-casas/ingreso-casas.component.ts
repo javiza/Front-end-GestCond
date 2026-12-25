@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -73,6 +73,12 @@ export class IngresoCasasComponent implements OnInit {
   importando = false;
   resultadoImport: ResultadoImportacion | null = null;
   errorImport = '';
+
+  private readonly terminos = inject(TerminologiaService);
+  /** En una empresa no hay sesiones de locatario. */
+  get esEmpresa(): boolean {
+    return this.terminos.tipo() === 'empresa';
+  }
 
   constructor(
     private casasService: CasasService,

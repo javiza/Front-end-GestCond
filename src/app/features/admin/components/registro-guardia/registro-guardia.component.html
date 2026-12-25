@@ -7,28 +7,33 @@
 
     <form (ngSubmit)="ingresarGuardia()" class="flex flex-col gap-3">
       <ion-item>
-        <ion-label position="stacked">Nombre</ion-label>
-        <ion-input [(ngModel)]="nombre" name="nombre" required></ion-input>
+        <ion-input
+          label="Nombre"
+          labelPlacement="stacked" [(ngModel)]="nombre" name="nombre" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">RUT</ion-label>
-        <ion-input [(ngModel)]="rut" name="rut" (ionInput)="onRutInput($event)" required></ion-input>
+        <ion-input
+          label="RUT"
+          labelPlacement="stacked" [(ngModel)]="rut" name="rut" (ionInput)="onRutInput($event)" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Teléfono</ion-label>
-        <ion-input [(ngModel)]="telefono" name="telefono"></ion-input>
+        <ion-input
+          label="Teléfono"
+          labelPlacement="stacked" [(ngModel)]="telefono" name="telefono"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Correo Electrónico</ion-label>
-        <ion-input [(ngModel)]="email" name="email"></ion-input>
+        <ion-input
+          label="Correo Electrónico"
+          labelPlacement="stacked" [(ngModel)]="email" name="email"></ion-input>
       </ion-item>
 
       <ion-item>
-  <ion-label position="stacked">Empresa Contratista</ion-label>
   <ion-select
+    label="Empresa Contratista"
+    labelPlacement="stacked"
     [(ngModel)]="id_empresa_contratista"
     name="id_empresa_contratista"
     interface="popover"
@@ -69,10 +74,9 @@
 
       <ng-container *ngIf="tieneAcceso || habilitarSesion">
         <ion-item>
-          <ion-label position="stacked">
-            {{ tieneAcceso ? 'Nueva contraseña (opcional)' : 'Contraseña de la sesión' }}
-          </ion-label>
           <ion-input
+            label="{{ tieneAcceso ? 'Nueva contraseña (opcional)' : 'Contraseña de la sesión' }}"
+            labelPlacement="stacked"
             [type]="verPassword ? 'text' : 'password'"
             [(ngModel)]="passwordSesion"
             name="passwordSesion"

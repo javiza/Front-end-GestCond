@@ -8,8 +8,9 @@
       <div>
         <h3>Registro de Administradores</h3>
         <p>
-          Solo administradores. Los guardias se registran en "Trabajadores" y los
-          locatarios y dueños en "Residentes".
+          {{ esEmpresa
+            ? 'Solo administradores. Los guardias se registran en «Guardias». Los colaboradores no tienen acceso a la app.'
+            : ('Solo administradores. Los guardias se registran en "Trabajadores" y los locatarios y dueños en "Residentes".' | unidad) }}
         </p>
       </div>
 
@@ -27,11 +28,11 @@
           slot="start"
         ></ion-icon>
 
-        <ion-label position="stacked">
-          Nombre de Usuario
-        </ion-label>
-
         <ion-input
+
+          label="Nombre de Usuario"
+
+          labelPlacement="stacked"
           [(ngModel)]="nombre"
           name="nombre"
           required
@@ -46,11 +47,11 @@
           slot="start"
         ></ion-icon>
 
-        <ion-label position="stacked">
-          RUT
-        </ion-label>
-
         <ion-input
+
+          label="RUT"
+
+          labelPlacement="stacked"
           [(ngModel)]="rut"
           name="rut"
           required
@@ -67,11 +68,11 @@
           slot="start"
         ></ion-icon>
 
-        <ion-label position="stacked">
-          Email
-        </ion-label>
-
         <ion-input
+
+          label="Email"
+
+          labelPlacement="stacked"
           [(ngModel)]="email"
           name="email"
           required
@@ -87,11 +88,11 @@
           slot="start"
         ></ion-icon>
 
-        <ion-label position="stacked">
-          Contraseña
-        </ion-label>
-
         <ion-input
+
+          label="Contraseña"
+
+          labelPlacement="stacked"
           [type]="showPassword ? 'text' : 'password'"
           [(ngModel)]="password"
           name="password"
@@ -157,7 +158,7 @@
       (textoChange)="alBuscar($event)"
     ></app-buscador-lista>
 
-        <p>Administradores del condominio</p>
+        <p>{{ 'Administradores del condominio' | unidad }}</p>
       </div>
 
     </div>

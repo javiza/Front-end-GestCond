@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { FormsModule } from '@angular/forms';
 import { AlertController, ToastController } from '@ionic/angular/standalone';
 import { BuscadorListaComponent } from 'src/app/shared/components/buscador-lista/buscador-lista.component';
@@ -24,6 +25,12 @@ export class GestionSesionesComponent implements OnInit {
   busqueda = '';
   cargando = false;
 
+  private readonly terminos = inject(TerminologiaService);
+  /** En una empresa no hay sesiones de locatario. */
+  get esEmpresa(): boolean {
+    return this.terminos.tipo() === 'empresa';
+  }
+
   constructor(
     private sesiones: SesionesService,
     private alert: AlertController,
@@ -32,6 +39,7 @@ export class GestionSesionesComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    if (this.esEmpresa) this.tipo = 'guardia';
     this.cargar();
   }
 

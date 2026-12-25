@@ -96,7 +96,7 @@ const ETIQUETAS_CAMPO: Record<string, string> = {
         El guardia debe usar el flujo de autorización (no registrar directo)</ion-toggle></ion-item>
       <div class="fila" *ngIf="cfg.exigir_autorizacion_previa">
         <label *ngFor="let t of ['visita','delivery','trabajador']">
-          <input type="checkbox" [checked]="cfg.tipos_exigidos.includes(t)" (change)="alternarTipo(t)" [name]="'t'+t" /> {{ t }}
+          <input type="checkbox" [checked]="cfg.tipos_exigidos.includes(t)" (change)="alternarTipo(t)" [name]="'t'+t" /> {{ t | unidad }}
         </label>
       </div>
 

@@ -8,31 +8,37 @@
 
     <form (ngSubmit)="ingresarVehiculo()" class="flex flex-col gap-3">
       <ion-item>
-        <ion-label position="stacked">Patente</ion-label>
-        <ion-input [(ngModel)]="patente" name="patente" required></ion-input>
+        <ion-input
+          label="Patente"
+          labelPlacement="stacked" [(ngModel)]="patente" name="patente" required></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Marca</ion-label>
-        <ion-input [(ngModel)]="marca" name="marca" required></ion-input>
+        <ion-input
+          label="Marca"
+          labelPlacement="stacked" [(ngModel)]="marca" name="marca" required></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label position="stacked">Modelo</ion-label>
-        <ion-input [(ngModel)]="modelo" name="modelo" required></ion-input>
+        <ion-input
+          label="Modelo"
+          labelPlacement="stacked" [(ngModel)]="modelo" name="modelo" required></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label position="stacked">Color</ion-label>
-        <ion-input [(ngModel)]="color" name="color" required></ion-input>
+        <ion-input
+          label="Color"
+          labelPlacement="stacked" [(ngModel)]="color" name="color" required></ion-input>
       </ion-item>
       <ion-item>
-        <ion-label position="stacked">Tipo Vehículo</ion-label>
-        <ion-input [(ngModel)]="tipo_vehiculo" name="tipo_vehiculo" required></ion-input>
+        <ion-input
+          label="Tipo Vehículo"
+          labelPlacement="stacked" [(ngModel)]="tipo_vehiculo" name="tipo_vehiculo" required></ion-input>
       </ion-item>
       <!-- 🏠 Selector de Casa -->
       <ion-item>
         <ion-icon name="home-outline" slot="start" color="primary"></ion-icon>
-        <ion-label position="stacked">{{ 'Casa' | unidad }}</ion-label>
         <ion-select
+          label="{{ 'Casa' | unidad }}"
+          labelPlacement="stacked"
           [(ngModel)]="id_casa"
           name="id_casa"
           interface="popover"
@@ -48,14 +54,16 @@
       <!-- Dirección (solo lectura, cambia al seleccionar casa) -->
       <ion-item *ngIf="direccionCasaSeleccionada">
         <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
-        <ion-label position="stacked">{{ 'Dirección de la casa' | unidad }}</ion-label>
-        <ion-input [value]="direccionCasaSeleccionada" readonly></ion-input>
+        <ion-input
+          label="{{ 'Dirección de la casa' | unidad }}"
+          labelPlacement="stacked" [value]="direccionCasaSeleccionada" readonly></ion-input>
       </ion-item>
 
       <!-- Propietario del vehículo: residente o familiar de la casa elegida -->
       <ion-item>
-        <ion-label position="stacked">Propietario</ion-label>
         <ion-select
+          label="{{ 'Propietario' | unidad }}"
+          labelPlacement="stacked"
           [(ngModel)]="propietario"
           name="propietario"
           interface="popover"
@@ -68,7 +76,7 @@
         </ion-select>
       </ion-item>
       <p *ngIf="id_casa && !propietarios.length" class="text-xs text-red-600 px-1">
-        {{ 'Esta casa no tiene residentes ni familiares registrados. Registra primero al propietario.' | unidad }}
+        {{ esEmpresa ? 'Este destino no tiene colaboradores registrados. Registra primero al propietario.' : ('Esta casa no tiene residentes ni familiares registrados. Registra primero al propietario.' | unidad) }}
       </p>
 
       <!-- Botones -->
@@ -80,7 +88,7 @@
     <app-lista-admin
     id="tablaVehiculos"
     titulo="Lista de Vehículos"
-    placeholder="Buscar patente, casa o dueño"
+    [placeholder]="'Buscar patente, casa o dueño' | unidad"
     [texto]="busqueda"
     [resultados]="vehiculosFiltrados.length"
     [total]="vehiculos.length"
@@ -98,7 +106,7 @@
   >
     <table class="tabla-lista min-w-full text-sm">        <thead>
           <tr>
-             <th class="py-2 px-3">Dueño</th>
+             <th class="py-2 px-3">{{ 'Dueño' | unidad }}</th>
               <th class="py-2 px-3">Patente</th>
               <th class="py-2 px-3">Marca</th>
               <th class="py-2 px-3">Modelo</th>

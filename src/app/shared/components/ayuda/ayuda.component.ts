@@ -1,17 +1,20 @@
-import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { PUEDE_COMPRAR } from 'src/app/core/compras';
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { AyudaService } from 'src/app/core/services/ayuda/ayuda.service';
-import { FAQ, PasoTour, Pregunta, TOURS } from 'src/app/core/services/ayuda/ayuda-contenido';
+import { FAQ, PasoTour, Pregunta, RolAyuda, TOURS, TOUR_ADMIN_EMPRESA, FAQ_ADMIN_EMPRESA, TOUR_GUARDIA_EMPRESA, FAQ_GUARDIA_EMPRESA } from 'src/app/core/services/ayuda/ayuda-contenido';
 
 interface Grupo { categoria: string; preguntas: Pregunta[] }
 interface Foco { top: number; left: number; width: number; height: number }
 
-/** Pantallas donde el botón de ayuda no se muestra (flujos que bloquean el uso hasta terminar). */
-const SIN_AYUDA = ['/aceptar-politicas'];
+/** Pantallas legales o de aceptación: ahí no aparece nada encima (ni botón, ni panel, ni tutorial). */
+const SIN_AYUDA = ['/aceptar-politicas', '/privacidad', '/terminos', '/eliminar-cuenta'];
 
 /**
  * Ayuda global: botón «?» en todas las pantallas, panel de preguntas frecuentes por rol con buscador,
@@ -20,7 +23,7 @@ const SIN_AYUDA = ['/aceptar-politicas'];
 @Component({
   selector: 'app-ayuda',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [UnidadPipe, CommonModule, FormsModule],
   templateUrl: './ayuda.component.html',
   styleUrls: ['./ayuda.component.scss'],
 })
@@ -38,7 +41,9 @@ export class AyudaComponent implements OnInit, OnDestroy {
 
   private subs = new Subscription();
   private temporizador?: ReturnType<typeof setTimeout>;
-  private intentos = 0;
+  private lanzamiento?: ReturnType<typeof setTimeout>;
+  /** Recorrido que se está mostrando. */
+  private rolTour: RolAyuda = 'publico';
 
   constructor(
     private ayuda: AyudaService,
@@ -46,6 +51,8 @@ export class AyudaComponent implements OnInit, OnDestroy {
     private router: Router,
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
+    private terminologia: TerminologiaService,
+    @Inject(PUEDE_COMPRAR) private puedeComprar = true,
   ) {}
 
   ngOnInit(): void {
@@ -61,6 +68,15 @@ export class AyudaComponent implements OnInit, OnDestroy {
     this.subs.add(
       this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe((e) => {
         this.actualizarVisibilidad();
+        // Al salir de la pantalla principal se cancela el tutorial (en espera o abierto) sin darlo por visto.
+        const url = e.urlAfterRedirects.split(/[?#]/)[0];
+        if (url !== this.ayuda.rutaInicio()) {
+          clearTimeout(this.lanzamiento);
+          if (this.tourActivo) this.ayuda.terminarTour();
+        }
+        if (!this.visible) this.ayuda.cerrarPanel();
+        // Si la app cambió al guardia de puesto, el recorrido abierto ya no corresponde: se cierra sin darlo por visto.
+        if (this.tourActivo && this.ayuda.rol() !== this.rolTour) this.ayuda.terminarTour();
         this.evaluarLanzamientoAutomatico(e.urlAfterRedirects);
       }),
     );
@@ -69,6 +85,7 @@ export class AyudaComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
+    clearTimeout(this.lanzamiento);
     this.limpiarTour();
   }
 
@@ -76,14 +93,25 @@ export class AyudaComponent implements OnInit, OnDestroy {
 
   get rolEtiqueta(): string {
     const r = this.ayuda.rol();
-    return { administrador: 'Administrador', guardia: 'Guardia', locatario: 'Locatario', super_admin: 'Super administrador', publico: 'Ingreso' }[r];
+    return { administrador: 'Administrador', guardia: 'Guardia', guardia_ronda: 'Guardia de ronda', locatario: 'Locatario', super_admin: 'Super administrador', publico: 'Ingreso' }[r];
   }
 
   get hayTutorial(): boolean { return this.ayuda.rol() !== 'publico'; }
 
+  private get adminDeEmpresa(): boolean {
+    return this.ayuda.rol() === 'administrador' && this.terminologia.tipo() === 'empresa';
+  }
+
+  private get guardiaDeEmpresa(): boolean {
+    return this.ayuda.rol() === 'guardia' && this.terminologia.tipo() === 'empresa';
+  }
+
   get grupos(): Grupo[] {
     const q = this.normalizar(this.busqueda.trim());
-    const lista = FAQ[this.ayuda.rol()].filter(
+    const lista = (this.adminDeEmpresa ? FAQ_ADMIN_EMPRESA : this.guardiaDeEmpresa ? FAQ_GUARDIA_EMPRESA : FAQ[this.ayuda.rol()])
+      // En el teléfono no se habla del plan ni del registro: la app no vende (ver core/compras.ts).
+      .filter((p) => this.puedeComprar || !/suscripci|opción de registro/i.test(`${p.pregunta} ${p.respuesta} ${(p.pasos ?? []).join(' ')}`))
+      .filter(
       (p) => !q || this.normalizar(`${p.pregunta} ${p.respuesta} ${(p.pasos ?? []).join(' ')} ${p.categoria}`).includes(q),
     );
     const mapa = new Map<string, Pregunta[]>();
@@ -100,7 +128,12 @@ export class AyudaComponent implements OnInit, OnDestroy {
     if (!inicio) return;
     this.ayuda.cerrarPanel();
     if (this.router.url.split('?')[0] !== inicio) {
-      this.router.navigateByUrl(inicio).then(() => setTimeout(() => this.ayuda.iniciarTour(), 600));
+      this.router.navigateByUrl(inicio).then(() =>
+        setTimeout(() => {
+          // una validación pudo llevar a otra pantalla (p. ej. aceptar políticas)
+          if (this.router.url.split('?')[0] === inicio) this.ayuda.iniciarTour();
+        }, 600),
+      );
     } else {
       this.ayuda.iniciarTour();
     }
@@ -122,7 +155,7 @@ export class AyudaComponent implements OnInit, OnDestroy {
   omitir(): void { this.terminar('omitido'); }
 
   private terminar(estado: 'completado' | 'omitido'): void {
-    this.ayuda.marcarVisto(estado);
+    this.ayuda.marcarVisto(estado, this.rolTour);
     this.ayuda.terminarTour();
   }
 
@@ -141,7 +174,8 @@ export class AyudaComponent implements OnInit, OnDestroy {
   private arrancarTour(): void {
     const rol = this.ayuda.rol();
     if (rol === 'publico') return this.ayuda.terminarTour();
-    this.pasos = TOURS[rol];
+    this.rolTour = rol;
+    this.pasos = this.adminDeEmpresa ? TOUR_ADMIN_EMPRESA : this.guardiaDeEmpresa ? TOUR_GUARDIA_EMPRESA : TOURS[rol];
     this.indice = 0;
     this.posicionar();
     // Las pantallas de Ionic reacomodan su contenido al abrirse: se reposiciona al hacer scroll.
@@ -233,24 +267,26 @@ export class AyudaComponent implements OnInit, OnDestroy {
   private evaluarLanzamientoAutomatico(url: string): void {
     const inicio = this.ayuda.rutaInicio();
     if (!inicio || this.tourActivo || url.split('?')[0] !== inicio) return;
+    const rol = this.ayuda.rol();
     this.ayuda.debeLanzarseSolo().subscribe((lanzar) => {
-      if (lanzar) this.esperarPantallaLibre();
+      if (lanzar && this.ayuda.rol() === rol) this.esperarPantallaLibre(rol);
     });
   }
 
   /** No se encima a un aviso o ventana de Ionic abierta (p. ej. la pregunta del nombre de las unidades). */
-  private esperarPantallaLibre(): void {
-    this.intentos = 0;
+  private esperarPantallaLibre(rol: RolAyuda): void {
+    clearTimeout(this.lanzamiento);
     const revisar = () => {
-      if (this.tourActivo || !this.auth.isLoggedIn()) return;
+      if (this.tourActivo || !this.auth.isLoggedIn() || this.ayuda.rol() !== rol) return;
+      if (this.router.url.split(/[?#]/)[0] !== this.ayuda.rutaInicio()) return;
       const ocupada = document.querySelector('ion-alert, ion-modal, ion-loading, .aviso-overlay');
-      if (ocupada && this.intentos++ < 40) {
-        this.temporizador = setTimeout(revisar, 1500);
+      if (ocupada) {
+        this.lanzamiento = setTimeout(revisar, 1500);
         return;
       }
       this.zone.run(() => this.ayuda.iniciarTour());
     };
-    this.temporizador = setTimeout(revisar, 1200);
+    this.lanzamiento = setTimeout(revisar, 1200);
   }
 
   private actualizarVisibilidad(): void {

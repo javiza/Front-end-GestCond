@@ -114,18 +114,15 @@
 
         <section class="content-card sx-form">
           <h2>Eliminar mi cuenta</h2>
-          <p>Si quieres eliminar únicamente tu cuenta personal y los datos asociados, puedes iniciar una solicitud aunque no seas administrador del condominio.</p>
+          <p>{{ 'Si quieres eliminar únicamente tu cuenta personal y los datos asociados, puedes iniciar una solicitud aunque no seas administrador del condominio.' | unidad }}</p>
           <a routerLink="/eliminar-cuenta">Solicitar eliminación de mi cuenta</a>
         </section>
 
         <section class="content-card sx-form" *ngIf="esAdministrador">
-          <h2>Dar de baja el condominio</h2>
+          <h2>{{ 'Dar de baja el condominio' | unidad }}</h2>
           <p>
-            Solo como administrador puedes solicitar la baja completa del condominio. Esto es distinto de eliminar tu cuenta personal. Al confirmar: <strong>se cancela la suscripción
-            y no se te cobrará más</strong>, se elimina tu tarjeta en Flow, y nadie del condominio podrá ingresar.
-            Pasados 30 días se <strong>borran definitivamente</strong> los datos del condominio (residentes, guardias,
-            visitas, registros). Solo se conservan los comprobantes de cobro que la ley tributaria exige.
-            Antes de continuar, descarga lo que necesites (por ejemplo, desde «Descargar mis datos»).
+            {{ 'Solo como administrador puedes solicitar la baja completa del condominio. Esto es distinto de eliminar tu cuenta personal. Al confirmar:' | unidad }} <strong>se cancela la suscripción
+            y no se te cobrará más</strong>{{ ', se elimina tu tarjeta en Flow, y nadie del condominio podrá ingresar. Pasados 30 días se' | unidad }} <strong>borran definitivamente</strong> {{ 'los datos del condominio (residentes, guardias, visitas, registros). Solo se conservan los comprobantes de cobro que la ley tributaria exige. Antes de continuar, descarga lo que necesites (por ejemplo, desde «Descargar mis datos»).' | unidad }}
           </p>
           <div class="sx-msg" role="alert" *ngIf="avisoBaja" [class.is-ok]="avisoBaja.tipo === 'ok'"
                [class.is-error]="avisoBaja.tipo === 'error'">{{ avisoBaja.texto }}</div>

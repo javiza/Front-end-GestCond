@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { PlanPublico, SuscripcionService } from 'src/app/core/services/suscripci
 @Component({
   selector: 'app-planes',
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent],
+  imports: [UnidadPipe, CommonModule, RouterLink, IonContent],
   templateUrl: './planes.page.html',
   styleUrls: ['./planes.page.scss'],
 })

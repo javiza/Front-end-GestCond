@@ -9,7 +9,7 @@ import {
 } from 'src/app/core/services/terminologia/terminologia.service';
 
 /**
- * Configuración del administrador: cómo se llaman las unidades de su condominio.
+ * Configuración del administrador: qué tipo de organización es y cómo se llaman sus unidades.
  * Después de la primera elección solo se puede cambiar 2 veces; al cambiar, la app se recarga
  * para que todos los textos queden actualizados de inmediato.
  */
@@ -20,7 +20,7 @@ import {
   template: `
     <section class="rv" style="max-width: 560px">
       <header class="rv-head">
-        <h3>Tipo de propiedad</h3>
+        <h3>Tipo de organización</h3>
         <p>Es el nombre que se usa en toda la aplicación (menús, títulos, botones, avisos y mensajes).</p>
       </header>
 
@@ -108,7 +108,7 @@ export class TipoUnidadComponent implements OnInit {
     );
     const quedaran = e.cambios_restantes - 1;
     const ok = await this.alertas.confirmar(
-      'Cambiar tipo de propiedad',
+      'Cambiar tipo de organización',
       `Vas a usar "${nombre}" en toda la aplicación. Este cambio solo se puede hacer ${e.max_cambios} veces ` +
         `y te ${e.cambios_restantes === 1 ? 'queda 1 oportunidad' : `quedan ${e.cambios_restantes} oportunidades`}. ` +
         (quedaran === 0

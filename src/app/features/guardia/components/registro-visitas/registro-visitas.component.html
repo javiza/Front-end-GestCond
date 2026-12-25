@@ -9,8 +9,9 @@
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Nombre visitante</ion-label>
           <ion-input
+            label="Nombre visitante"
+            labelPlacement="stacked"
             [(ngModel)]="nombre"
             name="nombre"
             autocomplete="off"
@@ -22,15 +23,16 @@
         <ul class="sugerencias" *ngIf="campoActivo === 'nombre' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
-            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+            <span *ngIf="s.detalle">{{ s.detalle === 'Residente' ? (s.detalle | unidad) : s.detalle }}</span>
           </li>
         </ul>
       </div>
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">RUT visitante</ion-label>
           <ion-input
+            label="RUT visitante"
+            labelPlacement="stacked"
             [(ngModel)]="rut"
             name="rut"
             (ionInput)="onRutInput($event)"
@@ -45,15 +47,16 @@
         <ul class="sugerencias" *ngIf="campoActivo === 'rut' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
-            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+            <span *ngIf="s.detalle">{{ s.detalle === 'Residente' ? (s.detalle | unidad) : s.detalle }}</span>
           </li>
         </ul>
       </div>
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Patente (opcional)</ion-label>
           <ion-input
+            label="Patente (opcional)"
+            labelPlacement="stacked"
             [(ngModel)]="patente"
             name="patente"
             autocomplete="off"
@@ -65,15 +68,16 @@
         <ul class="sugerencias" *ngIf="campoActivo === 'patente' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
-            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+            <span *ngIf="s.detalle">{{ s.detalle === 'Residente' ? (s.detalle | unidad) : s.detalle }}</span>
           </li>
         </ul>
       </div>
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Tipo de vehículo</ion-label>
           <ion-select
+            label="Tipo de vehículo"
+            labelPlacement="stacked"
             [(ngModel)]="tipo_vehiculo"
             name="tipo_vehiculo"
             placeholder="Seleccione una opción"
@@ -91,8 +95,9 @@
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Autorizado por</ion-label>
           <ion-input
+            label="Autorizado por"
+            labelPlacement="stacked"
             [(ngModel)]="autorizado_por"
             name="autorizado_por"
             required
@@ -105,15 +110,16 @@
         <ul class="sugerencias" *ngIf="campoActivo === 'autorizado' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
-            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+            <span *ngIf="s.detalle">{{ s.detalle === 'Residente' ? (s.detalle | unidad) : s.detalle }}</span>
           </li>
         </ul>
       </div>
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Lugar o destino</ion-label>
           <ion-input
+            label="Lugar o destino"
+            labelPlacement="stacked"
             [(ngModel)]="lugar_destino"
             name="lugar_destino"
             required
@@ -126,7 +132,7 @@
         <ul class="sugerencias" *ngIf="campoActivo === 'destino' && sugerencias.length">
           <li *ngFor="let s of sugerencias" (pointerdown)="$event.preventDefault(); elegir(s)">
             <strong>{{ s.titulo }}</strong>
-            <span *ngIf="s.detalle">{{ s.detalle }}</span>
+            <span *ngIf="s.detalle">{{ s.detalle === 'Residente' ? (s.detalle | unidad) : s.detalle }}</span>
           </li>
         </ul>
         <div class="destinos-por-nombre" *ngIf="destinosPorNombre.length && campoActivo !== 'destino'">
@@ -137,10 +143,11 @@
 
       <div class="campo">
         <ion-item>
-          <ion-label position="stacked">Tipo de visita</ion-label>
-          <ion-select [(ngModel)]="tipo_visita" name="tipo_visita" required>
+          <ion-select
+            label="Tipo de visita"
+            labelPlacement="stacked" [(ngModel)]="tipo_visita" name="tipo_visita" required>
             <ion-select-option value="visita">Visita</ion-select-option>
-            <ion-select-option value="delivery">Delivery</ion-select-option>
+            <ion-select-option value="delivery">{{ 'Delivery' | unidad }}</ion-select-option>
             <ion-select-option value="trabajador">Trabajador</ion-select-option>
           </ion-select>
         </ion-item>
@@ -159,12 +166,14 @@
 
       <div class="rv-acomp-fila" *ngFor="let a of acompanantes; let i = index; trackBy: trackIndice">
         <ion-item>
-          <ion-label position="stacked">Nombre *</ion-label>
-          <ion-input [(ngModel)]="a.nombre" [name]="'ac_nombre_' + i" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
+          <ion-input
+            label="Nombre *"
+            labelPlacement="stacked" [(ngModel)]="a.nombre" [name]="'ac_nombre_' + i" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
         </ion-item>
         <ion-item>
-          <ion-label position="stacked">RUT (opcional)</ion-label>
           <ion-input
+            label="RUT (opcional)"
+            labelPlacement="stacked"
             [ngModel]="a.rut"
             (ionInput)="onRutAcompanante(i, $event)"
             [name]="'ac_rut_' + i"
@@ -190,12 +199,25 @@
     <div class="rv-autorizado" *ngIf="requiereAutorizado" [class.is-on]="autorizadoResponsable">
       <ion-toggle [(ngModel)]="autorizadoResponsable" name="autorizado_responsable" labelPlacement="end" justify="start">
         <span class="t-titulo">Autorizado</span>
-        <span class="t-nota">El responsable autorizó este ingreso, de palabra o por teléfono</span>
+        <span class="t-nota">Llamé al responsable y autorizó este ingreso</span>
       </ion-toggle>
     </div>
 
     <div class="sx-msg is-info" *ngIf="aviso">{{ aviso }}</div>
     <div class="sx-msg" *ngIf="mensaje" [ngClass]="mensajeEsExito ? 'is-ok' : 'is-error'" role="status">{{ mensaje }}</div>
+
+    <div class="rv-cola" *ngIf="cola?.pendientes$ | async as pendientes">
+      <div class="sx-msg is-info" *ngIf="pendientes.length" role="status">
+        Ingresos sin enviar: {{ pendientes.length }}
+      </div>
+      <ng-container *ngFor="let p of pendientes">
+        <div class="sx-msg is-error" *ngIf="p.error">
+          {{ p.body.nombre || p.body.lugar_destino }}: {{ p.error }}
+          <ion-button type="button" size="small" fill="outline" (click)="cola?.reintentar(p.body.clave_envio)">Reintentar</ion-button>
+          <ion-button type="button" size="small" fill="clear" color="danger" (click)="cola?.descartar(p.body.clave_envio)">Descartar</ion-button>
+        </div>
+      </ng-container>
+    </div>
 
     <div class="rv-acciones">
       <ion-button type="button" fill="outline" color="medium" size="small" (click)="limpiar()" [disabled]="cargando">

@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from './core/services/auth/auth.service';
 import { AyudaComponent } from './shared/components/ayuda/ayuda.component';
 import { AvisoConexionComponent } from './shared/components/aviso-conexion/aviso-conexion.component';
+import { ColaIngresosService } from './core/services/registro-visitas/cola-ingresos.service';
 import { TerminologiaService } from './core/services/terminologia/terminologia.service';
 
 @Component({
@@ -27,6 +28,8 @@ export class AppComponent implements OnDestroy {
     alert: AlertController,
     toastModulo: ToastControllerModulo,
     alertModulo: AlertControllerModulo,
+    // se crea al abrir la app para enviar los ingresos pendientes desde cualquier pantalla
+    _cola: ColaIngresosService,
   ) {
     // Los avisos y alertas de toda la app muestran el nombre que eligió el administrador.
     // Ionic tiene dos versiones de estos controladores (standalone y módulo): se cubren ambas.

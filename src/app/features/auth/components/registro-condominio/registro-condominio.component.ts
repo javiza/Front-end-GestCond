@@ -235,7 +235,7 @@ export class RegistroCondominioComponent {
         } else if (Array.isArray(msg)) {
           this.errorMessage = msg.join(' · ');
         } else {
-          this.errorMessage = msg || 'No se pudo registrar el condominio.';
+          this.errorMessage = msg || 'No se pudo completar el registro.';
         }
       },
     });

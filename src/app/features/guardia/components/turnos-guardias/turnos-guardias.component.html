@@ -25,30 +25,34 @@
     </ion-item>
 
     <ion-item *ngIf="!esGuardia">
-      <ion-label position="stacked">Guardia a cargo</ion-label>
-      <ion-select [(ngModel)]="id_guardia" (ionChange)="alCambiarEncargado()" name="id_guardia" required>
+      <ion-select
+        label="Guardia a cargo"
+        labelPlacement="stacked" [(ngModel)]="id_guardia" (ionChange)="alCambiarEncargado()" name="id_guardia" required>
         <ion-select-option *ngFor="let g of guardias" [value]="g.id">{{ g.nombre }}</ion-select-option>
       </ion-select>
     </ion-item>
 
     <!-- Otros guardias que acompañan el turno (no registran nada) -->
     <ion-item>
-      <ion-label position="stacked">Guardias que te acompañan (hacen ronda)</ion-label>
-      <ion-select [(ngModel)]="ids_apoyo" name="ids_apoyo" [multiple]="true" placeholder="Ninguno">
+      <ion-select
+        label="Guardias que te acompañan (hacen ronda)"
+        labelPlacement="stacked" [(ngModel)]="ids_apoyo" name="ids_apoyo" [multiple]="true" placeholder="Ninguno">
         <ion-select-option *ngFor="let g of guardiasDisponibles" [value]="g.id" [disabled]="!!ocupadoCon(g.id!)">{{ g.nombre }}{{ ocupadoCon(g.id!) ? ' (' + ocupadoCon(g.id!) + ')' : '' }}</ion-select-option>
       </ion-select>
     </ion-item>
 
     <ion-item *ngIf="porterias.length">
-      <ion-label position="stacked">Portería (opcional)</ion-label>
-      <ion-select [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería" (ionChange)="alCambiarPorteria()">
+      <ion-select
+        label="Portería (opcional)"
+        labelPlacement="stacked" [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería" (ionChange)="alCambiarPorteria()">
         <ion-select-option *ngFor="let p of porterias" [value]="p.id">{{ p.nombre }}</ion-select-option>
       </ion-select>
     </ion-item>
 
     <ion-item>
-      <ion-label position="stacked">Observación de inicio</ion-label>
-      <ion-input [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
+      <ion-input
+        label="Observación de inicio"
+        labelPlacement="stacked" [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
     </ion-item>
 
     <p class="text-xs text-gray-500">
@@ -80,8 +84,9 @@
     <p class="text-xs text-gray-500" *ngIf="!candidatosRelevo.length">Cuando haya otro guardia presente en el turno podrás pasarle el cargo de responsable.</p>
     <ng-container *ngIf="candidatosRelevo.length">
       <ion-item>
-        <ion-label position="stacked">Queda a cargo</ion-label>
-        <ion-select [(ngModel)]="id_relevo" name="id_relevo" placeholder="Selecciona">
+        <ion-select
+          label="Queda a cargo"
+          labelPlacement="stacked" [(ngModel)]="id_relevo" name="id_relevo" placeholder="Selecciona">
           <ion-select-option *ngFor="let g of candidatosRelevo" [value]="g.id">{{ g.nombre }}</ion-select-option>
         </ion-select>
       </ion-item>
@@ -99,8 +104,9 @@
       </ng-container>
     </p>
     <ion-item>
-      <ion-label position="stacked">Observación de término</ion-label>
-      <ion-input [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
+      <ion-input
+        label="Observación de término"
+        labelPlacement="stacked" [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
     </ion-item>
 
     <ion-button expand="block" color="danger" type="submit" [disabled]="cargando">

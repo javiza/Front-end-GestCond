@@ -114,7 +114,7 @@
     </form>
 
     <p class="aviso-vencida" *ngIf="estado(a) === 'no_ingreso' && edicion?.id !== a.id">
-      Pasó el día de la visita y no ingresó al condominio. Si aún viene, reprograma una nueva fecha y hora.
+      {{ 'Pasó el día de la visita y no ingresó al condominio. Si aún viene, reprograma una nueva fecha y hora.' | unidad }}
     </p>
     <div class="acciones" *ngIf="estado(a) !== 'ingreso' && edicion?.id !== a.id">
       <button type="button" class="btn" (click)="editar(a)">{{ estado(a) === 'no_ingreso' ? 'Reprogramar' : 'Editar' }}</button>

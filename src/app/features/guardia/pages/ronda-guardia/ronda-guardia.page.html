@@ -41,7 +41,7 @@
           <input type="search" [(ngModel)]="busqueda" (ngModelChange)="filtrar()" placeholder="Buscar nombre o patente" />
           <article *ngFor="let v of filtrados">
             <b>{{ v.nombre || 'Sin nombre' }}</b>
-            <small>{{ v.tipoVisita }} · {{ v.lugarDestino }}<ng-container *ngIf="v.patente"> · {{ v.patente }}</ng-container></small>
+            <small>{{ v.tipoVisita | unidad }} · {{ v.lugarDestino }}<ng-container *ngIf="v.patente"> · {{ v.patente }}</ng-container></small>
             <small>Ingreso {{ v.fechaHoraIngreso | date: 'dd/MM HH:mm' }} · {{ v.fechaHoraSalida ? 'Salida ' + (v.fechaHoraSalida | date: 'dd/MM HH:mm') : 'Sigue dentro' }}</small>
           </article>
           <p class="nota">Solo consulta: se buscan los 200 ingresos más recientes y se muestran hasta 50.</p>

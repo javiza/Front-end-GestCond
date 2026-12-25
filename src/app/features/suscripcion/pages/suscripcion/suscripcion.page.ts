@@ -1,7 +1,8 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -12,6 +13,7 @@ import {
   lockClosedOutline,
   timeOutline,
 } from 'ionicons/icons';
+import { PUEDE_COMPRAR } from 'src/app/core/compras';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 import {
   PagoSuscripcion,
@@ -26,9 +28,10 @@ type Aviso = { tipo: 'ok' | 'error' | 'info'; texto: string };
   templateUrl: './suscripcion.page.html',
   styleUrls: ['./suscripcion.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner],
+  imports: [UnidadPipe, CommonModule, IonContent, IonIcon, IonSpinner],
 })
 export class SuscripcionPage implements OnInit {
+  readonly puedeComprar = inject(PUEDE_COMPRAR);
   est: SuscripcionEstado | null = null;
   pagos: PagoSuscripcion[] = [];
   cargando = true;
@@ -95,7 +98,7 @@ export class SuscripcionPage implements OnInit {
         this.est = e;
         this.pagarAhoraElegido = e.modalidad === 'PAGAR_AHORA';
         this.cargando = false;
-        this.suscripcion.pagos().subscribe({
+        if (this.puedeComprar) this.suscripcion.pagos().subscribe({
           next: (p) => (this.pagos = p),
           error: () => (this.pagos = []),
         });

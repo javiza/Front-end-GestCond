@@ -3,7 +3,20 @@
     <div class="sus-card">
       <div class="sus-loading" *ngIf="cargando"><ion-spinner name="crescent"></ion-spinner></div>
 
-      <ng-container *ngIf="!cargando && est">
+      <!-- App de teléfono: sin precios, pagos ni enlaces para pagar (ver core/compras.ts) -->
+      <ng-container *ngIf="!cargando && est && !puedeComprar">
+        <div class="sus-header">
+          <h1>{{ est.acceso_bloqueado ? 'Acceso pausado' : 'Tu cuenta está activa' }}</h1>
+          <p *ngIf="est.acceso_bloqueado">{{ 'El acceso de tu condominio está pausado. El plan no se puede gestionar desde esta app.' | unidad }}</p>
+          <p *ngIf="!est.acceso_bloqueado">El plan no se puede gestionar desde esta app.</p>
+        </div>
+        <div class="sus-links">
+          <button class="link" (click)="irAlPanel()" *ngIf="!est.acceso_bloqueado">Ir al panel</button>
+          <button class="link" (click)="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!cargando && est && puedeComprar">
         <div class="sus-header">
           <h1>{{ titulo }}</h1>
           <p *ngIf="est.estado === 'TRIAL' && est.requiere_tarjeta">
@@ -22,7 +35,7 @@
             Reintentaremos el cobro cada día. Cambia tu tarjeta o paga ahora para evitar la suspensión del servicio.
           </p>
           <p *ngIf="est.estado === 'SUSPENDED' || est.estado === 'EXPIRED' || est.estado === 'CANCELLED'">
-            El acceso de tu condominio está pausado. Paga para reactivarlo al instante.
+            {{ 'El acceso de tu condominio está pausado. Paga para reactivarlo al instante.' | unidad }}
           </p>
         </div>
 

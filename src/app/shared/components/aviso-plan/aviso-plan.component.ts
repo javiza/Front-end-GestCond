@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -8,6 +8,7 @@ import {
   SuscripcionEstado,
   SuscripcionService,
 } from 'src/app/core/services/suscripcion/suscripcion.service';
+import { PUEDE_COMPRAR } from 'src/app/core/compras';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 
 /** Cada cuánto se vuelve a consultar si la pantalla queda abierta. */
@@ -26,6 +27,7 @@ const PREFIJO = 'sentri.aviso-plan.';
   imports: [CommonModule, IonIcon],
 })
 export class AvisoPlanComponent implements OnInit, OnDestroy {
+  readonly puedeComprar = inject(PUEDE_COMPRAR);
   est: SuscripcionEstado | null = null;
   private temporizador?: ReturnType<typeof setInterval>;
   /** Respaldo si el navegador no permite guardar datos. */
@@ -89,6 +91,7 @@ export class AvisoPlanComponent implements OnInit, OnDestroy {
 
   get detalle(): string {
     const e = this.est!;
+    if (!this.puedeComprar) return '';
     switch (e.aviso_termino!.renovacion) {
       case 'AUTOMATICA': {
         const p = e.plan.precio_mensual;

@@ -1,20 +1,13 @@
-import { TestBed } from '@angular/core/testing';
-
 import { SharedQrService } from './shared-qr.service';
 
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
 describe('SharedQrService', () => {
-  let service: SharedQrService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()],
-});
-    service = TestBed.inject(SharedQrService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('entrega el último QR a quien se suscribe y lo olvida al limpiar', () => {
+    const s = new SharedQrService();
+    const vistos: unknown[] = [];
+    s.setQrData('QR-1');
+    s.qrData$.subscribe((d) => vistos.push(d));
+    expect(s.getQrData()).toBe('QR-1');
+    s.clearQrData();
+    expect(vistos).toEqual(['QR-1', null]);
   });
 });

@@ -17,3 +17,20 @@ li.atrasada { border-color: #d9822b; background: #fff4e5; }
 .estado { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #5a6683; }
 li.ahora .estado { color: #12a150; }
 li.atrasada .estado { color: #d9822b; }
+
+.anotar, .botones button, .acciones button { padding: 7px 10px; border: 1px solid var(--sentri-line, #e2e7f1); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+.anotar { width: 100%; margin-bottom: 8px; color: var(--sentri-blue, #2457f5); font-weight: 600; }
+.botones button.principal, .acciones button.principal { border-color: var(--sentri-blue, #2457f5); background: var(--sentri-blue, #2457f5); color: #fff; }
+button:disabled { opacity: .6; }
+.tel { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.tel label { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: #5a6683; }
+.tel input { padding: 7px 8px; border: 1px solid var(--sentri-line, #e2e7f1); border-radius: 8px; font-size: 14px; }
+.botones, .acciones { display: flex; gap: 6px; }
+.acciones { grid-column: 1 / -1; }
+.fallo { margin: 0 0 8px; font-size: 13px; color: #c62828; }
+
+/* Objetivo táctil: el botón de actualizar se usa con el dedo en la portería. */
+header > button.act {
+  min-width: 44px;
+  min-height: 44px;
+}

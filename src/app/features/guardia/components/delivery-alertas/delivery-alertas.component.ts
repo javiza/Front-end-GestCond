@@ -9,10 +9,12 @@ import {
   UMBRAL_DELIVERY_MIN,
 } from 'src/app/features/guardia/services/delivery-alertas.service';
 
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
+
 @Component({
   selector: 'app-delivery-alertas',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, IonicModule],
   templateUrl: './delivery-alertas.component.html',
   styleUrls: ['./delivery-alertas.component.scss'],
 })

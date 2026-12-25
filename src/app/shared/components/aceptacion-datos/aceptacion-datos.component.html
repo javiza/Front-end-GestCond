@@ -13,13 +13,13 @@
       <a routerLink="/terminos" target="_blank" rel="noopener">términos de uso</a> y la
       <a routerLink="/privacidad" target="_blank" rel="noopener">política de privacidad y tratamiento de datos personales</a>.
       Autorizo el tratamiento de mis datos (nombre, RUT, correo, dirección y los demás que ingrese)
-      y los del condominio para operar este servicio, conforme a la normativa chilena de
+      y los de la organización para operar este servicio, conforme a la normativa chilena de
       protección de datos personales.
     </ng-container>
     <ng-container *ngIf="variante === 'tercero'">
       Declaro contar con la autorización o el fundamento legal para registrar los datos
       personales de esta persona (nombre, RUT, contacto, dirección, vehículo u otros) y que serán
-      usados solo para la gestión y seguridad del condominio, según la
+      usados solo para la gestión y seguridad {{ 'del condominio' | unidad }}, según la
       <a routerLink="/privacidad" target="_blank" rel="noopener">política de privacidad</a>
       y la normativa chilena de protección de datos personales.
     </ng-container>

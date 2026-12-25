@@ -1,5 +1,5 @@
-import { finalize } from 'rxjs';
-import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Subscription, finalize } from 'rxjs';
+import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ToastController } from '@ionic/angular';
@@ -15,15 +15,24 @@ import { formatearRut, normalizarRut, rutValido } from 'src/app/shared/utils/rut
 import { fechaLocal } from 'src/app/shared/utils/horario';
 
 
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
+
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
+
+import { timeout } from 'rxjs';
+import { ClavesDeEnvio, ESPERA_REGISTRO_MS, sinRespuesta } from 'src/app/shared/utils/envio';
+
 @Component({
   selector: 'app-lista-visitas',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, BuscadorListaComponent],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonicModule, BuscadorListaComponent],
   templateUrl: './lista-visitas.component.html',
   styleUrls: ['./lista-visitas.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
 export class ListaVisitasComponent implements OnInit, OnDestroy {
+  private terminos = inject(TerminologiaService);
+  private claves = new ClavesDeEnvio();
   visitas: any[] = [];
   visitasFiltradas: any[] = [];
   paginatedVisitas: any[] = [];
@@ -117,10 +126,14 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
     }
     this.guardandoAcomp = true;
     this.errorAcomp = '';
+    const persona = { nombre, ...(rut ? { rut: normalizarRut(rut) } : {}) };
+    const envio = { id: d.id, ...persona };
     this.registroService
-      .agregarAcompanante(d.id, { nombre, ...(rut ? { rut: normalizarRut(rut) } : {}) })
+      .agregarAcompanante(d.id, { ...persona, clave_envio: this.claves.para(envio) })
+      .pipe(timeout(ESPERA_REGISTRO_MS))
       .subscribe({
         next: () => {
+          this.claves.olvidar(envio);
           this.guardandoAcomp = false;
           this.agregando = false;
           this.mostrarToast('Acompañante agregado.', 'success');
@@ -129,6 +142,10 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.guardandoAcomp = false;
+          if (sinRespuesta(err)) {
+            this.errorAcomp = 'No se pudo confirmar por falta de señal. Vuelve a guardar sin cambiar los datos: no se duplicará.';
+            return;
+          }
           const detalle = err?.error?.message;
           this.errorAcomp = (Array.isArray(detalle) ? detalle.join(' ') : detalle) || 'No se pudo agregar al acompañante.';
         },
@@ -161,11 +178,15 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
     this.esGuardia = this.auth.getUser()?.rol === 'guardia';
     this.cargarVisitas();
     this.socketService.onRegistroActualizado(this.alRegistroActualizado);
+    this.subReconexion = this.socketService.reconectado$.subscribe(() => this.cargarVisitas());
   }
 
   ngOnDestroy() {
     this.socketService.offRegistroActualizado(this.alRegistroActualizado);
+    this.subReconexion?.unsubscribe();
   }
+
+  private subReconexion?: Subscription;
 
   cargarVisitas() {
     this.cargando = true;
@@ -221,6 +242,7 @@ export class ListaVisitasComponent implements OnInit, OnDestroy {
           v.patente,
           v.tipoVehiculo,
           v.tipoVisita,
+          this.terminos.t(v.tipoVisita),
           v.lugarDestino,
           v.autorizadoPor,
           v.guardia?.nombre,

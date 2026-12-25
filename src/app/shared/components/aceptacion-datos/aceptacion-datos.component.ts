@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-aceptacion-datos',
   standalone: true,
-  imports: [NgIf, RouterLink],
+  imports: [UnidadPipe, NgIf, RouterLink],
   templateUrl: './aceptacion-datos.component.html',
   styleUrls: ['./aceptacion-datos.component.scss'],
 })

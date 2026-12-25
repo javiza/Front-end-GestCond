@@ -6,23 +6,27 @@
     <h3
       class="text-xl font-semibold text-center w-full block"
     >
-      Registro de Familiares
+      {{ 'Registro de Familiares' | unidad }}
     </h3>
-    <p class="form-intro">Completa los datos del familiar. Todo se puede editar antes de registrar.</p>
+    <p class="form-intro">{{ 'Completa los datos del familiar. Todo se puede editar antes de registrar.' | unidad }}</p>
 
     <form (ngSubmit)="ingresarFamiliar()" class="flex flex-col gap-3">
       <!-- NOMBRE -->
       <ion-item>
-        <ion-label position="stacked"> Nombre </ion-label>
+        <ion-input
 
-        <ion-input [(ngModel)]="nombre" name="nombre" required> </ion-input>
+          label="Nombre"
+
+          labelPlacement="stacked" [(ngModel)]="nombre" name="nombre" required> </ion-input>
       </ion-item>
 
       <!-- RUT -->
       <ion-item>
-        <ion-label position="stacked"> RUT </ion-label>
+        <ion-input
 
-<ion-input
+  label="RUT"
+
+  labelPlacement="stacked"
   [(ngModel)]="rut"
   name="rut"
   (ionInput)="onRutInput($event)"
@@ -32,23 +36,29 @@
 
       <!-- PARENTESCO -->
       <ion-item>
-        <ion-label position="stacked"> Parentesco </ion-label>
+        <ion-input
 
-        <ion-input [(ngModel)]="parentesco" name="parentesco"> </ion-input>
+          label="{{ 'Parentesco' | unidad }}"
+
+          labelPlacement="stacked" [(ngModel)]="parentesco" name="parentesco"> </ion-input>
       </ion-item>
 
       <!-- TELÉFONO -->
       <ion-item>
-        <ion-label position="stacked"> Teléfono </ion-label>
+        <ion-input
 
-        <ion-input [(ngModel)]="telefono" name="telefono"> </ion-input>
+          label="Teléfono"
+
+          labelPlacement="stacked" [(ngModel)]="telefono" name="telefono"> </ion-input>
       </ion-item>
 
       <!-- EMAIL -->
       <ion-item>
-        <ion-label position="stacked"> Email </ion-label>
+        <ion-input
 
-        <ion-input [(ngModel)]="email" name="email" type="email"> </ion-input>
+          label="Email"
+
+          labelPlacement="stacked" [(ngModel)]="email" name="email" type="email"> </ion-input>
       </ion-item>
 
       <!-- RESIDENTE -->
@@ -58,9 +68,11 @@
           <ion-icon name="people-outline" slot="start" color="primary">
           </ion-icon>
 
-          <ion-label position="stacked"> Buscar Residente </ion-label>
-
           <ion-input
+
+            label="{{ 'Buscar Residente' | unidad }}"
+
+            labelPlacement="stacked"
             [(ngModel)]="busquedaResidente"
             name="busquedaResidente"
             placeholder="Buscar nombre o dirección"
@@ -101,9 +113,11 @@
       <ion-item *ngIf="residenteSeleccionado">
         <ion-icon name="home-outline" slot="start" color="medium"> </ion-icon>
 
-        <ion-label position="stacked"> Residente Seleccionado </ion-label>
+        <ion-input
 
-        <ion-input [value]="residenteSeleccionado" readonly> </ion-input>
+          label="{{ 'Residente Seleccionado' | unidad }}"
+
+          labelPlacement="stacked" [value]="residenteSeleccionado" readonly> </ion-input>
       </ion-item>
 
       <!-- BOTONES -->
@@ -114,13 +128,13 @@
 
   <!-- TABLA -->
     <app-lista-admin
-    titulo="Lista de Familiares"
-    placeholder="Buscar nombre, casa o vehículo"
+    [titulo]="'Lista de Familiares' | unidad"
+    [placeholder]="'Buscar nombre, casa o vehículo' | unidad"
     [texto]="busqueda"
     [resultados]="familiaresFiltrados.length"
     [total]="familiares.length"
     [hayFilas]="paginatedFamiliares.length > 0"
-    [mensajeVacio]="busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay familiares registrados.'"
+    [mensajeVacio]="(busqueda.trim() ? 'Ningún resultado coincide con la búsqueda.' : 'No hay familiares registrados.') | unidad"
     anchoMax="max-w-6xl"
     [pagina]="currentPage"
     [totalPaginas]="totalPages"
@@ -134,12 +148,12 @@
           <tr>
             <th class="py-2 px-3">Nombre</th>
             <th class="py-2 px-3">RUT</th>
-            <th class="py-2 px-3">Parentesco</th>
+            <th class="py-2 px-3">{{ 'Parentesco' | unidad }}</th>
             <th class="py-2 px-3">Teléfono</th>
             <th class="py-2 px-3">Email</th>
-            <th class="py-2 px-3">Residente (propietario)</th>
+            <th class="py-2 px-3">{{ 'Residente (propietario)' | unidad }}</th>
             <th class="py-2 px-3">{{ 'Casa' | unidad }}</th>
-            <th class="py-2 px-3">Vehículos del familiar</th>
+            <th class="py-2 px-3">{{ 'Vehículos del familiar' | unidad }}</th>
             <th class="py-2 px-3">Acciones</th>
           </tr>
         </thead>
@@ -151,16 +165,16 @@
             <td class="py-2 px-3">{{ familiar.nombre }}</td>
             <td class="py-2 px-3">
               {{ dato(familiar, 'rut').valor }}
-              <div *ngIf="dato(familiar, 'rut').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+              <div *ngIf="dato(familiar, 'rut').delPropietario" class="text-xs italic text-gray-500">{{ '(del propietario)' | unidad }}</div>
             </td>
             <td class="py-2 px-3">{{ familiar.parentesco || "-" }}</td>
             <td class="py-2 px-3">
               {{ dato(familiar, 'telefono').valor }}
-              <div *ngIf="dato(familiar, 'telefono').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+              <div *ngIf="dato(familiar, 'telefono').delPropietario" class="text-xs italic text-gray-500">{{ '(del propietario)' | unidad }}</div>
             </td>
             <td class="py-2 px-3">
               {{ dato(familiar, 'email').valor }}
-              <div *ngIf="dato(familiar, 'email').delPropietario" class="text-xs italic text-gray-500">(del propietario)</div>
+              <div *ngIf="dato(familiar, 'email').delPropietario" class="text-xs italic text-gray-500">{{ '(del propietario)' | unidad }}</div>
             </td>
             <td class="py-2 px-3">{{ familiar.residente?.nombre || "-" }}</td>
             <td class="py-2 px-3">

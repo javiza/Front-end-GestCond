@@ -1,3 +1,4 @@
+import { PUEDE_COMPRAR } from 'src/app/core/compras';
 import { addIcons as addIconsMenu } from 'ionicons';
 import {
   addCircleOutline,
@@ -33,7 +34,7 @@ import {
 } from 'ionicons/icons';
 import { AppFooterComponent } from 'src/app/shared/components/app-footer/app-footer.component';
 import { SessionInfoComponent } from 'src/app/shared/components/session-info/session-info.component';
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -114,7 +115,7 @@ export class GestionLocatariosPage {
           hojas: [
             { id: 'registrarCasa', texto: 'Agregar casa', unidad: true, icono: 'add-circle-outline' },
             { id: 'listarCasas', texto: 'Lista casas', unidad: true, icono: 'list-outline' },
-            { id: 'tipoUnidad', texto: 'Tipo de propiedad', icono: 'pricetag-outline' },
+            { id: 'tipoUnidad', texto: 'Tipo de organización', icono: 'pricetag-outline' },
           ],
         },
         {
@@ -206,6 +207,38 @@ export class GestionLocatariosPage {
     },
   ];
 
+  /** En una empresa: sin familiares (son de una vivienda) y con nombres propios de una organización. */
+  private readonly menuEmpresa: MenuBloque[] = this.menu.map((b) => ({
+    titulo: b.titulo === 'Comunidad' ? 'Organización' : b.titulo,
+    items: b.items.map((it) => {
+      if (it.clave === 'empresas') {
+        return {
+          ...it,
+          texto: 'Empresas contratistas',
+          hojas: it.hojas?.map((h) => ({ ...h, texto: `${h.texto} ${h.texto.endsWith('s') ? 'contratistas' : 'contratista'}` })),
+        };
+      }
+      return it.hojas ? { ...it, hojas: it.hojas.filter((h) => h.id !== 'gestionarFamiliares') } : it;
+    }),
+  }));
+
+  private readonly puedeComprar = inject(PUEDE_COMPRAR);
+  private readonly visibles = { casa: this.segunPlataforma(this.menu), empresa: this.segunPlataforma(this.menuEmpresa) };
+
+  /** En el teléfono no se ofrece el plan: la app no vende (ver core/compras.ts). */
+  private segunPlataforma(menu: MenuBloque[]): MenuBloque[] {
+    if (this.puedeComprar) return menu;
+    return menu.map((b) => ({ ...b, items: b.items.filter((it) => it.accion !== 'suscripcion') }));
+  }
+
+  get esEmpresa(): boolean {
+    return this.terminologia.tipo() === 'empresa';
+  }
+
+  get menuVisible(): MenuBloque[] {
+    return this.esEmpresa ? this.visibles.empresa : this.visibles.casa;
+  }
+
   /** Título y ubicación (bloque · grupo) que se muestran arriba según el botón elegido. */
   private readonly titulos: Record<string, { titulo: string; detalle: string }> = (() => {
     const t: Record<string, { titulo: string; detalle: string }> = {};
@@ -238,6 +271,15 @@ export class GestionLocatariosPage {
   }
 
   get cabecera() {
+    if (this.esEmpresa && this.seccionActiva) {
+      for (const b of this.menuEmpresa) {
+        for (const it of b.items) {
+          const hoja = it.hojas?.find((h) => h.id === this.seccionActiva);
+          if (hoja) return { titulo: hoja.texto, detalle: `${b.titulo} · ${it.texto}` };
+          if (it.id === this.seccionActiva) return { titulo: it.texto, detalle: b.titulo };
+        }
+      }
+    }
     return (this.seccionActiva && this.titulos[this.seccionActiva]) || { titulo: 'Inicio', detalle: 'Bienvenido administrador' };
   }
 
@@ -299,7 +341,7 @@ export class GestionLocatariosPage {
   /** Ionic conserva la pantalla en memoria: al volver a ella se revisa el aviso del plan. */
   ionViewWillEnter() {
     this.avisoPlan?.revisar();
-    // Primer ingreso del administrador: pregunta cómo se llamarán las unidades (casas, habitaciones…)
+    // Primer ingreso del administrador: pregunta cómo se llamarán las unidades (casas, departamentos, destinos…)
     if (this.authService.getUser()?.rol === 'administrador') {
       void this.terminologia.preguntarSiFalta();
     }

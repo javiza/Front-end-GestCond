@@ -12,8 +12,9 @@
 
     <form (ngSubmit)="ingresarEmpresa()" class="flex flex-col gap-3">
       <ion-item>
-        <ion-label position="stacked">Nombre Encargado</ion-label>
         <ion-input
+          label="Nombre Encargado"
+          labelPlacement="stacked"
           [(ngModel)]="nombre_encargado"
           name="nombre_encargado"
           required
@@ -21,8 +22,9 @@
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Nombre Empresa</ion-label>
         <ion-input
+          label="Nombre Empresa"
+          labelPlacement="stacked"
           [(ngModel)]="nombre_empresa"
           name="nombre_empresa"
           required
@@ -30,8 +32,9 @@
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">RUT</ion-label>
         <ion-input
+          label="RUT"
+          labelPlacement="stacked"
           [(ngModel)]="rut"
           name="rut"
           (ionInput)="onRutInput($event)"
@@ -39,18 +42,21 @@
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Rubro</ion-label>
-        <ion-input [(ngModel)]="rubro" name="rubro"></ion-input>
+        <ion-input
+          label="Rubro"
+          labelPlacement="stacked" [(ngModel)]="rubro" name="rubro"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Teléfono</ion-label>
-        <ion-input [(ngModel)]="telefono" name="telefono"></ion-input>
+        <ion-input
+          label="Teléfono"
+          labelPlacement="stacked" [(ngModel)]="telefono" name="telefono"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Email</ion-label>
-        <ion-input [(ngModel)]="email" name="email" type="email"></ion-input>
+        <ion-input
+          label="Email"
+          labelPlacement="stacked" [(ngModel)]="email" name="email" type="email"></ion-input>
       </ion-item>
 
       <app-form-acciones [editando]="!!id" (cancelar)="cancelarEdicion()"></app-form-acciones>

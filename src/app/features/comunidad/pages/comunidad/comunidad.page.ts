@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,12 +16,12 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
 @Component({
   selector: 'app-comunidad',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonicModule],
   template: `
     <ion-header>
       <ion-toolbar color="primary">
         <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
-        <ion-title>Servicios del condominio</ion-title>
+        <ion-title>{{ 'Servicios del condominio' | unidad }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -29,7 +30,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
         <p>Gestiona encomiendas, incidentes, reservas, mantenciones y alertas.</p>
       </section>
 
-      <ion-segment [value]="tipo" (ionChange)="cambiarTipo($event.detail.value)">
+      <ion-segment scrollable="true" [value]="tipo" (ionChange)="cambiarTipo($event.detail.value)">
         <ion-segment-button *ngFor="let opcion of tiposVisibles" [value]="opcion.value">
           <ion-label>{{ opcion.label }}</ion-label>
         </ion-segment-button>
@@ -38,7 +39,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ tituloFormulario }}</ion-card-title>
-          <ion-card-subtitle>Los registros quedan asociados al condominio de tu sesión.</ion-card-subtitle>
+          <ion-card-subtitle>{{ 'Los registros quedan asociados al condominio de tu sesión.' | unidad }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-item>

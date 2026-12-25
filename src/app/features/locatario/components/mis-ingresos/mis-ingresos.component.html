@@ -17,23 +17,27 @@
   </ion-item>
 
   <ion-item class="amplio">
-    <ion-label position="stacked">Fecha de entrada</ion-label>
-    <ion-input type="date" [(ngModel)]="filtros.fecha"
+    <ion-input
+      label="Fecha de entrada"
+      labelPlacement="stacked" type="date" [(ngModel)]="filtros.fecha"
                (ionInput)="filtros.fecha = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
   </ion-item>
   <ion-item>
-    <ion-label position="stacked">Desde la hora</ion-label>
-    <ion-input type="time" [(ngModel)]="filtros.desde"
+    <ion-input
+      label="Desde la hora"
+      labelPlacement="stacked" type="time" [(ngModel)]="filtros.desde"
                (ionInput)="filtros.desde = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
   </ion-item>
   <ion-item>
-    <ion-label position="stacked">Hasta la hora</ion-label>
-    <ion-input type="time" [(ngModel)]="filtros.hasta"
+    <ion-input
+      label="Hasta la hora"
+      labelPlacement="stacked" type="time" [(ngModel)]="filtros.hasta"
                (ionInput)="filtros.hasta = $any($event).detail.value ?? ''; actualizar(350)"></ion-input>
   </ion-item>
   <ion-item class="amplio">
-    <ion-label position="stacked">Tipo de visita</ion-label>
-    <ion-select interface="popover" [(ngModel)]="filtros.tipo_visita" (ionChange)="filtros.tipo_visita = $any($event).detail.value; actualizar()">
+    <ion-select
+      label="Tipo de visita"
+      labelPlacement="stacked" interface="popover" [(ngModel)]="filtros.tipo_visita" (ionChange)="filtros.tipo_visita = $any($event).detail.value; actualizar()">
       <ion-select-option value="">Todos</ion-select-option>
       <ion-select-option value="visita">Visita</ion-select-option>
       <ion-select-option value="delivery">Delivery</ion-select-option>

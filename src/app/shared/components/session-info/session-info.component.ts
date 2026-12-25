@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -20,7 +21,7 @@ const ROLES: Record<string, string> = {
 @Component({
   selector: 'app-session-info',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [UnidadPipe, CommonModule, IonicModule],
   templateUrl: './session-info.component.html',
   styleUrls: ['./session-info.component.scss'],
 })

@@ -2,7 +2,7 @@
   <main class="wrap">
     <header>
       <p class="eyebrow">REGISTERIA · CONTROL DE ACCESO</p>
-      <h1>Planes para tu condominio</h1>
+      <h1>Planes para tu organización</h1>
       <p>Compara los planes disponibles. El precio se consulta directamente desde la configuración vigente de la plataforma.</p>
     </header>
 
@@ -15,7 +15,7 @@
         <p>{{ p.descripcion || 'Herramientas para organizar el control de acceso y la operación de tu comunidad.' }}</p>
         <strong>{{ precio(p.precio_mensual) }}<small *ngIf="p.precio_mensual !== null"> / mes</small></strong>
         <ul><li>{{ diasTrial }} días de prueba inicial</li><li>Administración centralizada</li><li>Control de acceso por perfiles</li></ul>
-        <a routerLink="/registro">Registrar mi condominio</a>
+        <a routerLink="/registro">Registrar mi organización</a>
       </article>
       <p *ngIf="!planes.length">No hay planes publicados por el momento. Contáctanos para conocer disponibilidad.</p>
     </section>

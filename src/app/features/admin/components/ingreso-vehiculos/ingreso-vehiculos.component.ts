@@ -1,5 +1,6 @@
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -47,6 +48,7 @@ import { FormAccionesComponent } from 'src/app/shared/components/form-acciones/f
     ],
 })
 export class IngresoVehiculosComponent implements OnInit {
+  private readonly terminologia = inject(TerminologiaService);
   vehiculos: Vehiculo[] = [];
   vehiculosFiltrados: Vehiculo[] = [];
   paginatedVehiculos: Vehiculo[] = [];
@@ -72,6 +74,12 @@ export class IngresoVehiculosComponent implements OnInit {
   tipo_vehiculo = '';
   id_casa: number | null = null;
   direccionCasaSeleccionada = '';
+
+  private readonly terminos = inject(TerminologiaService);
+  /** En una empresa no hay sesiones de locatario. */
+  get esEmpresa(): boolean {
+    return this.terminos.tipo() === 'empresa';
+  }
 
   constructor(
     private vehiculosService: VehiculosService,
@@ -205,7 +213,7 @@ export class IngresoVehiculosComponent implements OnInit {
       }));
     const familiares = this.familiares
       .filter((f) => f.residente?.casa?.id === casa.id && f.activo !== false)
-      .map((f) => ({ value: `f:${f.id}`, etiqueta: `${f.nombre} (familiar)` }));
+      .map((f) => ({ value: `f:${f.id}`, etiqueta: `${f.nombre} (${this.terminologia.t('familiar')})` }));
     this.propietarios = [...residentes, ...familiares];
   }
 

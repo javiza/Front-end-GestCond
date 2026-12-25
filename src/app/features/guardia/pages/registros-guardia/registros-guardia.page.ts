@@ -43,6 +43,7 @@ import { RondasGuardiaComponent } from 'src/app/features/guardia/components/rond
 import { ListaRondasComponent } from 'src/app/features/guardia/components/lista-rondas/lista-rondas.component';
 import { DeliveryAlertasComponent } from 'src/app/features/guardia/components/delivery-alertas/delivery-alertas.component';
 import { DeliveryAlertasService } from 'src/app/features/guardia/services/delivery-alertas.service';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 import { MiPorteria, TerrenoService } from 'src/app/core/services/terreno/terreno.service';
 import { UbicacionesComponent } from 'src/app/features/guardia/components/ubicaciones/ubicaciones.component';
@@ -131,6 +132,10 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
   avisoSinTurno = false;
   private subTurno?: Subscription;
 
+  get esEmpresa(): boolean {
+    return this.terminologia.tipo() === 'empresa';
+  }
+
   get tieneTurno(): boolean {
     return !!this.estado.turno;
   }
@@ -151,6 +156,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
         this.bloquearPorFaltaDeTurno();
       }
     });
+    this.terminologia.cargar().subscribe({ error: () => {} });
     this.turnoActual.refrescar();
     this.esperadas.iniciar();
     this.deliveryAlertas.iniciar();
@@ -220,6 +226,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     private deliveryAlertas: DeliveryAlertasService,
     private ubicacion: UbicacionService,
     private terreno: TerrenoService,
+    private terminologia: TerminologiaService,
   ) {
     addIconsMenu({ chevronDownOutline, addCircleOutline, albumsOutline, bookOutline, clipboardOutline, createOutline, listOutline, locationOutline, logInOutline, logOutOutline, menuOutline, notificationsOutline, personAddOutline, personCircleOutline, searchOutline, timeOutline, walkOutline });
     this.turno$ = this.turnoActual.estado$;

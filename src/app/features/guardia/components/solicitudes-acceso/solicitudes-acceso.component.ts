@@ -47,7 +47,7 @@ interface FormLlamada {
     <h2>Autorización de ingreso</h2>
 
     <div class="instrucciones" *ngIf="cfg?.instrucciones_guardia">
-      <strong>Instrucciones del condominio:</strong> {{ cfg?.instrucciones_guardia }}
+      <strong>{{ 'Instrucciones del condominio:' | unidad }}</strong> {{ cfg?.instrucciones_guardia }}
     </div>
 
     <!-- 1. NUEVA VISITA -->
@@ -62,7 +62,7 @@ interface FormLlamada {
         <label>Tipo
           <select [(ngModel)]="form.tipo_visita" name="tipo">
             <option value="visita">Visita</option>
-            <option value="delivery">Delivery</option>
+            <option value="delivery">{{ 'Delivery' | unidad }}</option>
             <option value="trabajador">Trabajador</option>
           </select></label>
         <label>Nombre del visitante
@@ -99,7 +99,7 @@ interface FormLlamada {
         <span class="chip emer" *ngIf="s.es_emergencia">EMERGENCIA</span>
       </div>
       <div class="muted">
-        {{ s.visitante.tipo_visita }}
+        {{ s.visitante.tipo_visita | unidad }}
         <span *ngIf="s.visitante.rut"> · RUT {{ s.visitante.rut }}</span>
         <span *ngIf="s.visitante.patente"> · {{ s.visitante.patente }}</span>
       </div>

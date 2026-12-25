@@ -2,7 +2,7 @@
   <div class="session-condo" *ngIf="condominio" [attr.title]="condominio">
     <span class="condo-icon"><ion-icon name="business-outline"></ion-icon></span>
     <span class="session-text">
-      <small>Condominio</small>
+      <small>{{ 'Condominio' | unidad }}</small>
       <select
         *ngIf="condominios.length > 1; else unico"
         class="condo-select"
@@ -21,7 +21,7 @@
   <div class="session-user" *ngIf="nombre" [attr.title]="nombre">
     <span class="user-avatar">{{ iniciales }}</span>
     <span class="session-text">
-      <small>{{ rol || 'Usuario' }}</small>
+      <small>{{ (rol || 'Usuario') | unidad }}</small>
       <strong>{{ nombre }}</strong>
     </span>
   </div>

@@ -18,7 +18,7 @@
   </p>
 
   <div class="barra">
-    <button type="button" class="btn" (click)="agregarPersona('familiar')" [disabled]="guardando">+ Residente</button>
+    <button type="button" class="btn" (click)="agregarPersona('familiar')" [disabled]="guardando">{{ '+ Residente' | unidad }}</button>
   </div>
 
   <p class="aviso" *ngIf="aviso" role="status" [class.aviso-error]="avisoError">{{ aviso }}</p>
@@ -76,9 +76,9 @@
         <h3>{{ i.nombre }}</h3>
         <div class="etiquetas">
           <span class="etiqueta destacada" *ngIf="i.es_yo">Tú</span>
-          <span class="etiqueta">Residente</span>
+          <span class="etiqueta">{{ 'Residente' | unidad }}</span>
           <span class="etiqueta" *ngIf="i.tipo === 'familiar' && i.parentesco">{{ i.parentesco }}</span>
-          <span class="etiqueta" *ngIf="i.es_dueno">Dueño</span>
+          <span class="etiqueta" *ngIf="i.es_dueno">{{ 'Dueño' | unidad }}</span>
         </div>
       </header>
 
@@ -97,7 +97,7 @@
         </dd>
 
         <ng-container *ngIf="i.tipo === 'residente' && i.parentesco">
-          <dt>Parentesco</dt>
+          <dt>{{ 'Parentesco' | unidad }}</dt>
           <dd>{{ i.parentesco }}</dd>
         </ng-container>
 
@@ -125,7 +125,7 @@
 
   <section class="otros" *ngIf="datos.otros_vehiculos.length">
     <h4>{{ 'Otros vehículos de la casa' | unidad }}</h4>
-    <p class="vacio">Sin dueño asignado: edítalos para indicar a nombre de quién están.</p>
+    <p class="vacio">{{ 'Sin dueño asignado: edítalos para indicar a nombre de quién están.' | unidad }}</p>
     <ul>
       <ng-container *ngFor="let v of datos.otros_vehiculos">
         <ng-container *ngTemplateOutlet="vehiculo; context: { $implicit: v, dueno: '' }"></ng-container>

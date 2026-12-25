@@ -7,6 +7,23 @@
     <button type="button" class="act" (click)="actualizar()" aria-label="Actualizar">↻</button>
   </header>
 
+  <ng-container *ngIf="esEmpresa">
+    <button type="button" class="anotar" *ngIf="!formAbierto" (click)="abrirForm()">+ Anotar visita avisada por teléfono</button>
+    <form class="tel" *ngIf="formAbierto" (ngSubmit)="anotar()">
+      <label>Nombre del visitante<input name="nombre" [(ngModel)]="nueva.nombre_visita" maxlength="100" autocomplete="off" /></label>
+      <label>RUT (opcional)<input name="rut" [(ngModel)]="nueva.rut" maxlength="12" autocomplete="off" /></label>
+      <label>Patente (opcional)<input name="patente" [(ngModel)]="nueva.patente" maxlength="10" autocomplete="off" /></label>
+      <label>Coordinado con<input name="coordinado" [(ngModel)]="nueva.coordinado_con" maxlength="100" autocomplete="off" placeholder="Quién llamó o autorizó" /></label>
+      <label>Destino<input name="destino" [(ngModel)]="nueva.lugar_destino" maxlength="100" autocomplete="off" /></label>
+      <label>Llegada estimada<input type="datetime-local" name="llegada" [(ngModel)]="nueva.llegada" /></label>
+      <div class="botones">
+        <button type="submit" class="principal" [disabled]="ocupado">Guardar</button>
+        <button type="button" (click)="formAbierto = false">Cancelar</button>
+      </div>
+    </form>
+    <p class="fallo" *ngIf="error" role="alert">{{ error }}</p>
+  </ng-container>
+
   <p class="nota" *ngIf="ahora(lista) as n">
     {{ n === 1 ? '1 visita dentro de su horario' : n + ' visitas dentro de su horario' }}
   </p>
@@ -26,6 +43,10 @@
         </small>
       </span>
       <span class="estado">{{ etiqueta(v) }}</span>
+      <span class="acciones" *ngIf="esEmpresa">
+        <button type="button" class="principal" (click)="llego(v)" [disabled]="ocupado">Llegó: registrar ingreso</button>
+        <button type="button" *ngIf="v.telefonica" (click)="quitar(v)" [disabled]="ocupado">Quitar</button>
+      </span>
     </li>
   </ul>
 </aside>

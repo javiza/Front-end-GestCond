@@ -43,13 +43,13 @@
     </p>
 
     <section *ngFor="let g of grupos" class="grupo">
-      <h3>{{ g.categoria }}</h3>
+      <h3>{{ g.categoria | unidad }}</h3>
       <details *ngFor="let p of g.preguntas" [open]="!!busqueda.trim() && grupos.length === 1 && g.preguntas.length === 1">
-        <summary>{{ p.pregunta }}</summary>
+        <summary>{{ p.pregunta | unidad }}</summary>
         <div class="resp">
-          <p>{{ p.respuesta }}</p>
+          <p>{{ p.respuesta | unidad }}</p>
           <ol *ngIf="p.pasos?.length">
-            <li *ngFor="let s of p.pasos">{{ s }}</li>
+            <li *ngFor="let s of p.pasos">{{ s | unidad }}</li>
           </ol>
         </div>
       </details>
@@ -72,8 +72,8 @@
 
   <div #tarjeta class="tour-tarjeta" [class.centrada]="!foco" [ngStyle]="tarjetaEstilo">
     <p class="contador">Paso {{ indice + 1 }} de {{ pasos.length }}</p>
-    <h3>{{ paso.titulo }}</h3>
-    <p class="texto">{{ paso.texto }}</p>
+    <h3>{{ paso.titulo | unidad }}</h3>
+    <p class="texto">{{ paso.texto | unidad }}</p>
     <div class="puntos" aria-hidden="true">
       <span *ngFor="let _ of pasos; let i = index" [class.act]="i === indice"></span>
     </div>

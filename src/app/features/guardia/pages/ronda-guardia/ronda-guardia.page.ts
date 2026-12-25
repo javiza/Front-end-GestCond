@@ -1,6 +1,6 @@
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonicModule, NavController } from '@ionic/angular';
@@ -20,14 +20,19 @@ import { UbicacionService } from '../../services/ubicacion.service';
 type Seccion = 'ronda' | 'ingresos' | 'observaciones' | 'turno' | 'ubicacion';
 
 /** Sesión del guardia de ronda: pensada para usarse en el teléfono mientras recorre el recinto. */
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
+
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
+
 @Component({
   selector: 'app-ronda-guardia',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, SessionInfoComponent, ObservacionesTurnoComponent, UbicacionesComponent],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonicModule, SessionInfoComponent, ObservacionesTurnoComponent, UbicacionesComponent],
   templateUrl: './ronda-guardia.page.html',
   styleUrls: ['./ronda-guardia.page.scss'],
 })
 export class RondaGuardiaPage implements OnInit, OnDestroy {
+  private terminos = inject(TerminologiaService);
   readonly secciones: { id: Seccion; nombre: string }[] = [
     { id: 'ronda', nombre: 'Mi ronda' },
     { id: 'ingresos', nombre: 'Ingresos' },
@@ -149,7 +154,7 @@ export class RondaGuardiaPage implements OnInit, OnDestroy {
 
   filtrar() {
     this.filtrados = this.ingresos
-      .filter((v) => coincide(this.busqueda, [v.nombre, v.rut, v.patente, v.lugarDestino, v.autorizadoPor, v.tipoVisita]))
+      .filter((v) => coincide(this.busqueda, [v.nombre, v.rut, v.patente, v.lugarDestino, v.autorizadoPor, v.tipoVisita, this.terminos.t(v.tipoVisita)]))
       .slice(0, 50);
   }
 

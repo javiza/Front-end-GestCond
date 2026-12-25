@@ -1,20 +1,10 @@
-import { TestBed } from '@angular/core/testing';
-
+import { describeServicio } from 'src/app/testing/peticiones';
 import { FamiliaresService } from './familiares.service';
 
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
-describe('FamiliaresService', () => {
-  let service: FamiliaresService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()],
-});
-    service = TestBed.inject(FamiliaresService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+describeServicio('FamiliaresService', FamiliaresService, [
+  ['lista', (s) => s.findAll(), 'GET', '/familiares'],
+  ['busca uno', (s) => s.findOne(7), 'GET', '/familiares/7'],
+  ['crea', (s) => s.create({ nombre: "Ana" } as any), 'POST', '/familiares', { nombre: "Ana" }],
+  ['edita', (s) => s.update(7, { nombre: "Ana" } as any), 'PATCH', '/familiares/7', { nombre: "Ana" }],
+  ['elimina', (s) => s.remove(7), 'DELETE', '/familiares/7'],
+]);

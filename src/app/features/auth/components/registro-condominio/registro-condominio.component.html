@@ -1,26 +1,26 @@
 <div class="reg-card">
   <div class="reg-header">
-    <h2>Registra tu condominio</h2>
-    <p>Crea la cuenta de tu condominio y su administrador. Los datos quedan aislados de otros condominios.</p>
+    <h2>Registra tu organización</h2>
+    <p>Crea la cuenta de tu organización y su administrador. Los datos quedan aislados de otras cuentas.</p>
   </div>
 
   <div class="reg-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
 
   <form (ngSubmit)="registrar()" autocomplete="off" novalidate>
     <!-- ============ CONDOMINIO ============ -->
-    <h3 class="section-title">Datos del condominio</h3>
+    <h3 class="section-title">Datos de la organización</h3>
 
     <label class="field">
-      <span class="field-label">Nombre del condominio</span>
+      <span class="field-label">Nombre de la organización</span>
       <span class="input-group" [class.invalid]="intentado && !nombre.trim()">
         <ion-icon name="business-outline"></ion-icon>
-        <input type="text" [(ngModel)]="nombre" name="nombre" placeholder="Condominio Los Alerces" maxlength="150" />
+        <input type="text" [(ngModel)]="nombre" name="nombre" placeholder="Los Alerces" maxlength="150" />
       </span>
     </label>
 
     <div class="grid-2">
       <label class="field">
-        <span class="field-label">RUT del condominio</span>
+        <span class="field-label">RUT de la organización</span>
         <span class="input-group" [class.invalid]="(intentado || rut.length > 7) && !rutOk">
           <ion-icon name="card-outline"></ion-icon>
           <input
@@ -37,10 +37,10 @@
       </label>
 
       <label class="field">
-        <span class="field-label">Correo del condominio</span>
+        <span class="field-label">Correo de la organización</span>
         <span class="input-group" [class.invalid]="intentado && !correoOk">
           <ion-icon name="mail-outline"></ion-icon>
-          <input type="email" [(ngModel)]="correo" name="correo" placeholder="contacto@condominio.cl" inputmode="email" />
+          <input type="email" [(ngModel)]="correo" name="correo" placeholder="contacto@organizacion.cl" inputmode="email" />
         </span>
         <span class="field-hint err" *ngIf="intentado && !correoOk">Correo no válido</span>
       </label>

@@ -4,7 +4,7 @@ import { AlertController, ToastController } from '@ionic/angular/standalone';
 import { Observable, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-export type TipoUnidad = 'casas' | 'habitaciones' | 'departamentos';
+export type TipoUnidad = 'casas' | 'departamentos' | 'empresa';
 
 export interface EstadoTerminologia {
   /** null = el administrador todavía no eligió. */
@@ -28,14 +28,14 @@ interface Vocabulario {
 
 export const OPCIONES_UNIDAD: { valor: TipoUnidad; etiqueta: string }[] = [
   { valor: 'casas', etiqueta: 'Casas' },
-  { valor: 'habitaciones', etiqueta: 'Habitaciones' },
   { valor: 'departamentos', etiqueta: 'Departamentos' },
+  { valor: 'empresa', etiqueta: 'Empresa' },
 ];
 
 const VOCABULARIO: Record<TipoUnidad, Vocabulario> = {
   casas: { singular: 'casa', plural: 'casas', genero: 'f', etiqueta: 'Casas', ejemplo: 'Los Lirios 123' },
-  habitaciones: { singular: 'habitación', plural: 'habitaciones', genero: 'f', etiqueta: 'Habitaciones', ejemplo: '12' },
   departamentos: { singular: 'departamento', plural: 'departamentos', genero: 'm', etiqueta: 'Departamentos', ejemplo: '304' },
+  empresa: { singular: 'destino', plural: 'destinos', genero: 'm', etiqueta: 'Empresa', ejemplo: 'Recepción' },
 };
 
 const DET_MASCULINO: Record<string, string> = {
@@ -70,6 +70,85 @@ function conMayuscula(original: string, nuevo: string): string {
   return original[0] === original[0].toUpperCase() ? nuevo[0].toUpperCase() + nuevo.slice(1) : nuevo;
 }
 
+/** Solo para empresas: "condominio" → "empresa" (cambia de género), "residente" → "colaborador". */
+const RE_ORGANIZACION =
+  /(^|[^\p{L}\d_/-])((?:(de|a)\s+)?(el|los|un|unos|este|estos|ese|esos|otro|otros|ningún)\s+|(del|al)\s+)?(condominios?|conjuntos?\s+habitacional(?:es)?)(?![\p{L}\d_/-])(\s+(?:nuev|registrad|cread|seleccionad|asignad|elegid|mism|eliminad|actualizad|preparad|pausad)(?:os?))?/giu;
+const RE_RESIDENTE = /(^|[^\p{L}\d_/-])(residentes?|locatarios?)(?![\p{L}\d_/-])/giu;
+const RE_ENCARGADO = /(^|[^\p{L}\d_/-])(dueños?|propietarios?)(?![\p{L}\d_/-])/giu;
+const RE_FAMILIAR = /(^|[^\p{L}\d_/-])(familiar(?:es)?)(?![\p{L}\d_/-])/giu;
+const RE_PARENTESCO = /(^|[^\p{L}\d_/.-])(parentesco)(?![\p{L}\d_/-])/giu;
+const DET_FEMENINO: Record<string, string> = {
+  el: 'la', los: 'las', un: 'una', unos: 'unas', este: 'esta', estos: 'estas',
+  ese: 'esa', esos: 'esas', otro: 'otra', otros: 'otras', ningún: 'ninguna',
+};
+
+/** Solo para empresas: "delivery" → "encomienda" (femenino) y "conjunto" → "recinto". */
+const RE_DELIVERY =
+  /(^|[^\p{L}\d_/.-])((?:(de|a)\s+)?(el|los|un|unos|este|estos|ese|esos)\s+|(del|al)\s+)?(delivery|deliveries)(?![\p{L}\d_/-])/giu;
+const RE_CONJUNTO = /(^|[^\p{L}\d_/.-])(?<!\ben\s)(conjuntos?)(?![\p{L}\d_/-])(?!\s+habitacional)/giu;
+
+function traducirDelivery(
+  _m: string,
+  previo: string,
+  articuloCompleto: string | undefined,
+  prep: string | undefined,
+  articulo: string | undefined,
+  contraccion: string | undefined,
+  sustantivo: string,
+): string {
+  let salida = previo;
+  if (articuloCompleto) {
+    const det = contraccion
+      ? contraccion.toLowerCase() === 'del' ? 'de la' : 'a la'
+      : `${prep ? prep.toLowerCase() + ' ' : ''}${DET_FEMENINO[articulo!.toLowerCase()]}`;
+    salida += igualarMayusculas(articuloCompleto.trim(), det) + ' ';
+  }
+  return salida + igualarMayusculas(sustantivo, /ies$/i.test(sustantivo) ? 'encomiendas' : 'encomienda');
+}
+
+function traducirOrganizacion(texto: string): string {
+  return texto
+    .replace(RE_DELIVERY, traducirDelivery)
+    .replace(RE_CONJUNTO, (_m: string, previo: string, p: string) =>
+      previo + igualarMayusculas(p, /s$/i.test(p) ? 'recintos' : 'recinto'),
+    )
+    .replace(
+      RE_ORGANIZACION,
+      (
+        _m: string,
+        previo: string,
+        articuloCompleto: string | undefined,
+        prep: string | undefined,
+        articulo: string | undefined,
+        contraccion: string | undefined,
+        sustantivo: string,
+        adjetivo: string | undefined,
+      ) => {
+        const plural = /s$/i.test(sustantivo.split(/\s+/)[0]);
+        let salida = previo;
+        if (articuloCompleto) {
+          const det = contraccion
+            ? contraccion.toLowerCase() === 'del' ? 'de la' : 'a la'
+            : `${prep ? prep.toLowerCase() + ' ' : ''}${DET_FEMENINO[articulo!.toLowerCase()]}`;
+          salida += igualarMayusculas(articuloCompleto.trim(), det) + ' ';
+        }
+        salida += igualarMayusculas(sustantivo, plural ? 'empresas' : 'empresa');
+        if (adjetivo) salida += adjetivo.replace(/o(s?)$/i, 'a$1');
+        return salida;
+      },
+    )
+    .replace(RE_RESIDENTE, (_m: string, previo: string, p: string) =>
+      previo + igualarMayusculas(p, /s$/i.test(p) ? 'colaboradores' : 'colaborador'),
+    )
+    .replace(RE_FAMILIAR, (_m: string, previo: string, p: string) =>
+      previo + igualarMayusculas(p, /es$/i.test(p) ? 'integrantes' : 'integrante'),
+    )
+    .replace(RE_PARENTESCO, (_m: string, previo: string, p: string) => previo + igualarMayusculas(p, 'cargo'))
+    .replace(RE_ENCARGADO, (_m: string, previo: string, p: string) =>
+      previo + igualarMayusculas(p, /s$/i.test(p) ? 'encargados' : 'encargado'),
+    );
+}
+
 const claveCache = 'sentri_tipo_unidad';
 
 function igualarMayusculas(original: string, nuevo: string): string {
@@ -79,8 +158,8 @@ function igualarMayusculas(original: string, nuevo: string): string {
 }
 
 /**
- * Nombre que el administrador eligió para las unidades de su condominio (casas, habitaciones o
- * departamentos). `t()` reemplaza ese nombre en cualquier texto; el resto de la app lo usa a
+ * Nombre que el administrador eligió para sus unidades (casas, departamentos o, en una empresa,
+ * destinos). `t()` reemplaza ese nombre en cualquier texto; el resto de la app lo usa a
  * través del pipe `unidad` y de las alertas/avisos, que lo aplican solos.
  */
 @Injectable({ providedIn: 'root' })
@@ -140,7 +219,7 @@ export class TerminologiaService {
   private leerCache(): TipoUnidad | null {
     try {
       const v = localStorage.getItem(claveCache);
-      return v === 'casas' || v === 'habitaciones' || v === 'departamentos' ? v : null;
+      return v === 'casas' || v === 'departamentos' || v === 'empresa' ? v : null;
     } catch {
       return null;
     }
@@ -168,7 +247,8 @@ export class TerminologiaService {
     const alerta = await this.alertCtrl.create({
       header: '¿Para qué usarás Registeria?',
       message:
-        'Elige cómo se llaman las unidades de tu condominio. Ese nombre reemplazará a "casa" en toda la aplicación. ' +
+        'Elige "Casas" o "Departamentos" para una comunidad, o "Empresa" para asignar las visitas a destinos dentro de ella. ' +
+        'La aplicación adaptará sus textos a tu elección. En una empresa solo ingresan administradores y guardias. ' +
         `Después solo podrás cambiarlo ${estado.max_cambios} veces.`,
       backdropDismiss: false,
       keyboardClose: false,
@@ -220,23 +300,26 @@ export class TerminologiaService {
     if (!tipo || tipo === 'casas') return texto;
     const v = VOCABULARIO[tipo];
 
+    // En una empresa la unidad se identifica por su nombre, no por un número
+    const identificador = tipo === 'empresa' ? 'nombre' : 'número';
+
     // Primero la "dirección"/"domicilio" de la unidad → "número de departamento/habitación"
     texto = texto
       .replace(
         RE_AYUDA_DIRECCION,
-        () => `Escribe el número o nombre ${v.genero === 'm' ? 'del' : 'de la'} ${v.singular} (por ejemplo, ${v.ejemplo} o Torre A ${v.ejemplo}).`,
+        () => `Escribe el ${tipo === 'empresa' ? 'nombre' : 'número o nombre'} ${v.genero === 'm' ? 'del' : 'de la'} ${v.singular} (por ejemplo, ${tipo === 'empresa' ? 'Recepción o Bodega 2' : `${v.ejemplo} o Torre A ${v.ejemplo}`}).`,
       )
       .replace(RE_DIRECCION_UNIDAD, (m: string, de: string | undefined, art: string | undefined) => {
         // "la dirección de la casa" → "el número de departamento" (el artículo pasa a masculino)
         const det = art ? ARTICULO_MASCULINO[art.toLowerCase()] : '';
         const prefijo = art ? `${de && det === 'el' ? 'del' : (de ?? '') + det} ` : '';
-        return conMayuscula(m, `${prefijo}número de ${v.singular}`);
+        return conMayuscula(m, `${prefijo}${identificador} de ${v.singular}`);
       })
-      .replace(RE_DIRECCIONES_UNIDAD, (m) => conMayuscula(m, `números de ${v.plural}`))
-      .replace(RE_DOMICILIO, (m) => conMayuscula(m, `número de ${v.singular}`))
+      .replace(RE_DIRECCIONES_UNIDAD, (m) => conMayuscula(m, `${identificador}s de ${v.plural}`))
+      .replace(RE_DOMICILIO, (m) => conMayuscula(m, `${identificador} de ${v.singular}`))
       .replace(RE_EJEMPLO_CASA, v.ejemplo);
 
-    return texto.replace(
+    const traducido = texto.replace(
       RE_UNIDAD,
       (
         _m: string,
@@ -276,6 +359,7 @@ export class TerminologiaService {
         return salida;
       },
     );
+    return tipo === 'empresa' ? traducirOrganizacion(traducido) : traducido;
   }
 
   /**
@@ -283,10 +367,13 @@ export class TerminologiaService {
    * opción "Casas" en el mensaje de confirmación). Inserta un espacio invisible dentro de la palabra.
    */
   protegido(texto: string): string {
-    return texto.replace(/\b(c)(asas?)\b|\b(v)(iviendas?)\b/gi, (_m, a, b, c, d) => (a ? a + '\u200B' + b : c + '\u200B' + d));
+    return texto.replace(
+      /\b(c|v|r|d|p|f|l)(asas?|iviendas?|ondominios?|esidentes?|ocatarios?|ueños?|ropietarios?|amiliar(?:es)?)(?![\p{L}])/giu,
+      (_m, inicial: string, resto: string) => inicial + '\u200B' + resto,
+    );
   }
 
-  /** Nombre en minúscula: "casa" / "habitación" / "departamento". */
+  /** Nombre en minúscula: "casa" / "departamento" / "destino". */
   get singular(): string {
     return this.vocab.singular;
   }

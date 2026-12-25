@@ -2,7 +2,7 @@ import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 
 /**
- * Cambia "casa(s)" por el nombre que eligió el administrador (departamentos, habitaciones…).
+ * Cambia "casa(s)" por el nombre que eligió el administrador (departamentos, destinos…).
  * Uso: {{ 'Gestión Casas' | unidad }}. Es impuro a propósito: así se actualiza solo cuando
  * llega la elección desde el servidor, sin recargar la pantalla.
  */

@@ -20,7 +20,7 @@
         <!-- MENU -->
         <div class="sidebar-menu">
           <!-- El menú se genera desde `menu` (ver .ts): secciones por contexto, máximo dos niveles. -->
-          <nav *ngFor="let bloque of menu" class="menu-section" [attr.aria-label]="bloque.titulo">
+          <nav *ngFor="let bloque of menuVisible" class="menu-section" [attr.aria-label]="bloque.titulo">
             <p class="menu-section-title">{{ bloque.titulo }}</p>
 
             <div class="menu-group" *ngFor="let it of bloque.items">
@@ -30,7 +30,7 @@
                 [attr.aria-expanded]="it.hojas ? openMenu === it.clave : null"
                 (click)="abrirItem(it)"
               >
-                <span><ion-icon [name]="it.icono"></ion-icon>{{ it.unidad ? (it.texto | unidad) : it.texto }}</span>
+                <span><ion-icon [name]="it.icono"></ion-icon>{{ it.texto | unidad }}</span>
                 <ion-icon
                   *ngIf="it.hojas"
                   name="chevron-down-outline"
@@ -45,7 +45,7 @@
                   (click)="mostrarSeccion(h.id); sidebarOpen = false"
                 >
                   <ion-icon [name]="h.icono"></ion-icon>
-                  {{ h.unidad ? (h.texto | unidad) : h.texto }}
+                  {{ h.texto | unidad }}
                 </button>
               </div>
             </div>
@@ -228,22 +228,22 @@
               <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarUsuarios')">
                 <span class="tile-icon"><ion-icon name="person-add-outline"></ion-icon></span>
                 <strong>Agregar usuario</strong>
-                <span class="tile-text">Crea cuentas y define su rol.</span>
+                <span class="tile-text">{{ esEmpresa ? 'Crea cuentas de administrador.' : 'Crea cuentas y define su rol.' }}</span>
               </button>
               <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarCasa')">
                 <span class="tile-icon"><ion-icon name="home-outline"></ion-icon></span>
                 <strong>{{ 'Agregar casa' | unidad }}</strong>
-                <span class="tile-text">Registra una propiedad del condominio.</span>
+                <span class="tile-text">{{ 'Registra una casa del condominio.' | unidad }}</span>
               </button>
               <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarResidente')">
                 <span class="tile-icon"><ion-icon name="people-circle-outline"></ion-icon></span>
-                <strong>Agregar residente</strong>
-                <span class="tile-text">Registra a los residentes del condominio.</span>
+                <strong>{{ 'Agregar residente' | unidad }}</strong>
+                <span class="tile-text">{{ 'Registra a los residentes del condominio.' | unidad }}</span>
               </button>
               <button type="button" class="quick-tile" (click)="mostrarSeccion('registrarVehiculo')">
                 <span class="tile-icon"><ion-icon name="car-outline"></ion-icon></span>
                 <strong>Agregar vehículo</strong>
-                <span class="tile-text">Registra los vehículos del condominio.</span>
+                <span class="tile-text">{{ 'Registra los vehículos del condominio.' | unidad }}</span>
               </button>
             </div>
           </div>

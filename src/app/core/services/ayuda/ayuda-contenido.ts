@@ -9,12 +9,13 @@
  */
 export const TUTORIAL_VERSION = '1';
 
-export type RolAyuda = 'administrador' | 'guardia' | 'locatario' | 'super_admin' | 'publico';
+export type RolAyuda = 'administrador' | 'guardia' | 'guardia_ronda' | 'locatario' | 'super_admin' | 'publico';
 
 /** Pantalla principal de cada rol: ahí empieza (y se lanza) el tutorial. */
 export const RUTA_INICIO_ROL: Record<Exclude<RolAyuda, 'publico'>, string> = {
   administrador: '/gestion-locatarios',
   guardia: '/registros-guardia',
+  guardia_ronda: '/ronda-guardia',
   locatario: '/locatario',
   super_admin: '/super-admin',
 };
@@ -117,6 +118,38 @@ export const TOURS: Record<Exclude<RolAyuda, 'publico'>, PasoTour[]> = {
       titulo: 'Tu sesión',
       texto: 'Aquí ves el condominio y tu usuario. Desde «Mi cuenta» (abajo del menú) cambias tu contraseña.',
       selector: 'app-session-info',
+    },
+    PASO_AYUDA,
+  ],
+
+  guardia_ronda: [
+    {
+      titulo: 'Bienvenido a tu ronda',
+      texto:
+        'Estás como guardia de ronda: esta pantalla está pensada para usarla en el teléfono mientras recorres el recinto. Este recorrido es corto y puedes repetirlo desde el botón «?».',
+    },
+    {
+      titulo: 'Tus secciones',
+      texto:
+        '«Mi ronda», «Ingresos», «Observaciones», «En turno» y «Ubicación». Toca una para abrirla.',
+      selector: '.rg nav',
+    },
+    {
+      titulo: 'Registra lo que ves en la ronda',
+      texto:
+        'En «Mi ronda» escribe la observación y pulsa «Registrar observación». Queda anotada con fecha, hora y tu nombre.',
+      selector: '.rg main',
+    },
+    {
+      titulo: 'Consulta y apoyo',
+      texto:
+        '«Ingresos» es solo para consultar quién entró. «En turno» muestra quiénes están de turno y permite llamarlos si tienen teléfono. En «Ubicación» puedes compartir dónde estás.',
+      selector: '.rg nav',
+    },
+    {
+      titulo: 'Tu cuenta',
+      texto: 'Con «Mi cuenta» cambias tus datos y contraseña; con «Cerrar sesión» sales de la aplicación.',
+      selector: '.rg .cuenta',
     },
     PASO_AYUDA,
   ],
@@ -243,7 +276,7 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     {
       categoria: 'Primeros pasos',
       pregunta: '¿Cómo cambio cómo se llaman las unidades (casas, departamentos…)?',
-      respuesta: 'En Comunidad › «Tipo de propiedad» eliges el nombre que usa tu condominio. Todos los textos de la aplicación se adaptan a ese nombre.',
+      respuesta: 'En Comunidad › «Tipo de organización» eliges C\u200Basas, Departamentos o Empresa. En una empresa las visitas se asignan a un destino. Los textos de la aplicación se adaptan a tu elección.',
     },
     {
       categoria: 'Casas y residentes',
@@ -435,6 +468,47 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     ...CUENTA,
   ],
 
+  guardia_ronda: [
+    {
+      categoria: 'Mi ronda',
+      pregunta: '¿Cómo registro una observación de ronda?',
+      respuesta: 'Abre «Mi ronda».',
+      pasos: ['Escribe lo que observaste (hasta 500 caracteres).', 'Pulsa «Registrar observación».', 'Aparece en la lista con fecha, hora y tu nombre.'],
+    },
+    {
+      categoria: 'Mi ronda',
+      pregunta: '¿Por qué veo la pantalla «Guardia de ronda»?',
+      respuesta:
+        'Porque hay un turno abierto a cargo de otro guardia en el que figuras haciendo las rondas. Si ese turno se cierra o cambia la asignación, la aplicación vuelve a la pantalla de guardia.',
+    },
+    {
+      categoria: 'Consulta',
+      pregunta: '¿Puedo registrar o dar salida a una visita?',
+      respuesta: 'No desde esta pantalla. «Ingresos» es solo consulta: puedes buscar por nombre o patente. Si hay que registrar algo, avisa al responsable del turno.',
+    },
+    {
+      categoria: 'Consulta',
+      pregunta: '¿Cómo dejo una observación general del turno?',
+      respuesta: 'En «Observaciones». Es distinta de la observación de ronda, que se anota en «Mi ronda».',
+    },
+    {
+      categoria: 'Consulta',
+      pregunta: '¿Cómo llamo al responsable del turno?',
+      respuesta: 'Abre «En turno» y pulsa «Llamar» junto a su nombre. El botón aparece si tiene un teléfono registrado.',
+    },
+    {
+      categoria: 'Ubicación',
+      pregunta: '¿Cómo comparto mi ubicación?',
+      respuesta: 'Abre «Ubicación».',
+      pasos: [
+        'Marca quién puede ver tu ubicación.',
+        'Pulsa «Enviar mi ubicación ahora», o activa «Compartir mi recorrido en vivo».',
+        'El recorrido se actualiza cada 30 segundos mientras la app esté abierta y la pantalla encendida.',
+      ],
+    },
+    ...CUENTA,
+  ],
+
   locatario: [
     {
       categoria: 'Visitas',
@@ -491,3 +565,112 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     ...CUENTA,
   ],
 };
+
+/* ───────────────────── ADMINISTRADOR DE UNA EMPRESA ───────────────────── */
+
+/** Pasos del recorrido que cambian cuando la organización es una empresa (se reemplazan por título). */
+const PASOS_EMPRESA: Record<string, string> = {
+  'Menú de gestión':
+    'Todo está agrupado por tema: Organización (destinos, colaboradores, vehículos), Equipo y seguridad (guardias, porterías, personal, empresas contratistas, trabajos), Seguimiento e informes, y Administración.',
+  'Por dónde empezar':
+    'Un buen orden para dejar la empresa funcionando: 1) registra los destinos, 2) agrega a los colaboradores, 3) crea las porterías y registra a los guardias, 4) revisa los Protocolos de acceso, 5) configura las Comunicaciones.',
+  'Tu sesión': 'Arriba ves la empresa y la persona con la sesión iniciada. Si administras más de una organización, desde aquí cambias de una a otra.',
+};
+
+export const TOUR_ADMIN_EMPRESA: PasoTour[] = TOURS.administrador.map((p) =>
+  PASOS_EMPRESA[p.titulo] ? { ...p, texto: PASOS_EMPRESA[p.titulo] } : p,
+);
+
+/** Respuestas que cambian en una empresa (se reemplazan por pregunta). */
+const FAQ_EMPRESA: Record<string, Partial<Pregunta>> = {
+  '¿Por dónde empiezo a configurar el condominio?': {
+    pregunta: '¿Por dónde empiezo a configurar la empresa?',
+    pasos: [
+      'Organización › Destinos: registra las áreas u oficinas que reciben visitas.',
+      'Organización › Colaboradores: agrega a las personas y asócialas a su destino.',
+      'Equipo y seguridad › Guardias: crea las porterías y registra a los guardias.',
+      'Configuración › Protocolos de acceso: define las instrucciones y emergencias que verán los guardias.',
+      'Configuración › Comunicaciones: conecta correo y WhatsApp, y haz una prueba.',
+    ],
+  },
+  '¿Cómo cambio cómo se llaman las unidades (casas, departamentos…)?': {
+    pregunta: '¿Cómo cambio el tipo de organización?',
+    respuesta: 'En Organización › Destinos › «Tipo de organización». La cantidad de cambios es limitada.',
+  },
+  '¿Cómo agrego una casa?': {
+    pregunta: '¿Cómo agrego un destino?',
+    respuesta: 'Menú Organización › Destinos › «Agregar destino».',
+    pasos: ['Escribe el nombre del destino (por ejemplo, Recepción).', 'Guarda.', 'Aparecerá en «Lista destinos», donde puedes editarlo o eliminarlo.'],
+  },
+  '¿Cómo agrego un residente y lo asocio a una casa?': {
+    pregunta: '¿Cómo agrego un colaborador y lo asocio a un destino?',
+    respuesta: 'Menú Organización › Colaboradores › «Agregar colaborador». Los colaboradores no tienen acceso a la app.',
+    pasos: ['Escribe nombre, RUT y datos de contacto.', 'Elige su destino.', 'Indica si es el encargado del destino.', 'Guarda.'],
+  },
+  '¿Cómo registro familiares y vehículos?': {
+    pregunta: '¿Cómo registro vehículos?',
+    respuesta: 'En Organización › Vehículos › «Agregar vehículo»: elige el destino y el colaborador propietario.',
+  },
+  '¿Cómo registro personal interno, empresas contratistas y trabajos?': {
+    respuesta:
+      'En Equipo y seguridad: «Personal» para trabajadores, «Empresas contratistas» para proveedores externos y «Trabajos» para asignar tareas con hora de inicio y término.',
+  },
+  '¿Cómo creo usuarios y qué rol les doy?': {
+    pregunta: '¿Quiénes pueden iniciar sesión?',
+    respuesta:
+      'Solo administradores y guardias. Los administradores se crean en Administración › Usuarios y accesos; los guardias, en Equipo y seguridad › Guardias.',
+  },
+  '¿Cómo cierro mi sesión?': { respuesta: 'Usa «Cerrar sesión». Hazlo siempre que uses un equipo compartido.' },
+};
+
+export const FAQ_ADMIN_EMPRESA: Pregunta[] = FAQ.administrador.map((p) => {
+  const cambio = FAQ_EMPRESA[p.pregunta];
+  if (!cambio) return p;
+  return {
+    ...p,
+    ...cambio,
+    categoria: p.categoria === 'Casas y residentes' ? 'Destinos y colaboradores' : p.categoria,
+  };
+});
+
+
+/* ───────────────────── GUARDIA DE UNA EMPRESA (sin locatarios ni QR) ───────────────────── */
+
+export const TOUR_GUARDIA_EMPRESA: PasoTour[] = TOURS.guardia.map((p) =>
+  p.titulo === 'Registrar una visita'
+    ? {
+        ...p,
+        texto:
+          'En «Registrar visita» anotas quién entra. Si te avisan una visita por teléfono, anótala en «Visitas de hoy» y, cuando llegue, pulsa «Llegó: registrar ingreso».',
+      }
+    : p,
+);
+
+export const FAQ_GUARDIA_EMPRESA: Pregunta[] = FAQ.guardia
+  .filter((p) => p.pregunta !== 'El QR fue rechazado, ¿por qué?')
+  .map((p) => {
+    if (p.pregunta === '¿Cómo registro una visita que llega sin código?') {
+      return { ...p, pregunta: '¿Cómo registro una visita que llega sin aviso?' };
+    }
+    if (p.pregunta === '¿Cómo valido a una visita con código QR?') {
+      return {
+        ...p,
+        pregunta: '¿Cómo anoto una visita avisada por teléfono?',
+        respuesta: 'En «Registrar visita», dentro de «Visitas de hoy».',
+        pasos: [
+          'Pulsa «+ Anotar visita avisada por teléfono».',
+          'Completa nombre, con quién se coordinó, destino y hora estimada, y guarda.',
+          'Cuando la persona llegue, pulsa «Llegó: registrar ingreso».',
+        ],
+      };
+    }
+    if (p.pregunta === '¿Cómo registro la salida de una visita o de un delivery?') {
+      return {
+        ...p,
+        pregunta: '¿Cómo registro la salida de una visita o de una encomienda?',
+        respuesta:
+          'Desde «Lista de visitas» (Acceso) registras la salida de cada persona. Si una encomienda pasa más tiempo del esperado dentro, aparece la campana de alertas: desde ahí registras su salida o la marcas como leída.',
+      };
+    }
+    return p;
+  });

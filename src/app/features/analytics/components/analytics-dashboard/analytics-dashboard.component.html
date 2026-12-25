@@ -2,7 +2,7 @@
   <div class="analytics-body">
     <header class="analytics-head">
       <h2>Panel analítico</h2>
-      <p>Visitas y flujo de ingresos del condominio.</p>
+      <p>{{ 'Visitas y flujo de ingresos del condominio.' | unidad }}</p>
     </header>
 
     <!-- FORMULARIO DE FILTROS -->
@@ -41,6 +41,7 @@
         <ion-input
           [(ngModel)]="filtro.tipo_visita"
           name="tipo_visita"
+          aria-label="Tipo de Visita"
           placeholder="Ej: visita"
         ></ion-input>
       </div>
@@ -52,6 +53,7 @@
         <ion-input
           [(ngModel)]="filtro.tipo_vehiculo"
           name="tipo_vehiculo"
+          aria-label="Tipo de Vehículo"
           placeholder="Ej: auto"
         ></ion-input>
       </div>

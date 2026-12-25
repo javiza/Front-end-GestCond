@@ -33,7 +33,7 @@ export class RegistroVisitasService {
   }
 
   /** Suma a una persona que llegó en el mismo vehículo de un ingreso ya registrado (nombre y RUT opcional). */
-  agregarAcompanante(id: number, data: { nombre: string; rut?: string }): Observable<any> {
+  agregarAcompanante(id: number, data: { nombre: string; rut?: string; clave_envio?: string }): Observable<any> {
     return this.http.post(`${this.apiUrl}/${id}/acompanantes`, data);
   }
 
@@ -43,6 +43,11 @@ export class RegistroVisitasService {
 
   getDeliveriesLargos() {
     return this.http.get<any[]>(`${this.apiUrl}/deliveries-largos`);
+  }
+
+  /** Emite al recuperar la conexión en tiempo real. */
+  get reconectado$() {
+    return this.socketService.reconectado$;
   }
 
   // ESCUCHAR ALERTAS DESDE EL BACKEND

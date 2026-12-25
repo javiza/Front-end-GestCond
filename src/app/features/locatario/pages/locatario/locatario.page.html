@@ -10,7 +10,7 @@
 
         <div>
           <h1>Dashboard</h1>
-          <p>Bienvenido locatario</p>
+          <p>{{ 'Bienvenido locatario' | unidad }}</p>
         </div>
 
       </div>
@@ -54,7 +54,7 @@
           <button type="button" class="quick-tile" *ngIf="puedeVerIntegrantes" (click)="abrir('integrantes')">
             <span class="tile-icon"><ion-icon name="people-outline"></ion-icon></span>
             <strong>{{ 'Integrantes de mi casa' | unidad }}</strong>
-            <span class="tile-text">Agrega, edita o elimina residentes y familiares.</span>
+            <span class="tile-text">{{ 'Agrega, edita o elimina residentes y familiares.' | unidad }}</span>
           </button>
 
           <button type="button" class="quick-tile" *ngIf="puedeVerIntegrantes" (click)="abrir('vehiculos')">
@@ -65,7 +65,7 @@
 
           <button type="button" class="quick-tile" (click)="abrirComunidad()">
             <span class="tile-icon"><ion-icon name="notifications-outline"></ion-icon></span>
-            <strong>Servicios del condominio</strong>
+            <strong>{{ 'Servicios del condominio' | unidad }}</strong>
             <span class="tile-text">Reporta incidentes, solicita mantenciones y reserva espacios comunes.</span>
           </button>
 

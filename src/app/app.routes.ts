@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { RoleGuard } from './core/guards/role.guard';
 import { PoliticaGuard } from './core/guards/politica.guard';
+import { soloWebGuard } from './core/compras';
 
 export const routes: Routes = [
 
@@ -14,6 +15,7 @@ export const routes: Routes = [
   {
     path: 'registro',
     loadComponent: () => import('./features/auth/pages/registro/registro.page').then((m) => m.RegistroPage),
+    canActivate: [soloWebGuard],
   },
 
   // Política de privacidad (pública)

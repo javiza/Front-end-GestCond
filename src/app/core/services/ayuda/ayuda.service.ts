@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
+import { EstadoTurno, TurnoActualService } from 'src/app/features/guardia/services/turno-actual.service';
 import { AuthService } from '../auth/auth.service';
 import { RolAyuda, RUTA_INICIO_ROL, TUTORIAL_VERSION } from './ayuda-contenido';
 
@@ -27,11 +29,18 @@ export class AyudaService {
   readonly tourActivo$ = this.tour.asObservable();
 
   /** Usuario cuyo estado ya se consultó en esta carga de la app (se vuelve a consultar al cambiar de usuario). */
-  private evaluadoUsuarioId: number | null = null;
+  private evaluados = new Set<string>();
 
-  constructor(private http: HttpClient, private auth: AuthService) {
+  private turno: EstadoTurno | null = null;
+
+  constructor(
+    private http: HttpClient,
+    private auth: AuthService,
+    private router: Router,
+    turnoActual: TurnoActualService,
+  ) {
+    turnoActual.estado$.subscribe((e) => (this.turno = e));
     this.auth.sesionCambiada$.subscribe(() => {
-      if (this.auth.getUser()?.id !== this.evaluadoUsuarioId) this.evaluadoUsuarioId = null;
       if (!this.auth.isLoggedIn()) {
         this.panel.next(false);
         this.tour.next(false);
@@ -42,7 +51,14 @@ export class AyudaService {
   /** Rol que decide qué ayuda se muestra; sin sesión, la ayuda general de ingreso. */
   rol(): RolAyuda {
     const rol = this.auth.isLoggedIn() ? this.auth.getRol() : null;
-    return rol === 'administrador' || rol === 'guardia' || rol === 'locatario' || rol === 'super_admin' ? rol : 'publico';
+    if (rol === 'guardia') return this.esGuardiaDeRonda() ? 'guardia_ronda' : 'guardia';
+    return rol === 'administrador' || rol === 'locatario' || rol === 'super_admin' ? rol : 'publico';
+  }
+
+  /** En la pantalla de ronda, o asignado a las rondas sin turno propio (aunque esté en otra pantalla). */
+  private esGuardiaDeRonda(): boolean {
+    if (this.router.url.startsWith('/ronda-guardia')) return true;
+    return !!this.turno && !this.turno.turno && !!this.turno.turnoRonda;
   }
 
   /** Pantalla principal del rol actual (null sin sesión). */
@@ -68,11 +84,16 @@ export class AyudaService {
   debeLanzarseSolo(): Observable<boolean> {
     const id = this.auth.getUser()?.id;
     if (!this.auth.isLoggedIn() || !id || this.rol() === 'publico') return of(false);
-    if (this.evaluadoUsuarioId === id || this.copiaLocal(id)) return of(false);
-    return this.http.get<EstadoTutorial>(this.api).pipe(
+    const rol = this.rol();
+    const clave = this.clave(id, rol);
+    if (this.evaluados.has(clave) || this.copiaLocal(clave)) return of(false);
+    const url = rol === 'guardia_ronda' ? `${this.api}?recorrido=ronda` : this.api;
+    return this.http.get<EstadoTutorial>(url).pipe(
       tap((e) => {
-        this.evaluadoUsuarioId = id;
-        if (e.visto) this.guardarCopiaLocal(id);
+        // Solo se deja de consultar si ya lo vio: un lanzamiento cancelado debe poder repetirse.
+        if (!e.visto) return;
+        this.evaluados.add(clave);
+        this.guardarCopiaLocal(clave);
       }),
       map((e) => !e.visto),
       // Si el servidor no responde no se molesta a nadie: se volverá a intentar en la próxima carga.
@@ -81,19 +102,24 @@ export class AyudaService {
   }
 
   /** Deja constancia (en el servidor y en este navegador) de que la persona vio u omitió el tutorial. */
-  marcarVisto(estado: 'completado' | 'omitido'): void {
+  marcarVisto(estado: 'completado' | 'omitido', rol: RolAyuda = this.rol()): void {
     const id = this.auth.getUser()?.id;
     if (!id) return;
-    this.guardarCopiaLocal(id);
-    this.evaluadoUsuarioId = id;
-    this.http.post<EstadoTutorial>(this.api, { estado }).subscribe({ error: () => undefined });
+    const clave = this.clave(id, rol);
+    this.guardarCopiaLocal(clave);
+    this.evaluados.add(clave);
+    const cuerpo = rol === 'guardia_ronda' ? { estado, recorrido: 'ronda' } : { estado };
+    this.http.post<EstadoTutorial>(this.api, cuerpo).subscribe({ error: () => undefined });
   }
 
-  private clave(id: number): string { return `sentri_tutorial_${TUTORIAL_VERSION}_${id}`; }
-  private copiaLocal(id: number): boolean {
-    try { return localStorage.getItem(this.clave(id)) === '1'; } catch { return false; }
+  private clave(id: number, rol: RolAyuda): string {
+    const sufijo = rol === 'guardia_ronda' ? ':ronda' : '';
+    return `sentri_tutorial_${TUTORIAL_VERSION}${sufijo}_${id}`;
   }
-  private guardarCopiaLocal(id: number): void {
-    try { localStorage.setItem(this.clave(id), '1'); } catch { /* sin almacenamiento: se confía en el servidor */ }
+  private copiaLocal(clave: string): boolean {
+    try { return localStorage.getItem(clave) === '1'; } catch { return false; }
+  }
+  private guardarCopiaLocal(clave: string): void {
+    try { localStorage.setItem(clave, '1'); } catch { /* sin almacenamiento: se confía en el servidor */ }
   }
 }

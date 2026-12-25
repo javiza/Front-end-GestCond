@@ -61,7 +61,7 @@
               'bg-yellow-600': v.tipoVisita === 'trabajador'
             }"
           >
-            {{ v.tipoVisita }}
+            {{ v.tipoVisita | unidad }}
           </span>
         </td>
         <td class="!text-gray-700">{{ v.lugarDestino }}</td>
@@ -93,7 +93,7 @@
     <div class="detalle" *ngIf="detalle as d">
       <header class="detalle-cab">
         <div>
-          <span class="detalle-etiqueta" [ngClass]="'t-' + d.tipoVisita">{{ d.tipoVisita }}</span>
+          <span class="detalle-etiqueta" [ngClass]="'t-' + d.tipoVisita">{{ d.tipoVisita | unidad }}</span>
           <span class="detalle-etiqueta programada" *ngIf="d.autorizacionQR">Programada</span>
           <h3>{{ d.nombre || 'Sin nombre' }}</h3>
           <p>{{ d.rut || 'Sin RUT' }}</p>
@@ -153,12 +153,14 @@
         <button type="button" class="btn-agregar-acomp" *ngIf="!agregando" (click)="abrirAgregar()">+ Agregar acompañante</button>
         <form class="form-acomp" *ngIf="agregando" (ngSubmit)="guardarAcompanante()">
           <ion-item>
-            <ion-label position="stacked">Nombre *</ion-label>
-            <ion-input [(ngModel)]="nuevoAcomp.nombre" name="nuevo_nombre" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
+            <ion-input
+              label="Nombre *"
+              labelPlacement="stacked" [(ngModel)]="nuevoAcomp.nombre" name="nuevo_nombre" autocomplete="off" placeholder="Ej: María Gómez"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label position="stacked">RUT (opcional)</ion-label>
-            <ion-input [ngModel]="nuevoAcomp.rut" (ionInput)="onRutNuevo($event)" name="nuevo_rut" autocomplete="off" maxlength="12" placeholder="12.345.678-9"></ion-input>
+            <ion-input
+              label="RUT (opcional)"
+              labelPlacement="stacked" [ngModel]="nuevoAcomp.rut" (ionInput)="onRutNuevo($event)" name="nuevo_rut" autocomplete="off" maxlength="12" placeholder="12.345.678-9"></ion-input>
           </ion-item>
           <p class="acomp-error" *ngIf="errorAcomp" role="alert">{{ errorAcomp }}</p>
           <div class="acomp-acciones">

@@ -12,7 +12,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const terminologia = inject(TerminologiaService);
   const token = authService.getToken();
   const conSesion = authService.isLoggedIn();
-  const esApi = req.url.startsWith(environment.apiUrl);
+  const esApi = esUrlDeApi(req.url);
 
   // Web: la cookie httpOnly la envía el navegador (withCredentials). Nativo: Bearer.
   let authReq = req;
@@ -54,6 +54,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/** Mismo origen y misma ruta base que la API: un prefijo de texto no basta (api.cl.otro.com). */
+function esUrlDeApi(url: string): boolean {
+  try {
+    const api = new URL(environment.apiUrl, window.location.origin);
+    const destino = new URL(url, window.location.origin);
+    const base = api.pathname.replace(/\/+$/, '');
+    return destino.origin === api.origin && (destino.pathname === base || destino.pathname.startsWith(`${base}/`));
+  } catch {
+    return false;
+  }
+}
 
 /** Los mensajes de error del backend hablan de "casas": se muestran con el nombre elegido. */
 function traducirError(err: unknown, terminologia: TerminologiaService): unknown {

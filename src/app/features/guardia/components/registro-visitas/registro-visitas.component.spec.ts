@@ -1,7 +1,9 @@
+import { fakeAsync, tick, flush, discardPeriodicTasks } from '@angular/core/testing';
+import { NEVER } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { RegistroVisitasComponent } from './registro-visitas.component';
+import { ESPERA_REGISTRO_MS, RegistroVisitasComponent } from './registro-visitas.component';
 
 describe('RegistroVisitasComponent', () => {
   let component: RegistroVisitasComponent;
@@ -29,7 +31,7 @@ describe('RegistroVisitasComponent', () => {
  * RUT del visitante: error en línea y autocompletado desde visitas anteriores.
  */
 describe('RegistroVisitasComponent · RUT del visitante', () => {
-  const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any);
+  const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any, {} as any);
 
   const ingreso = (rut: string, nombre = 'alejandro sanhueza') => ({
     nombre,
@@ -100,7 +102,7 @@ describe('RegistroVisitasComponent · RUT del visitante', () => {
 
 /** Autocompletar "Autorizado por". */
 describe('RegistroVisitasComponent · autocompletar "Autorizado por"', () => {
-  const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any);
+  const crear = () => new RegistroVisitasComponent({} as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any, {} as any);
 
   const ingreso = (autorizadoPor: string) => ({
     nombre: 'alejandro sanhueza',
@@ -130,4 +132,43 @@ describe('RegistroVisitasComponent · autocompletar "Autorizado por"', () => {
     (c as any).aplicarPersona((c as any).personas[0], false);
     expect(c.autorizado_por).toBe('luis farias');
   });
+});
+
+describe('RegistroVisitasComponent · reintento y límite de espera', () => {
+  let enviados: any[];
+  const crear = () => {
+    enviados = [];
+    const registro = {
+      crearRegistro: (body: any) => {
+        enviados.push({ ...body });
+        return NEVER; // señal débil: el servidor no responde
+      },
+    };
+    const c = new RegistroVisitasComponent(
+      registro as any, {} as any, { getQrData: () => null } as any, {} as any, {} as any, {} as any,
+    );
+    c.nombre = 'Ana Rojas';
+    c.autorizado_por = 'Luis';
+    c.lugar_destino = 'Casa 1';
+    c.tipo_visita = 'visita';
+    return c;
+  };
+
+  it('suelta "Registrando..." tras la espera y reintenta con la misma clave', fakeAsync(() => {
+    const c = crear();
+    c.registrarIngreso();
+    tick(ESPERA_REGISTRO_MS);
+    expect(c.cargando).toBeFalse();
+    expect(c.nombre).toBe('Ana Rojas');
+    expect(c.mensaje).toContain('No se duplicará');
+
+    c.registrarIngreso();
+    expect(enviados[1].clave_envio).toBe(enviados[0].clave_envio);
+
+    c.nombre = 'Pedro Soto';
+    c.registrarIngreso();
+    expect(enviados[2].clave_envio).not.toBe(enviados[0].clave_envio);
+    discardPeriodicTasks();
+    flush();
+  }));
 });

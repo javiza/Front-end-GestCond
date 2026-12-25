@@ -9,8 +9,9 @@
 
     <!-- Quién hace la ronda: el guardia a cargo o alguno de apoyo del turno -->
     <ion-item>
-      <ion-label position="stacked">Guardia que hace la ronda</ion-label>
-      <ion-select [(ngModel)]="id_guardia" name="id_guardia" required>
+      <ion-select
+        label="Guardia que hace la ronda"
+        labelPlacement="stacked" [(ngModel)]="id_guardia" name="id_guardia" required>
         <ion-select-option *ngFor="let g of integrantes; let i = index" [value]="g.id">
           {{ g.nombre }}{{ i === 0 ? ' (a cargo)' : '' }}
         </ion-select-option>
@@ -18,8 +19,9 @@
     </ion-item>
 
     <ion-item>
-      <ion-label position="stacked">Observación de Rondas</ion-label>
-      <ion-input [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
+      <ion-input
+        label="Observación de Rondas"
+        labelPlacement="stacked" [(ngModel)]="observacion_inicio" name="observacion_inicio" required></ion-input>
     </ion-item>
 
     <ion-button expand="block" type="submit" color="primary" [disabled]="cargando">
@@ -32,8 +34,9 @@
         class="flex flex-col gap-3 w-full">
 
     <!-- <ion-item>
-      <ion-label position="stacked">Observación de término</ion-label>
-      <ion-input [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
+      <ion-input
+        label="Observación de término"
+        labelPlacement="stacked" [(ngModel)]="observacion_termino" name="observacion_termino" required></ion-input>
     </ion-item> -->
 
     <!--

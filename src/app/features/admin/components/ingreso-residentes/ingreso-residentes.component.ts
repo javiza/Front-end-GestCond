@@ -1,6 +1,7 @@
 import { AceptacionDatosComponent } from 'src/app/shared/components/aceptacion-datos/aceptacion-datos.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, Observable } from 'rxjs';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
@@ -94,6 +95,12 @@ export class IngresoResidentesComponent implements OnInit {
   /** Residentes que ya tienen acceso a la app (id de residente -> acceso activo). */
   accesos = new Map<number, boolean>();
 
+  private readonly terminos = inject(TerminologiaService);
+  /** En una empresa no hay sesiones de locatario. */
+  get esEmpresa(): boolean {
+    return this.terminos.tipo() === 'empresa';
+  }
+
   constructor(
     private residentesService: ResidentesService,
     private casasService: CasasService,
@@ -144,7 +151,7 @@ export class IngresoResidentesComponent implements OnInit {
     try {
       const [residentes, sesiones] = await Promise.all([
         firstValueFrom(this.residentesService.findAll()),
-        firstValueFrom(this.sesiones.listar('locatario')),
+        this.esEmpresa ? Promise.resolve([]) : firstValueFrom(this.sesiones.listar('locatario')),
       ]);
       this.residentes = residentes;
       this.accesos = new Map(

@@ -1,5 +1,5 @@
 <h2>Configuración de comunicaciones</h2>
-<p class="sx-help">Correo y WhatsApp de tu condominio: configúralos, pruébalos y responde los mensajes que lleguen.</p>
+<p class="sx-help">{{ 'Correo y WhatsApp de tu condominio: configúralos, pruébalos y responde los mensajes que lleguen.' | unidad }}</p>
 
 <nav class="pestanas" role="tablist">
   <button type="button" role="tab" *ngFor="let p of pestanas" [class.activa]="pestana === p.id"
@@ -45,7 +45,7 @@
           [placeholder]="config.correo.tiene_smtp_password ? 'Guardada (escribe para cambiarla)' : ''" /></label>
       <label class="sx-field"><span>Nombre del remitente</span>
         <input name="remitente_nombre" [(ngModel)]="correo.remitente_nombre" maxlength="100"
-          placeholder="Administración Condominio" /></label>
+          [placeholder]="'Administración Condominio' | unidad" /></label>
       <label class="sx-field"><span>Correo remitente</span>
         <input type="email" name="remitente_email" [(ngModel)]="correo.remitente_email" placeholder="avisos@tudominio.cl" /></label>
       <label class="sx-field"><span>Responder a (opcional)</span>
@@ -124,7 +124,7 @@
 
   <label class="sx-check">
     <input type="checkbox" name="wa_activo" [(ngModel)]="wa.wa_activo" />
-    Usar el número de WhatsApp de este condominio
+    {{ 'Usar el número de WhatsApp de este condominio' | unidad }}
   </label>
   <p class="sx-help" *ngIf="config.whatsapp.wa_numero_visible">
     Número verificado: <strong>{{ config.whatsapp.wa_numero_visible }}</strong>

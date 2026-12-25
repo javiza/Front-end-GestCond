@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -7,10 +8,10 @@ import { AccesoService, ConfigAccesoGuardia } from 'src/app/core/services/acceso
 @Component({
   selector: 'app-protocolos-guardia',
   standalone: true,
-  imports: [
+  imports: [UnidadPipe, 
     CommonModule, IonicModule],
   template: `
-    <h2>Protocolos del conjunto habitacional</h2>
+    <h2>{{ 'Protocolos del conjunto habitacional' | unidad }}</h2>
     <p class="muted" *ngIf="!cfg && !error">Cargando…</p>
     <p class="muted" *ngIf="error">No se pudieron cargar los protocolos. Intenta de nuevo más tarde.</p>
 
@@ -31,7 +32,7 @@ import { AccesoService, ConfigAccesoGuardia } from 'src/app/core/services/acceso
       </section>
 
       <p class="muted" *ngIf="!cfg.instrucciones_guardia && !cfg.emergencia_habilitada">
-        El administrador aún no cargó protocolos para el conjunto habitacional.
+        {{ 'El administrador aún no cargó protocolos para el conjunto habitacional.' | unidad }}
       </p>
     </ng-container>
   `,

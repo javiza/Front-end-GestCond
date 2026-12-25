@@ -29,6 +29,7 @@ async function elementosDesbordados(page: Page): Promise<string[]> {
     document.querySelectorAll<HTMLElement>('body *').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
+      if (el.closest('.sidebar:not(.open)')) return; // menú oculto a propósito
       // Un elemento dentro de un contenedor con scroll propio (tablas anchas) no cuenta.
       for (let p = el.parentElement; p; p = p.parentElement) {
         const o = getComputedStyle(p).overflowX;
@@ -98,24 +99,38 @@ for (const ancho of ANCHOS) {
   });
 }
 
+// Un solo inicio de sesión por rol (el backend admite 5 por minuto) y luego se prueban los tres anchos.
+// Usa cuentas de prueba: si la cuenta no ha aceptado las políticas, la prueba las acepta.
 for (const sesion of SESIONES) {
   const credenciales = process.env[sesion.variable];
-  for (const ancho of ANCHOS) {
-    test.describe(`Sesión de ${sesion.rol} a ${ancho.nombre}`, () => {
-      test.skip(!credenciales, `define ${sesion.variable}="correo:clave" para probar esta sesión`);
-      test.use({ viewport: { width: ancho.width, height: ancho.height } });
+  test(`Sesión de ${sesion.rol}: sin scroll lateral en los tres anchos`, async ({ page }) => {
+    test.skip(!credenciales, `define ${sesion.variable}="correo:clave" para probar esta sesión`);
+    test.setTimeout(90_000);
+    const [correo, clave] = (credenciales ?? ':').split(':');
+    await page.setViewportSize(ANCHOS[0]);
+    await page.goto('/home');
+    await page.fill('input[name="email"]', correo);
+    await page.fill('input[name="password"]', clave);
+    await page.click('.login-btn');
+    await page.waitForURL((u) => !u.pathname.endsWith('/home'), { timeout: 20_000 });
+    await page.waitForLoadState('networkidle');
 
-      test('inicia sesión y no hay scroll lateral', async ({ page }) => {
-        const [correo, clave] = (credenciales ?? ':').split(':');
-        await page.goto('/home');
-        await page.fill('input[name="email"]', correo);
-        await page.fill('input[name="password"]', clave);
-        await page.click('.login-btn');
-        await page.waitForURL((u) => !u.pathname.endsWith('/home'), { timeout: 20_000 });
-        await page.waitForLoadState('networkidle');
+    if (page.url().includes('politicas')) {
+      await sinScrollLateral(page);
+      await botonesTocables(page);
+      await page.locator('input[type="checkbox"]').first().check();
+      await page.locator('button.primario').click();
+      await page.waitForURL((u) => !u.pathname.includes('politicas'), { timeout: 20_000 });
+      await page.waitForLoadState('networkidle');
+    }
+
+    for (const ancho of ANCHOS) {
+      await test.step(ancho.nombre, async () => {
+        await page.setViewportSize(ancho);
+        await page.waitForTimeout(500); // termina la transición del menú lateral
         await sinScrollLateral(page);
         await botonesTocables(page);
       });
-    });
-  }
+    }
+  });
 }

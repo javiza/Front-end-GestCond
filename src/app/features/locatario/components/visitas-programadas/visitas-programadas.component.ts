@@ -1,3 +1,4 @@
+import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 import { CommonModule } from '@angular/common';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ type Filtro = 'pendientes' | 'usadas' | 'no_ingresaron' | 'todas';
 @Component({
   selector: 'app-visitas-programadas',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonButton, IonSpinner],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonButton, IonSpinner],
   templateUrl: './visitas-programadas.component.html',
   styleUrls: ['./visitas-programadas.component.scss'],
 })

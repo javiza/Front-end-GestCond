@@ -1,20 +1,10 @@
-import { TestBed } from '@angular/core/testing';
-
+import { describeServicio } from 'src/app/testing/peticiones';
 import { PersonalService } from './personal.service';
 
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
-describe('PersonalService', () => {
-  let service: PersonalService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()],
-});
-    service = TestBed.inject(PersonalService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+describeServicio('PersonalService', PersonalService, [
+  ['lista', (s) => s.findAll(), 'GET', '/personal-interno'],
+  ['busca uno', (s) => s.findOne(7), 'GET', '/personal-interno/7'],
+  ['crea', (s) => s.create({ nombre: "Ana" } as any), 'POST', '/personal-interno', { nombre: "Ana" }],
+  ['edita', (s) => s.update(7, { nombre: "Ana" } as any), 'PUT', '/personal-interno/7', { nombre: "Ana" }],
+  ['elimina', (s) => s.remove(7), 'DELETE', '/personal-interno/7'],
+]);
