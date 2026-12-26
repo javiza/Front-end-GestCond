@@ -210,23 +210,13 @@
 
     <!-- ============ PLAN ============ -->
     <h3 class="section-title">Plan</h3>
-    <div class="plan-opciones" role="radiogroup" aria-label="Plan">
-      <button type="button" class="plan-op" role="radio" [attr.aria-checked]="modalidad === 'TRIAL'" [class.sel]="modalidad === 'TRIAL'" (click)="modalidad = 'TRIAL'">
-        <span class="plan-t">14 días gratis</span>
-        <span class="plan-d">Luego {{ precioMensual }} al mes. Cancela cuando quieras.</span>
-      </button>
-      <button type="button" class="plan-op" role="radio" [attr.aria-checked]="modalidad === 'PAGAR_AHORA'" [class.sel]="modalidad === 'PAGAR_AHORA'" (click)="modalidad = 'PAGAR_AHORA'">
-        <span class="plan-t">Pagar {{ precioMensual }} ahora</span>
-        <span class="plan-d">Tu plan queda activo de inmediato.</span>
-      </button>
-    </div>
-    <p class="plan-nota">En el siguiente paso registrarás tu tarjeta en el sitio seguro de Flow.<ng-container *ngIf="modalidad === 'TRIAL'"> No se te cobra nada durante la prueba.</ng-container></p>
+    <p class="plan-nota">14 días gratis, sin tarjeta. Luego {{ precioMensual }} al mes. Si no activas el pago, el acceso se corta al terminar la prueba.</p>
 
     <app-aceptacion-datos [(aceptado)]="aceptaDatos" [invalido]="intentado" variante="titular"></app-aceptacion-datos>
 
     <button class="reg-btn" type="submit" [disabled]="loading">
       <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
-      <span *ngIf="!loading">{{ modalidad === 'TRIAL' ? 'Crear cuenta y continuar' : 'Crear cuenta y pagar' }}</span>
+      <span *ngIf="!loading">Crear cuenta</span>
     </button>
   </form>
 

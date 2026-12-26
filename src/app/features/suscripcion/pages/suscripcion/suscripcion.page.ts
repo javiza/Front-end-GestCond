@@ -37,9 +37,6 @@ export class SuscripcionPage implements OnInit {
   cargando = true;
   trabajando = false;
   aviso: Aviso | null = null;
-  /** Elección en pantalla cuando aún no hay tarjeta: false = prueba gratis, true = pagar ahora. */
-  pagarAhoraElegido = false;
-
   private readonly moneda = new Intl.NumberFormat('es-CL');
 
   constructor(
@@ -61,34 +58,32 @@ export class SuscripcionPage implements OnInit {
   ngOnInit() {
     const res = this.route.snapshot.queryParamMap.get('res');
     if (res) {
-      this.aviso = this.avisoDeRetorno(res);
-      // limpia ?res= para que un refresco no repita el aviso
+      // limpia ?res= para que un refresco no repita la consulta
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      this.verificar();
+    } else {
+      this.cargar();
     }
-    this.cargar();
   }
 
-  private avisoDeRetorno(res: string): Aviso {
-    switch (res) {
-      case 'ok':
-        return { tipo: 'ok', texto: 'Tarjeta registrada correctamente.' };
-      case 'pago_rechazado':
-        return {
-          tipo: 'error',
-          texto:
-            'Registramos tu tarjeta, pero el banco rechazó el pago. Puedes reintentar o usar otra tarjeta.',
+  /** Al volver de Mercado Pago (o con "Actualizar estado"). */
+  verificar() {
+    this.trabajando = true;
+    this.suscripcion.verificar().subscribe({
+      next: () => {
+        this.trabajando = false;
+        this.aviso = {
+          tipo: 'info',
+          texto: 'Estado actualizado. Un pago recién hecho puede tardar unos minutos en aparecer.',
         };
-      case 'tarjeta_rechazada':
-        return {
-          tipo: 'error',
-          texto: 'No se pudo registrar la tarjeta. Intenta nuevamente con otra.',
-        };
-      default:
-        return {
-          tipo: 'error',
-          texto: 'No pudimos confirmar el registro de la tarjeta. Intenta nuevamente.',
-        };
-    }
+        this.cargar();
+      },
+      error: (err) => {
+        this.trabajando = false;
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No pudimos consultar tu pago.') };
+        this.cargar();
+      },
+    });
   }
 
   cargar() {
@@ -96,7 +91,6 @@ export class SuscripcionPage implements OnInit {
     this.suscripcion.estado().subscribe({
       next: (e) => {
         this.est = e;
-        this.pagarAhoraElegido = e.modalidad === 'PAGAR_AHORA';
         this.cargando = false;
         if (this.puedeComprar) this.suscripcion.pagos().subscribe({
           next: (p) => (this.pagos = p),
@@ -137,9 +131,7 @@ export class SuscripcionPage implements OnInit {
   get titulo(): string {
     switch (this.est?.estado) {
       case 'TRIAL':
-        return this.est.requiere_tarjeta
-          ? 'Un último paso: registra tu tarjeta'
-          : 'Prueba gratuita activa';
+        return 'Prueba gratuita activa';
       case 'ACTIVE':
         return 'Plan activo';
       case 'PAST_DUE':
@@ -155,40 +147,18 @@ export class SuscripcionPage implements OnInit {
     }
   }
 
-  get puedePagarAhora(): boolean {
-    return (
-      !!this.est?.tarjeta &&
-      ['TRIAL', 'PAST_DUE', 'SUSPENDED', 'EXPIRED', 'CANCELLED'].includes(this.est.estado)
-    );
+  get puedeActivar(): boolean {
+    const e = this.est;
+    return !!e && e.pasarela_configurada && (e.requiere_tarjeta || e.estado === 'PAST_DUE');
   }
 
   get puedeCancelar(): boolean {
     return (
       !!this.est &&
+      !!this.est.tarjeta &&
       ['TRIAL', 'ACTIVE', 'PAST_DUE'].includes(this.est.estado) &&
       !this.est.cancelar_al_fin_periodo
     );
-  }
-
-  /** En estos casos el backend cobra apenas se registra la tarjeta: el botón debe decirlo. */
-  get cobraAlRegistrar(): boolean {
-    const e = this.est;
-    if (!e) return false;
-    if (e.estado === 'SUSPENDED' || e.estado === 'EXPIRED') return true;
-    return e.estado === 'TRIAL' && !!e.fin_trial && new Date(e.fin_trial).getTime() <= Date.now();
-  }
-
-  get textoBotonTarjeta(): string {
-    if (this.cobraAlRegistrar) {
-      return `${this.est?.tarjeta ? 'Cambiar' : 'Registrar'} tarjeta y pagar ${this.precio}`;
-    }
-    if (this.est?.tarjeta) return 'Cambiar tarjeta';
-    if (this.est?.estado === 'TRIAL') {
-      return this.pagarAhoraElegido
-        ? `Registrar tarjeta y pagar ${this.precio}`
-        : 'Registrar tarjeta y empezar mi prueba gratis';
-    }
-    return 'Registrar tarjeta';
   }
 
   estadoPago(e: string): string {
@@ -198,50 +168,16 @@ export class SuscripcionPage implements OnInit {
   }
 
   // ---------- Acciones ----------
-  agregarTarjeta() {
+  activarPago() {
     if (this.trabajando) return;
     this.trabajando = true;
     this.aviso = null;
-    // Solo cuenta la elección "pagar ahora" mientras se está en prueba y sin tarjeta
-    const pagarAhora = this.est?.estado === 'TRIAL' && !this.est.tarjeta && this.pagarAhoraElegido;
-    this.suscripcion.inscribirTarjeta(pagarAhora).subscribe({
-      // La tarjeta se ingresa en el sitio seguro de Flow; este sistema nunca la ve
+    this.suscripcion.iniciarPago().subscribe({
+      // La tarjeta se ingresa en Mercado Pago; este sistema nunca la ve
       next: (r) => (window.location.href = r.url),
       error: (err) => {
         this.trabajando = false;
-        this.aviso = {
-          tipo: 'error',
-          texto: mensajeError(err, 'No se pudo iniciar el registro de la tarjeta.'),
-        };
-      },
-    });
-  }
-
-  async pagarAhora() {
-    if (this.trabajando || !this.est) return;
-    const continuar = await this.alertas.confirmar(
-      'Confirmar pago',
-      `Se cobrarán ${this.precio} a tu tarjeta ${this.est.tarjeta?.marca ?? ''} •••• ${this.est.tarjeta?.ultimos4 ?? ''}. ¿Continuar?`,
-      'Pagar',
-    );
-    if (!continuar || this.trabajando) return;
-    this.trabajando = true;
-    this.aviso = null;
-    this.suscripcion.pagarAhora().subscribe({
-      next: (r) => {
-        this.trabajando = false;
-        if (r.estado === 'PAGADO') {
-          this.aviso = { tipo: 'ok', texto: 'Pago recibido. Tu plan está activo.' };
-        } else if (r.estado === 'PENDIENTE') {
-          this.aviso = { tipo: 'info', texto: 'Tu pago está en proceso. Actualiza en unos minutos.' };
-        } else {
-          this.aviso = { tipo: 'error', texto: r.mensaje || 'El pago fue rechazado.' };
-        }
-        this.cargar();
-      },
-      error: (err) => {
-        this.trabajando = false;
-        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo procesar el pago.') };
+        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo iniciar el pago.') };
       },
     });
   }
@@ -259,17 +195,6 @@ export class SuscripcionPage implements OnInit {
       error: (err) => {
         this.trabajando = false;
         this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo cancelar la suscripción.') };
-      },
-    });
-  }
-
-  reactivar() {
-    this.trabajando = true;
-    this.suscripcion.reactivar().subscribe({
-      next: (e) => { this.est = e; this.trabajando = false; },
-      error: (err) => {
-        this.trabajando = false;
-        this.aviso = { tipo: 'error', texto: mensajeError(err, 'No se pudo reactivar la suscripción.') };
       },
     });
   }

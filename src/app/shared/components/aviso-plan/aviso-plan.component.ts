@@ -75,6 +75,12 @@ export class AvisoPlanComponent implements OnInit, OnDestroy {
   get titulo(): string {
     const a = this.est!.aviso_termino!;
     const que = a.tipo === 'PRUEBA' ? 'Tu prueba gratuita' : 'Tu plan';
+    if (a.tipo === 'GRACIA') {
+      return a.dias_restantes <= 1
+        ? 'Pago pendiente: el servicio se corta ' + (a.dias_restantes ? 'mañana' : 'hoy')
+        : `Pago pendiente: el servicio se corta en ${a.dias_restantes} días`;
+    }
+    if (a.dias_restantes === 0) return `${que} termina hoy`;
     return a.dias_restantes === 1
       ? `${que} termina mañana`
       : `${que} termina en ${a.dias_restantes} días`;
@@ -96,8 +102,7 @@ export class AvisoPlanComponent implements OnInit, OnDestroy {
       case 'AUTOMATICA': {
         const p = e.plan.precio_mensual;
         const monto = p ? ` de $${new Intl.NumberFormat('es-CL').format(p)}` : '';
-        const tarjeta = e.tarjeta?.ultimos4 ? ` a la tarjeta •••• ${e.tarjeta.ultimos4}` : '';
-        return `Ese día se hará el cobro${monto}${tarjeta}. Verifica que esté vigente y con cupo.`;
+        return `Ese día Mercado Pago hará el cobro${monto}. Verifica que tu tarjeta esté vigente y con cupo.`;
       }
       case 'NO_RENUEVA':
         return 'La suscripción está cancelada y no se renovará: el acceso del condominio quedará pausado.';

@@ -11,11 +11,11 @@ export type EstadoSuscripcion =
   | 'CANCELLED'
   | 'EXPIRED';
 
-/** Aviso de plan por terminar (llega 2 días y 1 día antes). */
+/** Aviso de plan por terminar (5, 3, 2 y 1 días antes, y cada día de gracia). */
 export interface AvisoTerminoPlan {
   clave: string;
   dias_restantes: number;
-  tipo: 'PRUEBA' | 'PLAN';
+  tipo: 'PRUEBA' | 'PLAN' | 'GRACIA';
   fecha_termino: string;
   renovacion: 'AUTOMATICA' | 'NO_RENUEVA' | 'PENDIENTE';
 }
@@ -48,11 +48,6 @@ export interface PagoSuscripcion {
   fecha_creacion: string;
 }
 
-export interface ResultadoCobro {
-  estado: 'PAGADO' | 'RECHAZADO' | 'PENDIENTE';
-  mensaje?: string;
-}
-
 @Injectable({ providedIn: 'root' })
 export class SuscripcionService {
   private base = `${environment.apiUrl}/suscripcion`;
@@ -67,22 +62,19 @@ export class SuscripcionService {
     return this.http.get<PagoSuscripcion[]>(`${this.base}/pagos`);
   }
 
-  /** Devuelve la URL de Flow donde el administrador ingresa su tarjeta. */
-  inscribirTarjeta(pagarAhora: boolean): Observable<{ url: string }> {
-    return this.http.post<{ url: string }>(`${this.base}/tarjeta/inscribir`, {
-      pagar_ahora: pagarAhora,
-    });
+  /** Devuelve la URL de Mercado Pago donde se autoriza el cobro mensual. */
+  iniciarPago(): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${this.base}/pago/iniciar`, {});
   }
 
-  pagarAhora(): Observable<ResultadoCobro> {
-    return this.http.post<ResultadoCobro>(`${this.base}/pagar-ahora`, {});
+  /** Pide al backend consultar a Mercado Pago el estado del pago. */
+  verificar(): Observable<SuscripcionEstado> {
+    return this.http.post<SuscripcionEstado>(`${this.base}/verificar`, {});
   }
 
   cancelar(): Observable<SuscripcionEstado> {
     return this.http.post<SuscripcionEstado>(`${this.base}/cancelar`, {});
   }
 
-  reactivar(): Observable<SuscripcionEstado> {
-    return this.http.post<SuscripcionEstado>(`${this.base}/reactivar`, {});
-  }
+
 }

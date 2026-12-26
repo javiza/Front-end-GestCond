@@ -17,22 +17,21 @@
       </ng-container>
 
       <ng-container *ngIf="!cargando && est && puedeComprar">
+        <button type="button" class="sus-volver" (click)="irAlPanel()" *ngIf="!est.acceso_bloqueado">← Volver al panel</button>
         <div class="sus-header">
           <h1>{{ titulo }}</h1>
-          <p *ngIf="est.estado === 'TRIAL' && est.requiere_tarjeta">
-            Para activar tu cuenta necesitamos una tarjeta, igual que en una tienda de aplicaciones.
-            <ng-container *ngIf="!pagarAhoraElegido">No se te cobrará nada durante los {{ est.dias_trial }} días de prueba.</ng-container>
-          </p>
-          <p *ngIf="est.estado === 'TRIAL' && !est.requiere_tarjeta">
+          <p *ngIf="est.estado === 'TRIAL'">
             Te {{ est.dias_restantes_trial === 1 ? 'queda' : 'quedan' }}
-            <strong>{{ est.dias_restantes_trial }} {{ est.dias_restantes_trial === 1 ? 'día' : 'días' }}</strong> de prueba.
-            El primer cobro de <strong>{{ precio }}</strong> será el <strong>{{ fecha(est.fin_trial) }}</strong>.
+            <strong>{{ est.dias_restantes_trial }} {{ est.dias_restantes_trial === 1 ? 'día' : 'días' }}</strong> de prueba gratis.
+            <ng-container *ngIf="est.tarjeta">El primer cobro de <strong>{{ precio }}</strong> será el <strong>{{ fecha(est.fin_trial) }}</strong>.</ng-container>
+            <ng-container *ngIf="!est.tarjeta">Si no activas el pago, el acceso se corta el <strong>{{ fecha(est.fin_trial) }}</strong>.</ng-container>
           </p>
-          <p *ngIf="est.estado === 'ACTIVE'">
+          <p *ngIf="est.estado === 'ACTIVE' && !est.cancelar_al_fin_periodo && est.proximo_cobro">
             Próximo cobro de <strong>{{ precio }}</strong> el <strong>{{ fecha(est.proximo_cobro) }}</strong>.
           </p>
+          <p *ngIf="est.cancelar_al_fin_periodo">La suscripción no se renovará al terminar el periodo.</p>
           <p *ngIf="est.estado === 'PAST_DUE'">
-            Reintentaremos el cobro cada día. Cambia tu tarjeta o paga ahora para evitar la suspensión del servicio.
+            Tienes 5 días de gracia desde el vencimiento. Activa o actualiza tu pago para evitar el corte.
           </p>
           <p *ngIf="est.estado === 'SUSPENDED' || est.estado === 'EXPIRED' || est.estado === 'CANCELLED'">
             {{ 'El acceso de tu condominio está pausado. Paga para reactivarlo al instante.' | unidad }}
@@ -44,55 +43,29 @@
           <span>{{ aviso.texto }}</span>
         </div>
 
-        <!-- Elección de plan (solo en prueba y sin tarjeta) -->
-        <div class="sus-opciones" *ngIf="est.estado === 'TRIAL' && !est.tarjeta">
-          <button type="button" class="opcion" [class.sel]="!pagarAhoraElegido" (click)="pagarAhoraElegido = false">
-            <ion-icon name="time-outline"></ion-icon>
-            <span class="op-t">Probar {{ est.dias_trial }} días gratis</span>
-            <span class="op-d">Luego {{ precio }} al mes. Cancela cuando quieras.</span>
-          </button>
-          <button type="button" class="opcion" [class.sel]="pagarAhoraElegido" (click)="pagarAhoraElegido = true">
-            <ion-icon name="card-outline"></ion-icon>
-            <span class="op-t">Pagar {{ precio }} ahora</span>
-            <span class="op-d">Tu plan queda activo de inmediato.</span>
-          </button>
-        </div>
-
-        <!-- Tarjeta -->
         <div class="sus-tarjeta" *ngIf="est.tarjeta">
           <ion-icon name="card-outline"></ion-icon>
           <div>
-            <strong>{{ est.tarjeta.marca || 'Tarjeta' }} •••• {{ est.tarjeta.ultimos4 }}</strong>
+            <strong>Cobro automático con Mercado Pago</strong>
             <span>Plan {{ est.plan.nombre }} · {{ precio }}/mes</span>
           </div>
         </div>
 
-        <button class="sus-btn primario" (click)="agregarTarjeta()" [disabled]="trabajando" *ngIf="est.pasarela_configurada && (est.requiere_tarjeta || !est.tarjeta)">
+        <button class="sus-btn primario" (click)="activarPago()" [disabled]="trabajando" *ngIf="puedeActivar">
           <ion-spinner *ngIf="trabajando" name="crescent"></ion-spinner>
-          <span *ngIf="!trabajando">{{ textoBotonTarjeta }}</span>
+          <span *ngIf="!trabajando">Activar pago automático · {{ precio }}/mes</span>
         </button>
-
-        <button class="sus-btn primario" (click)="pagarAhora()" [disabled]="trabajando" *ngIf="puedePagarAhora && est.estado !== 'TRIAL'">
-          <span>Pagar {{ precio }} y reactivar</span>
-        </button>
-        <button class="sus-btn" [class.primario]="false" (click)="pagarAhora()" [disabled]="trabajando" *ngIf="puedePagarAhora && est.estado === 'TRIAL'">
-          Activar mi plan ahora ({{ precio }})
-        </button>
-        <button class="sus-btn" (click)="agregarTarjeta()" [disabled]="trabajando" *ngIf="est.tarjeta && est.pasarela_configurada">
-          {{ textoBotonTarjeta }}
+        <button class="sus-btn" (click)="verificar()" [disabled]="trabajando" *ngIf="est.pasarela_configurada">
+          Ya pagué: actualizar estado
         </button>
 
         <p class="sus-seguro" *ngIf="est.pasarela_configurada">
           <ion-icon name="lock-closed-outline"></ion-icon>
-          Ingresas los datos de tu tarjeta en el sitio seguro de Flow. Registeria nunca los ve ni los guarda.
+          Pagas en el sitio seguro de Mercado Pago. Registeria nunca ve ni guarda tu tarjeta.
         </p>
 
         <div class="sus-links">
-          <button class="link" (click)="irAlPanel()" *ngIf="!est.acceso_bloqueado">Ir al panel</button>
           <button class="link" (click)="cancelar()" *ngIf="puedeCancelar" [disabled]="trabajando">Cancelar suscripción</button>
-          <button class="link" (click)="reactivar()" *ngIf="est.cancelar_al_fin_periodo" [disabled]="trabajando">
-            Se cancelará al terminar el periodo · Reactivar
-          </button>
           <button class="link" (click)="cerrarSesion()">Cerrar sesión</button>
         </div>
 

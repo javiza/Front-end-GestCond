@@ -38,13 +38,13 @@ describe('SuscripcionPage según la plataforma', () => {
   it('en la web muestra el precio y permite registrar la tarjeta', () => {
     const { texto } = abrir(true);
     expect(texto).toContain('$39.990');
-    expect(texto).toContain('Registrar tarjeta');
+    expect(texto).toContain('Activar pago automático');
   });
 
   it('en el teléfono no muestra precios, tarjeta ni pagos', () => {
     const { texto, servicio } = abrir(false);
     expect(texto).toContain('Acceso pausado');
-    expect(texto).not.toMatch(/\$|tarjeta|pagar|pago|Flow|gratis/i);
+    expect(texto).not.toMatch(/\$|tarjeta|pagar|pago|Mercado Pago|gratis/i);
     expect(servicio.pagos).not.toHaveBeenCalled();
   });
 });

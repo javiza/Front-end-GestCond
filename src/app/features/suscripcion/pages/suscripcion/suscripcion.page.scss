@@ -82,3 +82,8 @@
   .sus-card { padding: 24px 18px; border-radius: 16px; }
   .sus-opciones { grid-template-columns: minmax(0, 1fr); }
 }
+
+.sus-volver {
+  background: none; border: 0; padding: 0; margin-bottom: 18px; cursor: pointer;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--sentri-blue);
+}
