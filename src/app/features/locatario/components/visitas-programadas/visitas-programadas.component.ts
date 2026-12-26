@@ -143,7 +143,7 @@ export class VisitasProgramadasComponent implements OnInit {
     if (this.guardando || !a.id) return;
     const aviso =
       this.estado(a) === 'no_ingreso'
-        ? `¿Eliminar la visita de ${a.nombre_visita}? No ingresó al condominio.`
+        ? `¿Eliminar la visita de ${a.nombre_visita}? No ingresó al recinto.`
         : `¿Eliminar la visita programada de ${a.nombre_visita}? Su código QR dejará de funcionar.`;
     if (!(await this.alertas.confirmar('Eliminar visita', aviso, 'Eliminar'))) return;
     this.guardando = true;

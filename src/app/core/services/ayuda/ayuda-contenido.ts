@@ -58,19 +58,19 @@ export const TOURS: Record<Exclude<RolAyuda, 'publico'>, PasoTour[]> = {
     {
       titulo: 'Menú de gestión',
       texto:
-        'Todo está agrupado por tema: Comunidad (casas, residentes, vehículos), Equipo y seguridad (guardias, porterías, personal, empresas, trabajos), Seguimiento e informes, y Administración (usuarios, configuración y plan).',
+        'Todo está agrupado por tema: Recinto (casas, residentes, vehículos), Equipo y seguridad (guardias, porterías, personal, empresas, trabajos), Seguimiento e informes, y Administración (usuarios, configuración y plan).',
       selector: '.sidebar-menu',
       selectorMovil: '.mobile-menu-btn',
     },
     {
       titulo: 'Por dónde empezar',
       texto:
-        'Un buen orden para dejar el condominio funcionando: 1) registra las casas o unidades, 2) agrega a los residentes, 3) crea las porterías y registra a los guardias, 4) revisa los Protocolos de acceso, 5) configura las Comunicaciones.',
+        'Un buen orden para dejar el recinto funcionando: 1) registra las casas o unidades, 2) agrega a los residentes, 3) crea las porterías y registra a los guardias, 4) revisa los Protocolos de acceso, 5) configura las Comunicaciones.',
     },
     {
       titulo: 'Tu sesión',
       texto:
-        'Arriba ves el condominio y la persona con la sesión iniciada. Si administras más de un condominio, desde aquí cambias de uno a otro.',
+        'Arriba ves el recinto y la persona con la sesión iniciada. Si administras más de un recinto, desde aquí cambias de uno a otro.',
       selector: 'app-session-info',
     },
     {
@@ -98,14 +98,14 @@ export const TOURS: Record<Exclude<RolAyuda, 'publico'>, PasoTour[]> = {
     {
       titulo: 'Menú del guardia',
       texto:
-        'Acceso (registrar visitas y ver la lista de visitas), Mi turno (turno actual, observaciones e historial), Rondas y Consulta (protocolos y servicios de comunidad).',
+        'Acceso (registrar visitas y ver la lista de visitas), Mi turno (turno actual, observaciones e historial), Rondas y Consulta (protocolos y servicios del recinto).',
       selector: '.sidebar-menu',
       selectorMovil: '.mobile-menu-btn',
     },
     {
       titulo: 'Primero, inicia tu turno',
       texto:
-        'Antes de registrar visitas debes iniciar turno desde «Mi turno › Turno actual». Si tu condominio usa varias porterías, elige la tuya. Al terminar, cierras el turno desde la misma sección.',
+        'Antes de registrar visitas debes iniciar turno desde «Mi turno › Turno actual». Si tu recinto usa varias porterías, elige la tuya. Al terminar, cierras el turno desde la misma sección.',
     },
     {
       titulo: 'Registrar una visita',
@@ -116,7 +116,7 @@ export const TOURS: Record<Exclude<RolAyuda, 'publico'>, PasoTour[]> = {
     },
     {
       titulo: 'Tu sesión',
-      texto: 'Aquí ves el condominio y tu usuario. Desde «Mi cuenta» (abajo del menú) cambias tu contraseña.',
+      texto: 'Aquí ves el recinto y tu usuario. Desde «Mi cuenta» (abajo del menú) cambias tu contraseña.',
       selector: 'app-session-info',
     },
     PASO_AYUDA,
@@ -163,12 +163,12 @@ export const TOURS: Record<Exclude<RolAyuda, 'publico'>, PasoTour[]> = {
     {
       titulo: 'Tus opciones',
       texto:
-        'Cada botón es una tarea: «Visitas e ingresos» para autorizar una visita con código QR, y según tu perfil, los integrantes y vehículos de tu casa, los servicios del condominio y tu cuenta.',
+        'Cada botón es una tarea: «Visitas e ingresos» para autorizar una visita con código QR, y según tu perfil, los integrantes y vehículos de tu casa, los servicios del recinto y tu cuenta.',
       selector: '.quick-grid',
     },
     {
       titulo: 'Tu sesión',
-      texto: 'Arriba ves tu nombre y el condominio. «Mi cuenta» te deja cambiar tus datos y tu contraseña; «Salir» cierra tu sesión.',
+      texto: 'Arriba ves tu nombre y el recinto. «Mi cuenta» te deja cambiar tus datos y tu contraseña; «Salir» cierra tu sesión.',
       selector: '.topbar',
     },
     {
@@ -228,10 +228,10 @@ const CUENTA: Pregunta[] = [
 
 const COMUNIDAD: Pregunta[] = [
   {
-    categoria: 'Servicios de comunidad',
-    pregunta: '¿Qué puedo hacer en «Servicios de comunidad»?',
+    categoria: 'Servicios del recinto',
+    pregunta: '¿Qué puedo hacer en «Servicios del recinto»?',
     respuesta:
-      'Es el espacio de convivencia del condominio: Encomiendas, Incidentes, Reservas de espacios comunes, Mantenciones y Emergencias. Cada tipo tiene su historial y recibes tus notificaciones en el mismo lugar.',
+      'Es el espacio de convivencia del recinto: Encomiendas, Incidentes, Reservas de espacios comunes, Mantenciones y Emergencias. Cada tipo tiene su historial y recibes tus notificaciones en el mismo lugar.',
   },
 ];
 
@@ -249,25 +249,25 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     },
     {
       categoria: 'Ingreso',
-      pregunta: '¿Cómo registro mi condominio?',
+      pregunta: '¿Cómo registro mi recinto?',
       respuesta:
-        'Si administras un condominio nuevo, usa la opción de registro: cargas los datos del condominio y los tuyos como administrador, aceptas el tratamiento de datos y comienzas con tu plan.',
+        'Si administras un recinto nuevo, usa la opción de registro: cargas los datos del recinto y los tuyos como administrador, aceptas el tratamiento de datos y comienzas con tu plan.',
     },
     {
       categoria: 'Ingreso',
       pregunta: 'No tengo usuario',
-      respuesta: 'Tu usuario lo crea el administrador de tu condominio. Pídele que te registre y te entregue tus datos de acceso.',
+      respuesta: 'Tu usuario lo crea el administrador de tu recinto. Pídele que te registre y te entregue tus datos de acceso.',
     },
   ],
 
   administrador: [
     {
       categoria: 'Primeros pasos',
-      pregunta: '¿Por dónde empiezo a configurar el condominio?',
+      pregunta: '¿Por dónde empiezo a configurar el recinto?',
       respuesta: 'Sigue este orden para que todo funcione desde el primer día:',
       pasos: [
-        'Comunidad › Casas: registra las propiedades.',
-        'Comunidad › Residentes: agrega a las personas y asócialas a su casa.',
+        'Recinto › Casas: registra las propiedades.',
+        'Recinto › Residentes: agrega a las personas y asócialas a su casa.',
         'Equipo y seguridad › Guardias: crea las porterías y registra a los guardias.',
         'Configuración › Protocolos de acceso: define las instrucciones y emergencias que verán los guardias.',
         'Configuración › Comunicaciones: conecta correo y WhatsApp, y haz una prueba.',
@@ -276,25 +276,25 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     {
       categoria: 'Primeros pasos',
       pregunta: '¿Cómo cambio cómo se llaman las unidades (casas, departamentos…)?',
-      respuesta: 'En Comunidad › «Tipo de organización» eliges C\u200Basas, Departamentos o Empresa. En una empresa las visitas se asignan a un destino. Los textos de la aplicación se adaptan a tu elección.',
+      respuesta: 'En Recinto › «Tipo de recinto» eliges C\u200Bondominio, Edificio o Empresa. En una empresa las visitas se asignan a un destino. Los textos de la aplicación se adaptan a tu elección.',
     },
     {
       categoria: 'Casas y residentes',
       pregunta: '¿Cómo agrego una casa?',
-      respuesta: 'Menú Comunidad › Casas › «Agregar casa».',
+      respuesta: 'Menú Recinto › Casas › «Agregar casa».',
       pasos: ['Completa la identificación de la propiedad.', 'Guarda.', 'Aparecerá en «Lista casas», donde puedes editarla o eliminarla.'],
     },
     {
       categoria: 'Casas y residentes',
       pregunta: '¿Cómo agrego un residente y lo asocio a una casa?',
-      respuesta: 'Menú Comunidad › Residentes › «Agregar residente».',
+      respuesta: 'Menú Recinto › Residentes › «Agregar residente».',
       pasos: ['Escribe nombre, RUT y datos de contacto.', 'Elige la casa a la que pertenece.', 'Indica si es el dueño de la casa: solo el dueño podrá administrar a su familia y vehículos desde su sesión.', 'Guarda.'],
     },
     {
       categoria: 'Casas y residentes',
       pregunta: '¿Cómo registro familiares y vehículos?',
       respuesta:
-        'Los familiares se gestionan en Comunidad › Residentes › «Familiares». Los vehículos en Comunidad › Vehículos › «Agregar vehículo». También el dueño de cada casa puede hacerlo desde su propia sesión.',
+        'Los familiares se gestionan en Recinto › Residentes › «Familiares». Los vehículos en Recinto › Vehículos › «Agregar vehículo». También el dueño de cada casa puede hacerlo desde su propia sesión.',
     },
     {
       categoria: 'Casas y residentes',
@@ -312,17 +312,17 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
       categoria: 'Equipo y seguridad',
       pregunta: '¿Qué son las porterías?',
       respuesta:
-        'Son los puntos de control del condominio (por ejemplo, portería principal y portería norte). Al crearlas, cada guardia inicia turno en la suya. En «Porterías» también ves el análisis por portería.',
+        'Son los puntos de control del recinto (por ejemplo, portería principal y portería norte). Al crearlas, cada guardia inicia turno en la suya. En «Porterías» también ves el análisis por portería.',
     },
     {
       categoria: 'Equipo y seguridad',
       pregunta: '¿Cómo registro personal interno, empresas contratistas y trabajos?',
       respuesta:
-        'En Equipo y seguridad: «Personal» para trabajadores del condominio, «Empresas» para contratistas y «Trabajos» para asignar tareas con hora de inicio y término. El avance de cada trabajo queda visible en «Lista trabajos».',
+        'En Equipo y seguridad: «Personal» para trabajadores del recinto, «Empresas» para contratistas y «Trabajos» para asignar tareas con hora de inicio y término. El avance de cada trabajo queda visible en «Lista trabajos».',
     },
     {
       categoria: 'Seguimiento e informes',
-      pregunta: '¿Dónde veo quién entró al condominio?',
+      pregunta: '¿Dónde veo quién entró al recinto?',
       respuesta:
         'En Seguimiento e informes › «Registros de ingresos». Puedes buscar por nombre, RUT, patente, fecha y tipo de visita.',
     },
@@ -361,7 +361,7 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
       categoria: 'Administración',
       pregunta: '¿Qué es «Derechos de datos»?',
       respuesta:
-        'Es donde gestionas las solicitudes de las personas sobre sus datos personales (acceso, rectificación, supresión, etc.) que llegan al condominio.',
+        'Es donde gestionas las solicitudes de las personas sobre sus datos personales (acceso, rectificación, supresión, etc.) que llegan al recinto.',
     },
     ...COMUNIDAD,
     ...CUENTA,
@@ -375,7 +375,7 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
       pasos: [
         'Confirma el guardia a cargo (quien hace los registros del turno).',
         'Agrega a los guardias que te acompañan, si los hay.',
-        'Elige tu portería si el condominio tiene varias.',
+        'Elige tu portería si el recinto tiene varias.',
         'Escribe la observación de inicio y pulsa registrar.',
       ],
     },
@@ -560,7 +560,7 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     {
       categoria: 'Plataforma',
       pregunta: '¿Qué puedo hacer en el panel de plataforma?',
-      respuesta: 'Está pensado para gestionar condominios, planes y suscripciones. Estas operaciones se irán habilitando a medida que el servidor las exponga.',
+      respuesta: 'Está pensado para gestionar recintos, planes y suscripciones. Estas operaciones se irán habilitando a medida que el servidor las exponga.',
     },
     ...CUENTA,
   ],
@@ -568,13 +568,13 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
 
 /* ───────────────────── ADMINISTRADOR DE UNA EMPRESA ───────────────────── */
 
-/** Pasos del recorrido que cambian cuando la organización es una empresa (se reemplazan por título). */
+/** Pasos del recorrido que cambian cuando el recinto es una empresa (se reemplazan por título). */
 const PASOS_EMPRESA: Record<string, string> = {
   'Menú de gestión':
     'Todo está agrupado por tema: Organización (destinos, colaboradores, vehículos), Equipo y seguridad (guardias, porterías, personal, empresas contratistas, trabajos), Seguimiento e informes, y Administración.',
   'Por dónde empezar':
     'Un buen orden para dejar la empresa funcionando: 1) registra los destinos, 2) agrega a los colaboradores, 3) crea las porterías y registra a los guardias, 4) revisa los Protocolos de acceso, 5) configura las Comunicaciones.',
-  'Tu sesión': 'Arriba ves la empresa y la persona con la sesión iniciada. Si administras más de una organización, desde aquí cambias de una a otra.',
+  'Tu sesión': 'Arriba ves la empresa y la persona con la sesión iniciada. Si administras más de un recinto, desde aquí cambias de una a otra.',
 };
 
 export const TOUR_ADMIN_EMPRESA: PasoTour[] = TOURS.administrador.map((p) =>
@@ -583,7 +583,7 @@ export const TOUR_ADMIN_EMPRESA: PasoTour[] = TOURS.administrador.map((p) =>
 
 /** Respuestas que cambian en una empresa (se reemplazan por pregunta). */
 const FAQ_EMPRESA: Record<string, Partial<Pregunta>> = {
-  '¿Por dónde empiezo a configurar el condominio?': {
+  '¿Por dónde empiezo a configurar el recinto?': {
     pregunta: '¿Por dónde empiezo a configurar la empresa?',
     pasos: [
       'Organización › Destinos: registra las áreas u oficinas que reciben visitas.',
@@ -594,8 +594,8 @@ const FAQ_EMPRESA: Record<string, Partial<Pregunta>> = {
     ],
   },
   '¿Cómo cambio cómo se llaman las unidades (casas, departamentos…)?': {
-    pregunta: '¿Cómo cambio el tipo de organización?',
-    respuesta: 'En Organización › Destinos › «Tipo de organización». La cantidad de cambios es limitada.',
+    pregunta: '¿Cómo cambio el tipo de recinto?',
+    respuesta: 'En Recinto › Destinos › «Tipo de recinto». La cantidad de cambios es limitada.',
   },
   '¿Cómo agrego una casa?': {
     pregunta: '¿Cómo agrego un destino?',
@@ -609,7 +609,7 @@ const FAQ_EMPRESA: Record<string, Partial<Pregunta>> = {
   },
   '¿Cómo registro familiares y vehículos?': {
     pregunta: '¿Cómo registro vehículos?',
-    respuesta: 'En Organización › Vehículos › «Agregar vehículo»: elige el destino y el colaborador propietario.',
+    respuesta: 'En Recinto › Vehículos › «Agregar vehículo»: elige el destino y el colaborador propietario.',
   },
   '¿Cómo registro personal interno, empresas contratistas y trabajos?': {
     respuesta:

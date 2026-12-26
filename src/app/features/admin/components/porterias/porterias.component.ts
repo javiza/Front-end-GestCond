@@ -73,7 +73,7 @@ import {
     <section class="rv">
       <header class="rv-head">
         <h3>Porterías</h3>
-        <p>{{ 'Opcional. Si el condominio tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.' | unidad }}</p>
+        <p>{{ 'Opcional. Si el recinto tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.' | unidad }}</p>
       </header>
 
       <form (ngSubmit)="agregar()" class="rv-form">

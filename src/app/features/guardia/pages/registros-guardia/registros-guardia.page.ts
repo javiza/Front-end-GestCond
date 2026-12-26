@@ -99,7 +99,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     listarRondas: { titulo: 'Lista de rondas', detalle: 'Rondas' },
     autorizacionesAcceso: { titulo: 'Autorizaciones de acceso', detalle: 'Solicitudes de ingreso' },
     ubicaciones: { titulo: 'Ubicaciones', detalle: 'Rondas · Guardias en turno' },
-    protocolos: { titulo: 'Protocolos', detalle: 'Consulta · Procedimientos del condominio' },
+    protocolos: { titulo: 'Protocolos', detalle: 'Consulta · Procedimientos del recinto' },
   };
 
   get cabecera() {

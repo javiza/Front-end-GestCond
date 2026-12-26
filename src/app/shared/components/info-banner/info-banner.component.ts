@@ -10,7 +10,7 @@ import { IonicModule } from '@ionic/angular';
   styleUrls: ['./info-banner.component.scss'],
 })
 export class InfoBannerComponent {
-  titulo = 'Bienvenido al Condominio Las Flores';
-  descripcion = 'Sistema inteligente para la gestión de accesos, visitas y seguridad del condominio.';
+  titulo = 'Bienvenido al Recinto Las Flores';
+  descripcion = 'Sistema inteligente para la gestión de accesos, visitas y seguridad del recinto.';
   imagen = 'assets/img/condominio.jpeg'; 
 }

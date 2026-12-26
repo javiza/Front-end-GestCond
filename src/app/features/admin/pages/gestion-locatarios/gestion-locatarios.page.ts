@@ -108,14 +108,14 @@ export class GestionLocatariosPage {
       items: [{ clave: 'resumen', texto: 'Resumen', icono: 'analytics-outline', id: 'listarInformaciones' }],
     },
     {
-      titulo: 'Comunidad',
+      titulo: 'Recinto',
       items: [
         {
           clave: 'propiedades', texto: 'Casas', unidad: true, icono: 'home-outline',
           hojas: [
             { id: 'registrarCasa', texto: 'Agregar casa', unidad: true, icono: 'add-circle-outline' },
             { id: 'listarCasas', texto: 'Lista casas', unidad: true, icono: 'list-outline' },
-            { id: 'tipoUnidad', texto: 'Tipo de organización', icono: 'pricetag-outline' },
+            { id: 'tipoUnidad', texto: 'Tipo de recinto', icono: 'pricetag-outline' },
           ],
         },
         {
@@ -133,7 +133,7 @@ export class GestionLocatariosPage {
             { id: 'listarVehiculos', texto: 'Lista vehículos', icono: 'list-outline' },
           ],
         },
-        { clave: 'comunidad', texto: 'Servicios de comunidad', icono: 'notifications-outline', accion: 'comunidad' },
+        { clave: 'comunidad', texto: 'Servicios del recinto', icono: 'notifications-outline', accion: 'comunidad' },
       ],
     },
     {
@@ -209,7 +209,7 @@ export class GestionLocatariosPage {
 
   /** En una empresa: sin familiares (son de una vivienda) y con nombres propios de una organización. */
   private readonly menuEmpresa: MenuBloque[] = this.menu.map((b) => ({
-    titulo: b.titulo === 'Comunidad' ? 'Organización' : b.titulo,
+    titulo: b.titulo,
     items: b.items.map((it) => {
       if (it.clave === 'empresas') {
         return {

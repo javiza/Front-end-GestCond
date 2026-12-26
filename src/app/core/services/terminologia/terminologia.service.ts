@@ -27,14 +27,14 @@ interface Vocabulario {
 }
 
 export const OPCIONES_UNIDAD: { valor: TipoUnidad; etiqueta: string }[] = [
-  { valor: 'casas', etiqueta: 'Casas' },
-  { valor: 'departamentos', etiqueta: 'Departamentos' },
+  { valor: 'casas', etiqueta: 'Condominio' },
+  { valor: 'departamentos', etiqueta: 'Edificio' },
   { valor: 'empresa', etiqueta: 'Empresa' },
 ];
 
 const VOCABULARIO: Record<TipoUnidad, Vocabulario> = {
-  casas: { singular: 'casa', plural: 'casas', genero: 'f', etiqueta: 'Casas', ejemplo: 'Los Lirios 123' },
-  departamentos: { singular: 'departamento', plural: 'departamentos', genero: 'm', etiqueta: 'Departamentos', ejemplo: '304' },
+  casas: { singular: 'casa', plural: 'casas', genero: 'f', etiqueta: 'Condominio', ejemplo: 'Los Lirios 123' },
+  departamentos: { singular: 'departamento', plural: 'departamentos', genero: 'm', etiqueta: 'Edificio', ejemplo: '304' },
   empresa: { singular: 'destino', plural: 'destinos', genero: 'm', etiqueta: 'Empresa', ejemplo: 'Recepción' },
 };
 
@@ -63,7 +63,7 @@ const ARTICULO_MASCULINO: Record<string, string> = { la: 'el', una: 'un', esta: 
 const RE_DIRECCIONES_UNIDAD = /\bdirecciones\s+de\s+(?:las|sus)\s+(?:casas|viviendas)\b/gi;
 const RE_DOMICILIO = /\bdomicilio\b/gi;
 const RE_AYUDA_DIRECCION =
-  /Calle, avenida o pasaje más el número de la (?:casa|vivienda) \(no la dirección del condominio\)\./g;
+  /Calle, avenida o pasaje más el número de la (?:casa|vivienda) \(no la dirección del recinto\)\./g;
 const RE_EJEMPLO_CASA = /Los Lirios 123/g;
 
 function conMayuscula(original: string, nuevo: string): string {
@@ -247,7 +247,7 @@ export class TerminologiaService {
     const alerta = await this.alertCtrl.create({
       header: '¿Para qué usarás Registeria?',
       message:
-        'Elige "Casas" o "Departamentos" para una comunidad, o "Empresa" para asignar las visitas a destinos dentro de ella. ' +
+        'Elige el tipo de recinto: "Condominio" (casas), "Edificio" (departamentos) o "Empresa" (las visitas se asignan a destinos). ' +
         'La aplicación adaptará sus textos a tu elección. En una empresa solo ingresan administradores y guardias. ' +
         `Después solo podrás cambiarlo ${estado.max_cambios} veces.`,
       backdropDismiss: false,

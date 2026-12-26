@@ -68,7 +68,7 @@ export class DerechosDatosPage implements OnInit {
   }
 
   suprimir(s: SolicitudAdmin) {
-    if (!confirm('Se anonimizarán los datos identificables de esta persona en tu condominio. Esta acción no se puede deshacer. ¿Continuar?')) return;
+    if (!confirm('Se anonimizarán los datos identificables de esta persona en tu recinto. Esta acción no se puede deshacer. ¿Continuar?')) return;
     this.api.suprimir(s).subscribe({
       next: () => this.listo('Supresión ejecutada.'),
       error: (e) => this.fallo(e),

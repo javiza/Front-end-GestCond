@@ -21,12 +21,12 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
     <ion-header>
       <ion-toolbar color="primary">
         <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
-        <ion-title>{{ 'Servicios del condominio' | unidad }}</ion-title>
+        <ion-title>{{ 'Servicios del recinto' | unidad }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <section class="intro">
-        <h1>Comunidad REGISTERIA</h1>
+        <h1>Servicios REGISTERIA</h1>
         <p>Gestiona encomiendas, incidentes, reservas, mantenciones y alertas.</p>
       </section>
 
@@ -39,7 +39,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ tituloFormulario }}</ion-card-title>
-          <ion-card-subtitle>{{ 'Los registros quedan asociados al condominio de tu sesión.' | unidad }}</ion-card-subtitle>
+          <ion-card-subtitle>{{ 'Los registros quedan asociados al recinto de tu sesión.' | unidad }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-item>

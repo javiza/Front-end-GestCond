@@ -44,7 +44,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         } else {
           sessionStorage.setItem(
             'aviso_login',
-            'El servicio de tu condominio está pausado. Contacta al administrador.',
+            'El servicio de tu recinto está pausado. Contacta al administrador.',
           );
           authService.logout();
           router.navigate(['/home'], { replaceUrl: true });

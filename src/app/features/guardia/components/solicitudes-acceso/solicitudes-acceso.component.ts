@@ -47,7 +47,7 @@ interface FormLlamada {
     <h2>Autorización de ingreso</h2>
 
     <div class="instrucciones" *ngIf="cfg?.instrucciones_guardia">
-      <strong>{{ 'Instrucciones del condominio:' | unidad }}</strong> {{ cfg?.instrucciones_guardia }}
+      <strong>{{ 'Instrucciones del recinto:' | unidad }}</strong> {{ cfg?.instrucciones_guardia }}
     </div>
 
     <!-- 1. NUEVA VISITA -->
