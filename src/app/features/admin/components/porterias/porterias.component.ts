@@ -18,62 +18,62 @@ import {
   standalone: true,
   imports: [UnidadPipe, CommonModule, FormsModule, IonicModule],
   styles: [`
-    .nota { font-size: 12.5px; color: var(--sentri-muted); margin: 6px 2px 0; }
-    .opcional { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--sentri-muted); }
+    .nota { font-size: 12.5px; color: var(--reg-muted); margin: 6px 2px 0; }
+    .opcional { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--reg-muted); }
     .lista { display: flex; flex-direction: column; gap: 8px; }
-    .fila-p { border: 1px solid var(--sentri-line); border-radius: 12px; background: var(--sentri-surface); padding: 6px 8px 6px 14px; transition: border-color .15s, box-shadow .15s; }
-    .fila-p:hover, .fila-p.abierta { border-color: var(--sentri-line-strong); box-shadow: 0 1px 6px rgba(15, 26, 51, .06); }
+    .fila-p { border: 1px solid var(--reg-line); border-radius: 12px; background: var(--reg-surface); padding: 6px 8px 6px 14px; transition: border-color .15s, box-shadow .15s; }
+    .fila-p:hover, .fila-p.abierta { border-color: var(--reg-line-strong); box-shadow: 0 1px 6px rgba(15, 26, 51, .06); }
     .fila-p.inactiva .fp-main { opacity: .6; }
     .fp-linea { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 38px; }
     .fp-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 220px; min-width: 0; }
-    .fp-main h4 { margin: 0 6px 0 0; font-size: .95rem; font-weight: 700; color: var(--sentri-text); }
-    .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--sentri-ok); flex: none; }
-    .punto.off { background: var(--sentri-line-strong); }
-    .sin { font-size: 12px; color: var(--sentri-muted); }
+    .fp-main h4 { margin: 0 6px 0 0; font-size: .95rem; font-weight: 700; color: var(--reg-text); }
+    .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--reg-ok); flex: none; }
+    .punto.off { background: var(--reg-line-strong); }
+    .sin { font-size: 12px; color: var(--reg-muted); }
     .fp-side { display: flex; align-items: center; gap: 6px; }
     .fp-side ion-button { margin: 0; --padding-start: 10px; --padding-end: 10px; }
     .fila-p .edicion { margin: 4px 6px 0 0; }
     .fila-p .acc { margin: 8px 0 4px; }
-    .tarjeta { border: 1px solid var(--sentri-line); border-radius: var(--r-card, 14px); background: var(--sentri-surface); padding: 14px 16px; }
+    .tarjeta { border: 1px solid var(--reg-line); border-radius: var(--r-card, 14px); background: var(--reg-surface); padding: 14px 16px; }
     .tarjeta.inactiva { opacity: .72; }
     .t-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .t-cab h4 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--sentri-text); }
-    .pill { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e7f6ee; color: var(--sentri-ok); }
-    .pill.off { background: #eef0f5; color: var(--sentri-muted); }
-    .pill.turno { background: #e9efff; color: var(--sentri-blue); }
+    .t-cab h4 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--reg-text); }
+    .pill { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e7f6ee; color: var(--reg-ok); }
+    .pill.off { background: #eef0f5; color: var(--reg-muted); }
+    .pill.turno { background: #e9efff; color: var(--reg-blue); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--sentri-paper); border: 1px solid var(--sentri-line); color: var(--sentri-text); }
-    .vacio { font-size: 12.5px; color: var(--sentri-muted); margin-top: 10px; }
+    .chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--reg-paper); border: 1px solid var(--reg-line); color: var(--reg-text); }
+    .vacio { font-size: 12.5px; color: var(--reg-muted); margin-top: 10px; }
     .acc { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
     .edicion { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 
     .analisis { display: flex; flex-direction: column; gap: 14px; }
     .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .resumen .kpi, .grid .kpi { padding: 10px 12px; border-radius: 12px; background: var(--sentri-paper); border: 1px solid var(--sentri-line); }
-    .kpi b { display: block; font-size: 1.25rem; font-family: var(--font-display); color: var(--sentri-text); line-height: 1.2; }
-    .kpi span { font-size: 12px; color: var(--sentri-muted); }
+    .resumen .kpi, .grid .kpi { padding: 10px 12px; border-radius: 12px; background: var(--reg-paper); border: 1px solid var(--reg-line); }
+    .kpi b { display: block; font-size: 1.25rem; font-family: var(--font-display); color: var(--reg-text); line-height: 1.2; }
+    .kpi span { font-size: 12px; color: var(--reg-muted); }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .barra { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--sentri-line); margin-top: 14px; }
+    .barra { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--reg-line); margin-top: 14px; }
     .barra i { display: block; height: 100%; }
-    .c-visita { background: var(--sentri-blue); }
-    .c-delivery { background: var(--sentri-cyan); }
-    .c-trabajador { background: var(--sentri-warn); }
-    .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--sentri-muted); }
+    .c-visita { background: var(--reg-blue); }
+    .c-delivery { background: var(--reg-cyan); }
+    .c-trabajador { background: var(--reg-warn); }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--reg-muted); }
     .leyenda em { font-style: normal; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
     .horas { display: flex; align-items: flex-end; gap: 2px; height: 42px; margin-top: 14px; }
-    .horas span { flex: 1; background: var(--sentri-blue); opacity: .75; border-radius: 2px 2px 0 0; min-height: 2px; }
-    .horas span.cero { background: var(--sentri-line); opacity: 1; }
-    .ejes { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--sentri-muted); margin-top: 2px; }
-    .lectura { margin: 12px 0 0; font-size: 13px; color: var(--sentri-text); line-height: 1.45; }
-    .aviso { font-size: 12.5px; color: var(--sentri-muted); padding: 10px 12px; border: 1px dashed var(--sentri-line-strong); border-radius: 12px; }
+    .horas span { flex: 1; background: var(--reg-blue); opacity: .75; border-radius: 2px 2px 0 0; min-height: 2px; }
+    .horas span.cero { background: var(--reg-line); opacity: 1; }
+    .ejes { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--reg-muted); margin-top: 2px; }
+    .lectura { margin: 12px 0 0; font-size: 13px; color: var(--reg-text); line-height: 1.45; }
+    .aviso { font-size: 12.5px; color: var(--reg-muted); padding: 10px 12px; border: 1px dashed var(--reg-line-strong); border-radius: 12px; }
     @media (max-width: 420px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   `],
   template: `
     <section class="rv">
       <header class="rv-head">
         <h3>Porterías</h3>
-        <p>{{ 'Opcional. Si el recinto tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.' | unidad }}</p>
+        <p>{{ 'Opcional. Si la comunidad tiene más de una portería, puedes asignarles guardias y ver un análisis de cada una. Al iniciar un turno la portería también es opcional; si se elige una, solo puede haber un turno en curso en ella.' | unidad }}</p>
       </header>
 
       <form (ngSubmit)="agregar()" class="rv-form">

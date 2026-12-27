@@ -65,7 +65,7 @@ export class SessionInfoComponent implements OnInit, OnDestroy {
       next: () => window.location.reload(),
       error: () => {
         this.cambiando = false;
-        this.cargar(); // vuelve a mostrar el recinto actual
+        this.cargar(); // vuelve a mostrar la comunidad actual
       },
     });
   }

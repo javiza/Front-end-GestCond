@@ -4,10 +4,10 @@
 }
 
 .pie {
-  background: var(--sentri-surface);
-  border-top: 1px solid var(--sentri-line-strong);
+  background: var(--reg-surface);
+  border-top: 1px solid var(--reg-line-strong);
   padding: 22px 28px calc(22px + env(safe-area-inset-bottom));
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
   font-family: var(--font-body);
   font-size: 12.5px;
   line-height: 1.6;
@@ -32,12 +32,12 @@ p {
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: var(--sentri-ink);
+  color: var(--reg-ink);
 
   span {
     font-weight: 600;
     letter-spacing: 0.02em;
-    color: var(--sentri-muted);
+    color: var(--reg-muted);
     margin-left: 6px;
   }
 }
@@ -60,7 +60,7 @@ p {
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sentri-ink);
+  color: var(--reg-ink);
 }
 
 .pie-correo {
@@ -70,17 +70,17 @@ p {
   margin-top: 4px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--sentri-blue);
+  color: var(--reg-blue);
   text-decoration: none;
   overflow-wrap: anywhere;
 
   &:hover {
-    color: var(--sentri-blue-600);
+    color: var(--reg-blue-600);
     text-decoration: underline;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sentri-blue);
+    outline: 2px solid var(--reg-blue);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -103,7 +103,7 @@ p {
   .pie-soporte {
     text-align: left;
     padding-top: 14px;
-    border-top: 1px solid var(--sentri-line);
+    border-top: 1px solid var(--reg-line);
     width: 100%;
   }
 }

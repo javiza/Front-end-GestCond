@@ -510,7 +510,7 @@ export class RegistroVisitasComponent implements OnInit {
     poner('lugar_destino', p.lugarDestino);
 
     this.aviso = p.dentroDesde
-      ? `Datos de su última visita (puedes cambiarlos). Atención: figura dentro del ${this.terminos.tipo() === 'empresa' ? 'recinto' : 'conjunto'} desde ${new Date(p.dentroDesde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} y aún no tiene salida.`
+      ? `Datos de su última visita (puedes cambiarlos). Atención: figura dentro del ${this.terminos.tipo() === 'empresa' ? 'comunidad' : 'conjunto'} desde ${new Date(p.dentroDesde).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} y aún no tiene salida.`
       : 'Datos tomados de su última visita. Puedes cambiarlos si va a otro destino o viene con otro vehículo.';
     if (p.rutInvalido) {
       this.aviso += ' Su RUT quedó mal guardado en esa visita (dígito verificador incorrecto), por eso no se completó: pídeselo de nuevo.';

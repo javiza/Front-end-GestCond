@@ -19,7 +19,7 @@ import { UbicacionService } from '../../services/ubicacion.service';
 
 type Seccion = 'ronda' | 'ingresos' | 'observaciones' | 'turno' | 'ubicacion';
 
-/** Sesión del guardia de ronda: pensada para usarse en el teléfono mientras recorre el recinto. */
+/** Sesión del guardia de ronda: pensada para usarse en el teléfono mientras recorre la comunidad. */
 import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
 
 import { TerminologiaService } from 'src/app/core/services/terminologia/terminologia.service';

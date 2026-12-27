@@ -3,8 +3,8 @@
 .pie {
   margin-top: 32px;
   padding: 28px 28px calc(20px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--sentri-line);
-  color: var(--sentri-muted);
+  border-top: 1px solid var(--reg-line);
+  color: var(--reg-muted);
   font-size: 13px;
   line-height: 1.6;
   text-align: left;
@@ -23,7 +23,7 @@
   font-family: var(--font-display);
   font-size: 1rem;
   letter-spacing: 0.06em;
-  color: var(--sentri-text);
+  color: var(--reg-text);
 }
 
 .pie-titulo {
@@ -33,13 +33,13 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sentri-text);
+  color: var(--reg-text);
 }
 
 .pie-soporte p { margin: 0 0 4px; }
 
 .pie a {
-  color: var(--sentri-blue);
+  color: var(--reg-blue);
   text-decoration: none;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -55,7 +55,7 @@
   max-width: 1100px;
   margin: 22px auto 0;
   padding-top: 14px;
-  border-top: 1px solid var(--sentri-line);
+  border-top: 1px solid var(--reg-line);
   font-size: 12px;
 }
 

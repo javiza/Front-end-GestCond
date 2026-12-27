@@ -39,7 +39,7 @@
     font-size: 12.5px;
     line-height: 1.45;
     text-align: left;
-    color: var(--sentri-muted);
+    color: var(--reg-muted);
   }
 
   // Campos de texto largo ocupan todo el ancho
@@ -48,11 +48,11 @@
   // Interruptores: caja suave, igual que «Autorizado» en Registrar visita
   > ion-item[lines='none'] {
     flex: 1 1 100%;
-    --background: var(--sentri-paper);
+    --background: var(--reg-paper);
     --padding-top: 4px;
     --padding-bottom: 4px;
-    ion-toggle { font-size: 14.5px; font-weight: 600; color: var(--sentri-text); --track-background-checked: var(--sentri-ok); }
-    small { font-weight: 400; font-size: 12.5px; color: var(--sentri-muted); }
+    ion-toggle { font-size: 14.5px; font-weight: 600; color: var(--reg-text); --track-background-checked: var(--reg-ok); }
+    small { font-weight: 400; font-size: 12.5px; color: var(--reg-muted); }
   }
 
   // Acciones: compactas y a la derecha; el botón principal queda al final
@@ -71,8 +71,8 @@
   > ion-button[color='medium'] {
     margin-left: auto;
     --background: transparent;
-    --color: var(--sentri-muted);
-    --border-color: var(--sentri-line-strong);
+    --color: var(--reg-muted);
+    --border-color: var(--reg-line-strong);
     --border-width: 1.5px;
     --border-style: solid;
   }
@@ -80,9 +80,9 @@
 
 // Bloques secundarios (p. ej. carga masiva desde Excel) con el mismo lenguaje de tarjeta
 .content-card .border.border-gray-300.rounded-lg {
-  border-color: var(--sentri-line);
+  border-color: var(--reg-line);
   border-radius: var(--r-card);
-  background: var(--sentri-paper);
+  background: var(--reg-paper);
 }
 
 
@@ -93,13 +93,13 @@
 // Cabecera de formulario: título + descripción corta
 .rv { display: flex; flex-direction: column; gap: 16px; }
 .rv-head {
-  h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--sentri-text); }
-  p { margin: 4px 0 0; font-size: 13.5px; color: var(--sentri-muted); }
+  h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--reg-text); }
+  p { margin: 4px 0 0; font-size: 13.5px; color: var(--reg-muted); }
 }
 .rv-form { display: flex; flex-direction: column; gap: 16px; }
-.rv-bloque { padding: 14px 16px; border: 1px solid var(--sentri-line); border-radius: var(--r-card); background: var(--sentri-paper); }
+.rv-bloque { padding: 14px 16px; border: 1px solid var(--reg-line); border-radius: var(--r-card); background: var(--reg-paper); }
 .content-card .formulario > .form-intro,
-.content-card .form-intro { margin: 0 0 16px; font-size: 13.5px; color: var(--sentri-muted); text-align: left; }
+.content-card .form-intro { margin: 0 0 16px; font-size: 13.5px; color: var(--reg-muted); text-align: left; }
 .content-card .formulario > h3:has(+ .form-intro) { margin-bottom: 4px; }
 
 // Barra de acciones: línea superior, botones compactos a la derecha
@@ -110,7 +110,7 @@
   flex-wrap: wrap;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid var(--sentri-line);
+  border-top: 1px solid var(--reg-line);
 
   ion-button { margin: 0; }
   ion-button:not([size='small']) { min-height: 40px; --padding-start: 18px; --padding-end: 18px; }
@@ -126,9 +126,9 @@
   align-self: flex-start;
   padding: 3px;
   gap: 2px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-paper);
+  background: var(--reg-paper);
 
   button {
     min-height: 34px;
@@ -136,14 +136,14 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--sentri-muted);
+    color: var(--reg-muted);
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background .15s, color .15s;
-    &:hover { color: var(--sentri-text); }
-    &.activo { background: var(--sentri-blue); color: #fff; }
+    &:hover { color: var(--reg-text); }
+    &.activo { background: var(--reg-blue); color: #fff; }
   }
 }
 
@@ -156,8 +156,8 @@
   font-weight: 600;
   cursor: pointer;
   transition: box-shadow .15s;
-  &:hover { box-shadow: 0 0 0 2px var(--sentri-line-strong); }
-  &.activo { box-shadow: 0 0 0 2px var(--sentri-blue); }
+  &:hover { box-shadow: 0 0 0 2px var(--reg-line-strong); }
+  &.activo { box-shadow: 0 0 0 2px var(--reg-blue); }
 }
 
 // Campos nativos (fechas, archivos) con la misma forma que los campos de «Registrar visita»
@@ -165,22 +165,22 @@
 .content-card input[type='datetime-local'] {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-surface);
-  color: var(--sentri-text);
+  background: var(--reg-surface);
+  color: var(--reg-text);
   font-family: var(--font-body);
   font-size: 14.5px;
-  &:focus { outline: 0; border-color: var(--sentri-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
+  &:focus { outline: 0; border-color: var(--reg-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
 }
-.content-card input[type='file'] { font-size: 13.5px; color: var(--sentri-muted); }
+.content-card input[type='file'] { font-size: 13.5px; color: var(--reg-muted); }
 .content-card input[type='file']::file-selector-button {
   margin-right: 10px;
   padding: 7px 14px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-surface);
-  color: var(--sentri-text);
+  background: var(--reg-surface);
+  color: var(--reg-text);
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 600;

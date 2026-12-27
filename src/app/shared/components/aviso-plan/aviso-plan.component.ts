@@ -105,7 +105,7 @@ export class AvisoPlanComponent implements OnInit, OnDestroy {
         return `Ese día Mercado Pago hará el cobro${monto}. Verifica que tu tarjeta esté vigente y con cupo.`;
       }
       case 'NO_RENUEVA':
-        return 'La suscripción está cancelada y no se renovará: el acceso del recinto quedará pausado.';
+        return 'La suscripción está cancelada y no se renovará: el acceso de la comunidad quedará pausado.';
       default:
         return 'Revisa tu suscripción para evitar interrupciones del servicio.';
     }

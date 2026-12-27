@@ -3,15 +3,15 @@
   max-width: 420px;
   margin-inline: auto;
   padding: 36px;
-  background: var(--sentri-surface);
-  border: 1px solid var(--sentri-line);
+  background: var(--reg-surface);
+  border: 1px solid var(--reg-line);
   border-radius: var(--r-sheet);
   box-shadow: 0 1px 2px rgba(10, 18, 41, 0.04), 0 18px 48px rgba(10, 18, 41, 0.07);
 }
 
 .login-header { margin-bottom: 28px; }
 .login-header h2 { margin: 0; font-size: 1.9rem; font-weight: 800; }
-.login-header p { margin: 8px 0 0; color: var(--sentri-muted); line-height: 1.5; }
+.login-header p { margin: 8px 0 0; color: var(--reg-muted); line-height: 1.5; }
 
 .login-error {
   margin-bottom: 18px;
@@ -30,7 +30,7 @@
   margin-bottom: 6px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--sentri-text);
+  color: var(--reg-text);
 }
 
 .input-group {
@@ -39,16 +39,16 @@
   gap: 10px;
   height: 52px;
   padding: 0 14px;
-  background: var(--sentri-surface);
-  border: 1px solid var(--sentri-line-strong);
+  background: var(--reg-surface);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input-group:focus-within {
-  border-color: var(--sentri-blue);
+  border-color: var(--reg-blue);
   box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15);
 }
-.input-group > ion-icon { flex: none; font-size: 19px; color: var(--sentri-muted); }
+.input-group > ion-icon { flex: none; font-size: 19px; color: var(--reg-muted); }
 .input-group input {
   flex: 1;
   min-width: 0;
@@ -56,7 +56,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--sentri-text);
+  color: var(--reg-text);
   font-family: var(--font-body);
   font-size: 16px; // 16px evita el zoom automático de iOS al enfocar
 }
@@ -72,10 +72,10 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
   cursor: pointer;
 }
-.eye-btn:hover { background: var(--sentri-paper); color: var(--sentri-text); }
+.eye-btn:hover { background: var(--reg-paper); color: var(--reg-text); }
 .eye-btn ion-icon { font-size: 20px; }
 
 .login-btn {
@@ -87,7 +87,7 @@
   justify-content: center;
   border: 0;
   border-radius: var(--r-control);
-  background: var(--sentri-blue);
+  background: var(--reg-blue);
   color: #fff;
   font-family: var(--font-body);
   font-size: 16px;
@@ -95,7 +95,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.login-btn:hover:not(:disabled) { background: var(--sentri-blue-600); }
+.login-btn:hover:not(:disabled) { background: var(--reg-blue-600); }
 .login-btn:disabled { opacity: 0.7; cursor: progress; }
 
 @media (max-width: 480px) {
@@ -106,16 +106,16 @@
 .register-cta {
   margin: 22px 0 0;
   padding-top: 20px;
-  border-top: 1px solid var(--sentri-line);
+  border-top: 1px solid var(--reg-line);
   text-align: center;
   font-size: 14px;
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
 }
 .register-cta a {
   display: inline-block;
   margin-left: 4px;
   font-weight: 600;
-  color: var(--sentri-blue);
+  color: var(--reg-blue);
   text-decoration: none;
 }
 .register-cta a:hover { text-decoration: underline; }

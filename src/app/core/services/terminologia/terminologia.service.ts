@@ -63,7 +63,7 @@ const ARTICULO_MASCULINO: Record<string, string> = { la: 'el', una: 'un', esta: 
 const RE_DIRECCIONES_UNIDAD = /\bdirecciones\s+de\s+(?:las|sus)\s+(?:casas|viviendas)\b/gi;
 const RE_DOMICILIO = /\bdomicilio\b/gi;
 const RE_AYUDA_DIRECCION =
-  /Calle, avenida o pasaje más el número de la (?:casa|vivienda) \(no la dirección del recinto\)\./g;
+  /Calle, avenida o pasaje más el número de la (?:casa|vivienda) \(no la dirección de la comunidad\)\./g;
 const RE_EJEMPLO_CASA = /Los Lirios 123/g;
 
 function conMayuscula(original: string, nuevo: string): string {
@@ -82,10 +82,9 @@ const DET_FEMENINO: Record<string, string> = {
   ese: 'esa', esos: 'esas', otro: 'otra', otros: 'otras', ningún: 'ninguna',
 };
 
-/** Solo para empresas: "delivery" → "encomienda" (femenino) y "conjunto" → "recinto". */
+/** Solo para empresas: "delivery" → "encomienda" (femenino) y "conjunto" → "comunidad" (ambas femeninas). */
 const RE_DELIVERY =
-  /(^|[^\p{L}\d_/.-])((?:(de|a)\s+)?(el|los|un|unos|este|estos|ese|esos)\s+|(del|al)\s+)?(delivery|deliveries)(?![\p{L}\d_/-])/giu;
-const RE_CONJUNTO = /(^|[^\p{L}\d_/.-])(?<!\ben\s)(conjuntos?)(?![\p{L}\d_/-])(?!\s+habitacional)/giu;
+  /(^|[^\p{L}\d_/.-])((?:(de|a)\s+)?(el|los|un|unos|este|estos|ese|esos)\s+|(del|al)\s+)?(delivery|deliveries|(?<!\ben\s)conjuntos?(?!\s+habitacional))(?![\p{L}\d_/-])/giu;
 
 function traducirDelivery(
   _m: string,
@@ -103,15 +102,16 @@ function traducirDelivery(
       : `${prep ? prep.toLowerCase() + ' ' : ''}${DET_FEMENINO[articulo!.toLowerCase()]}`;
     salida += igualarMayusculas(articuloCompleto.trim(), det) + ' ';
   }
-  return salida + igualarMayusculas(sustantivo, /ies$/i.test(sustantivo) ? 'encomiendas' : 'encomienda');
+  const plural = /s$/i.test(sustantivo);
+  const nuevo = /^conjunto/i.test(sustantivo)
+    ? plural ? 'comunidades' : 'comunidad'
+    : plural ? 'encomiendas' : 'encomienda';
+  return salida + igualarMayusculas(sustantivo, nuevo);
 }
 
 function traducirOrganizacion(texto: string): string {
   return texto
     .replace(RE_DELIVERY, traducirDelivery)
-    .replace(RE_CONJUNTO, (_m: string, previo: string, p: string) =>
-      previo + igualarMayusculas(p, /s$/i.test(p) ? 'recintos' : 'recinto'),
-    )
     .replace(
       RE_ORGANIZACION,
       (
@@ -247,7 +247,7 @@ export class TerminologiaService {
     const alerta = await this.alertCtrl.create({
       header: '¿Para qué usarás Registeria?',
       message:
-        'Elige el tipo de recinto: "Condominio" (casas), "Edificio" (departamentos) o "Empresa" (las visitas se asignan a destinos). ' +
+        'Elige el tipo de comunidad: "Condominio" (casas), "Edificio" (departamentos) o "Empresa" (las visitas se asignan a destinos). ' +
         'La aplicación adaptará sus textos a tu elección. En una empresa solo ingresan administradores y guardias. ' +
         `Después solo podrás cambiarlo ${estado.max_cambios} veces.`,
       backdropDismiss: false,

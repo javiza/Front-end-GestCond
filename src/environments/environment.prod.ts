@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://backend-control-acceso.onrender.com'
+  apiUrl: 'https://api.registeria.cl'
 };

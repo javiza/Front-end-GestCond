@@ -8,7 +8,7 @@ import {
 
 /** Pie de página común de las vistas autenticadas: soporte, contacto y aviso de privacidad. */
 @Component({
-  selector: 'app-footer-sentri',
+  selector: 'app-footer-registeria',
   standalone: true,
   imports: [RouterLink],
   templateUrl: './app-footer.component.html',

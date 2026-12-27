@@ -8,7 +8,7 @@ import {
   ComunidadItem,
   ComunidadService,
   CrearComunidadItem,
-  NotificacionSentri,
+  NotificacionRegisteria,
   TipoComunidad,
 } from 'src/app/core/services/comunidad/comunidad.service';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
@@ -21,7 +21,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
     <ion-header>
       <ion-toolbar color="primary">
         <ion-buttons slot="start"><ion-back-button defaultHref="/home"></ion-back-button></ion-buttons>
-        <ion-title>{{ 'Servicios del recinto' | unidad }}</ion-title>
+        <ion-title>{{ 'Servicios de la comunidad' | unidad }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -39,7 +39,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ tituloFormulario }}</ion-card-title>
-          <ion-card-subtitle>{{ 'Los registros quedan asociados al recinto de tu sesión.' | unidad }}</ion-card-subtitle>
+          <ion-card-subtitle>{{ 'Los registros quedan asociados a la comunidad de tu sesión.' | unidad }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <ion-item>
@@ -122,7 +122,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
 export class ComunidadPage implements OnInit {
   tipo: TipoComunidad = 'INCIDENTE';
   items: ComunidadItem[] = [];
-  notificaciones: NotificacionSentri[] = [];
+  notificaciones: NotificacionRegisteria[] = [];
   cargando = false;
   guardando = false;
   fechaInicio = '';
@@ -170,7 +170,7 @@ export class ComunidadPage implements OnInit {
     });
   }
 
-  marcarLeida(aviso: NotificacionSentri): void {
+  marcarLeida(aviso: NotificacionRegisteria): void {
     this.comunidad.marcarLeida(aviso.id).subscribe({
       next: () => this.cargarNotificaciones(),
       error: (err) => void this.mensaje(mensajeError(err, 'No fue posible actualizar la notificación.')),

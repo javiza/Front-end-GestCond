@@ -47,7 +47,7 @@ interface FormLlamada {
     <h2>Autorización de ingreso</h2>
 
     <div class="instrucciones" *ngIf="cfg?.instrucciones_guardia">
-      <strong>{{ 'Instrucciones del recinto:' | unidad }}</strong> {{ cfg?.instrucciones_guardia }}
+      <strong>{{ 'Instrucciones de la comunidad:' | unidad }}</strong> {{ cfg?.instrucciones_guardia }}
     </div>
 
     <!-- 1. NUEVA VISITA -->
@@ -157,7 +157,7 @@ interface FormLlamada {
       </div>
 
       <div class="acciones">
-        <ion-button size="small" fill="outline" *ngIf="s.acciones_permitidas.includes('REENVIAR_WHATSAPP')" (click)="reenviar(s)">Reenviar WhatsApp</ion-button>
+        <ion-button size="small" fill="outline" *ngIf="s.acciones_permitidas.includes('REENVIAR_WHATSAPP')" (click)="reenviar(s)">Reenviar aviso</ion-button>
         <ion-button size="small" color="warning" *ngIf="s.acciones_permitidas.includes('APLICAR_EXCEPCION')" (click)="excepcion(s)">Aplicar excepción</ion-button>
         <ion-button size="small" color="success" *ngIf="s.acciones_permitidas.includes('CONFIRMAR_INGRESO')" (click)="confirmar(s)">Registrar ingreso</ion-button>
         <ion-button size="small" color="danger" fill="outline" *ngIf="s.acciones_permitidas.includes('DENEGAR')" (click)="pedirDenegar(s)">Denegar</ion-button>

@@ -32,7 +32,7 @@ const ESTADOS: { valor: EstadoTrabajo; etiqueta: string; clase: string }[] = [
 
 const AVISOS: Record<EstadoAviso, { etiqueta: string; clase: string }> = {
   SIN_ENVIAR: { etiqueta: 'No se avisó', clase: 'text-gray-500' },
-  PENDIENTE: { etiqueta: 'En espera: el trabajador debe escribir al WhatsApp del recinto', clase: 'text-yellow-700' },
+  PENDIENTE: { etiqueta: 'En espera: el trabajador debe escribir al WhatsApp de la comunidad', clase: 'text-yellow-700' },
   ENVIADO: { etiqueta: 'Aviso enviado', clase: 'text-green-700' },
   FALLIDO: { etiqueta: 'No se pudo enviar', clase: 'text-red-700' },
   SIN_TELEFONO: { etiqueta: 'El trabajador no tiene teléfono', clase: 'text-red-700' },
@@ -160,7 +160,7 @@ export class TrabajosPersonalComponent implements OnInit {
           r.aviso_estado === 'ENVIADO'
             ? 'Aviso enviado al trabajador.'
             : r.aviso_estado === 'PENDIENTE'
-              ? 'En espera: se enviará cuando el trabajador escriba al WhatsApp del recinto.'
+              ? 'En espera: se enviará cuando el trabajador escriba al WhatsApp de la comunidad.'
               : 'No se pudo enviar el aviso: ' + this.aviso(r).etiqueta + '.',
         );
         this.cargarTrabajos();

@@ -2,11 +2,11 @@
   <div class="session-condo" *ngIf="condominio" [attr.title]="condominio">
     <span class="condo-icon"><ion-icon name="business-outline"></ion-icon></span>
     <span class="session-text">
-      <small>{{ 'Recinto' | unidad }}</small>
+      <small>{{ 'Comunidad' | unidad }}</small>
       <select
         *ngIf="condominios.length > 1; else unico"
         class="condo-select"
-        aria-label="Cambiar de recinto"
+        aria-label="Cambiar de comunidad"
         [disabled]="cambiando"
         (change)="cambiarCondominio($any($event.target).value)"
       >

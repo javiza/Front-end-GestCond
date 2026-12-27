@@ -5,29 +5,29 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--sentri-line);
+  border: 1px solid var(--reg-line);
   border-radius: 10px;
-  background: var(--sentri-blue-50);
+  background: var(--reg-blue-50);
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--sentri-text);
+  color: var(--reg-text);
   text-align: left;
 }
-.acepta.invalido { border-color: var(--sentri-danger); background: #fdecef; }
+.acepta.invalido { border-color: var(--reg-danger); background: #fdecef; }
 
 .acepta input {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--sentri-blue);
+  accent-color: var(--reg-blue);
   cursor: pointer;
 }
 .acepta label { cursor: pointer; }
-.acepta a { color: var(--sentri-blue); font-weight: 600; }
+.acepta a { color: var(--reg-blue); font-weight: 600; }
 
 .acepta-error {
   margin: 6px 2px 0;
   font-size: 12px;
-  color: var(--sentri-danger);
+  color: var(--reg-danger);
 }

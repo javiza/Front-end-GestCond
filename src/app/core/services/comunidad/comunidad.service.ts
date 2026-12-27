@@ -27,7 +27,7 @@ export interface CrearComunidadItem {
   usuario_destino_id?: number;
   datos?: Record<string, unknown>;
 }
-export interface NotificacionSentri {
+export interface NotificacionRegisteria {
   id: number;
   titulo: string;
   mensaje: string;
@@ -50,8 +50,8 @@ export class ComunidadService {
   cambiarEstado(id: number, estado: string): Observable<ComunidadItem> {
     return this.http.patch<ComunidadItem>(`${this.api}/${id}/estado`, { estado });
   }
-  misNotificaciones(limite = 50): Observable<NotificacionSentri[]> {
-    return this.http.get<NotificacionSentri[]>(`${this.api}/notificaciones/mias?limite=${limite}`);
+  misNotificaciones(limite = 50): Observable<NotificacionRegisteria[]> {
+    return this.http.get<NotificacionRegisteria[]>(`${this.api}/notificaciones/mias?limite=${limite}`);
   }
   marcarLeida(id: number): Observable<{ id: number; leida_en: string }> {
     return this.http.patch<{ id: number; leida_en: string }>(`${this.api}/notificaciones/${id}/leida`, {});

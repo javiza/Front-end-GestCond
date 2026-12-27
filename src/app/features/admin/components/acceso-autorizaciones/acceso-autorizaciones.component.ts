@@ -66,12 +66,10 @@ const ETIQUETAS_CAMPO: Record<string, string> = {
     <!-- PROCEDIMIENTO -->
     <form *ngIf="pestana === 'procedimiento' && cfg" class="bloque" (ngSubmit)="guardarConfig()">
       <h3>Contacto con el responsable</h3>
-      <ion-item><ion-toggle [(ngModel)]="cfg.usar_whatsapp" name="wa">Notificar por WhatsApp</ion-toggle></ion-item>
-      <ion-item><ion-toggle [(ngModel)]="cfg.usar_llamada" name="ll">Llamada telefónica del guardia</ion-toggle></ion-item>
+      <ion-item><ion-toggle [(ngModel)]="cfg.usar_whatsapp" name="wa">Avisar por WhatsApp (solo informa, no autoriza)</ion-toggle></ion-item>
+      <p class="muted">La autorización se obtiene por llamada del guardia, código QR o decisión del administrador.</p>
       <div class="fila">
-        <label>Espera tras WhatsApp (segundos)
-          <input type="number" min="15" max="3600" [(ngModel)]="cfg.espera_whatsapp_seg" name="ew" /></label>
-        <label>Espera tras llamada (segundos)
+        <label>Tiempo para llamar y registrar la respuesta (segundos)
           <input type="number" min="15" max="3600" [(ngModel)]="cfg.espera_llamada_seg" name="el" /></label>
       </div>
       <ion-item><ion-toggle [(ngModel)]="cfg.usa_segundo_responsable" name="seg">
@@ -243,26 +241,26 @@ const ETIQUETAS_CAMPO: Record<string, string> = {
   `,
   styles: [`
     :host { display: block; }
-    .muted { color: var(--sentri-muted); font-size: 0.9rem; }
+    .muted { color: var(--reg-muted); font-size: 0.9rem; }
     .bloque { margin-top: 16px; }
     .fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; }
-    label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--sentri-text); }
-    input, select, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid var(--sentri-line-strong); border-radius: var(--r-control); background: var(--sentri-surface); color: var(--sentri-text); width: 100%; max-width: 420px; font: inherit; font-weight: 400; }
-    input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--sentri-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--reg-text); }
+    input, select, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid var(--reg-line-strong); border-radius: var(--r-control); background: var(--reg-surface); color: var(--reg-text); width: 100%; max-width: 420px; font: inherit; font-weight: 400; }
+    input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--reg-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
     input[type='checkbox'] { width: auto; }
-    .tarjeta { border: 1px solid var(--sentri-line); border-radius: var(--r-control); background: var(--sentri-surface); padding: 12px 14px; margin: 8px 0; }
+    .tarjeta { border: 1px solid var(--reg-line); border-radius: var(--r-control); background: var(--reg-surface); padding: 12px 14px; margin: 8px 0; }
     .aviso { background: #fff4de; color: #8a4a06; border-radius: var(--r-control); padding: 10px 12px; margin: 10px 0; }
     .persona { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .persona.resp { border-color: var(--sentri-blue); background: var(--sentri-blue-50); }
+    .persona.resp { border-color: var(--reg-blue); background: var(--reg-blue-50); }
     .persona-datos { display: flex; flex-direction: column; gap: 2px; }
     .persona-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { border-radius: 999px; padding: 2px 10px; font-size: 0.75rem; margin-left: 8px; }
-    .chip.principal { background: var(--sentri-blue-50); color: var(--sentri-blue-600); }
+    .chip.principal { background: var(--reg-blue-50); color: var(--reg-blue-600); }
     .chip.segundo { background: #ede9fe; color: #5b21b6; }
     .otro { margin-top: 14px; }
     .alertas { background: #fff4de; border: 1px solid #f3d29b; border-radius: var(--r-control); padding: 12px 14px; margin: 12px 0; }
     .alerta-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .detalle { border: 1px solid var(--sentri-line-strong); border-radius: var(--r-card); padding: 16px; }
+    .detalle { border: 1px solid var(--reg-line-strong); border-radius: var(--r-card); padding: 16px; }
     .cronologia { padding-left: 18px; }
   `],
 })
@@ -343,16 +341,11 @@ export class AccesoAutorizacionesComponent implements OnInit {
       this.aviso('Revisa los contactos de emergencia: nombre y teléfono internacional (+56912345678).', 'warning');
       return;
     }
-    if (!c.usar_whatsapp && !c.usar_llamada) {
-      this.aviso('Activa al menos un método de contacto; de lo contrario toda visita quedará sin respuesta.', 'warning');
-      return;
-    }
     this.guardando = true;
     this.acceso
       .updateConfig({
         usar_whatsapp: c.usar_whatsapp,
-        usar_llamada: c.usar_llamada,
-        espera_whatsapp_seg: Number(c.espera_whatsapp_seg),
+        usar_llamada: true,
         espera_llamada_seg: Number(c.espera_llamada_seg),
         usa_segundo_responsable: c.usa_segundo_responsable,
         accion_sin_respuesta: c.accion_sin_respuesta,

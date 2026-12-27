@@ -1,4 +1,4 @@
-.home-content { --background: var(--sentri-paper); }
+.home-content { --background: var(--reg-paper); }
 
 .branding-panel, .login-panel { min-width: 0; }
 // El formulario debe poder achicarse en teléfonos angostos, aunque sus campos pidan más ancho.
@@ -18,7 +18,7 @@
   background:
     radial-gradient(820px 520px at 8% 108%, rgba(36, 87, 245, 0.6), transparent 62%),
     radial-gradient(520px 340px at 96% -8%, rgba(25, 184, 230, 0.28), transparent 62%),
-    var(--sentri-ink);
+    var(--reg-ink);
 
   // Retícula tipo plano: da escala sin añadir imágenes.
   &::before {
@@ -94,7 +94,7 @@
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--sentri-cyan);
+    color: var(--reg-cyan);
     font-size: 20px;
   }
 }
@@ -113,7 +113,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  ion-icon { font-size: 16px; color: var(--sentri-cyan); }
+  ion-icon { font-size: 16px; color: var(--reg-cyan); }
 }
 
 .unit-chips {
@@ -136,7 +136,7 @@
     font-size: 0.95rem;
     font-weight: 600;
   }
-  ion-icon { font-size: 18px; color: var(--sentri-cyan); }
+  ion-icon { font-size: 18px; color: var(--reg-cyan); }
 }
 
 .trust-strip {
@@ -155,7 +155,7 @@
     font-size: 0.85rem;
     color: #b9c4e0;
   }
-  ion-icon { font-size: 18px; color: var(--sentri-cyan); flex: none; }
+  ion-icon { font-size: 18px; color: var(--reg-cyan); flex: none; }
 }
 
 /* ---------- Panel de acceso ---------- */
@@ -165,7 +165,7 @@
   align-items: center;
   padding: 32px 24px;
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
-  background: var(--sentri-paper);
+  background: var(--reg-paper);
 }
 
 /* ---------- Tablet y móvil: la marca pasa a ser una franja superior ---------- */

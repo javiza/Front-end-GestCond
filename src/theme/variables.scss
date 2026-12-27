@@ -3,25 +3,25 @@
 
 :root {
   /* Marca */
-  --sentri-ink: #0a1229;
-  --sentri-ink-2: #101c3d;
-  --sentri-blue: #2457f5;
-  --sentri-blue-600: #1c45cf;
-  --sentri-blue-50: #eef3ff;
-  --sentri-cyan: #19b8e6;
+  --reg-ink: #0a1229;
+  --reg-ink-2: #101c3d;
+  --reg-blue: #2457f5;
+  --reg-blue-600: #1c45cf;
+  --reg-blue-50: #eef3ff;
+  --reg-cyan: #19b8e6;
 
   /* Superficies y texto */
-  --sentri-paper: #f3f5fa;
-  --sentri-surface: #ffffff;
-  --sentri-line: #e2e7f1;
-  --sentri-line-strong: #cdd5e5;
-  --sentri-text: #0f1a33;
-  --sentri-muted: #5a6683;
+  --reg-paper: #f3f5fa;
+  --reg-surface: #ffffff;
+  --reg-line: #e2e7f1;
+  --reg-line-strong: #cdd5e5;
+  --reg-text: #0f1a33;
+  --reg-muted: #5a6683;
 
   /* Estados */
-  --sentri-ok: #12a150;
-  --sentri-warn: #c27a00;
-  --sentri-danger: #d92d4a;
+  --reg-ok: #12a150;
+  --reg-warn: #c27a00;
+  --reg-danger: #d92d4a;
 
   /* Forma */
   --r-control: 10px;
@@ -35,8 +35,8 @@
 
   /* Ionic */
   --ion-font-family: var(--font-body);
-  --ion-background-color: var(--sentri-paper);
-  --ion-text-color: var(--sentri-text);
+  --ion-background-color: var(--reg-paper);
+  --ion-text-color: var(--reg-text);
 
   --ion-color-primary: #2457f5;
   --ion-color-primary-rgb: 36, 87, 245;

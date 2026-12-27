@@ -1,19 +1,19 @@
 .analytics-body { display: flex; flex-direction: column; gap: 24px; }
 
 .analytics-head h2 { margin: 0; font-size: 1.4rem; font-weight: 800; }
-.analytics-head p { margin: 4px 0 0; color: var(--sentri-muted); }
+.analytics-head p { margin: 4px 0 0; color: var(--reg-muted); }
 
 .filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   padding: 16px;
-  border: 1px solid var(--sentri-line);
+  border: 1px solid var(--reg-line);
   border-radius: var(--r-card);
   background: #fafbfe;
 }
 .filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.filter label { font-size: 13.5px; font-weight: 600; color: var(--sentri-text); }
+.filter label { font-size: 13.5px; font-weight: 600; color: var(--reg-text); }
 .filter-date { grid-column: span 1; }
 .filter .filter-date-input {
   flex: 0 0 auto; // anula el flex-basis global de input[type=date], que en una columna se convertía en alto
@@ -21,23 +21,23 @@
   width: 100%;
   min-width: 0;
   padding: 0 12px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-surface);
-  color: var(--sentri-text);
+  background: var(--reg-surface);
+  color: var(--reg-text);
   font-family: var(--font-body);
   font-size: 16px; // evita el zoom automático de iOS
 }
-.filter .filter-date-input:focus { outline: 0; border-color: var(--sentri-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
+.filter .filter-date-input:focus { outline: 0; border-color: var(--reg-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
 .filter ion-input {
   --padding-start: 12px;
   --padding-end: 12px;
   min-height: 48px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-surface);
+  background: var(--reg-surface);
 }
-.filter ion-input:focus-within { border-color: var(--sentri-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
+.filter ion-input:focus-within { border-color: var(--reg-blue); box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15); }
 .filter-actions { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; }
 
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }

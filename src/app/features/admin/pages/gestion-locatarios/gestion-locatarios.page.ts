@@ -108,14 +108,14 @@ export class GestionLocatariosPage {
       items: [{ clave: 'resumen', texto: 'Resumen', icono: 'analytics-outline', id: 'listarInformaciones' }],
     },
     {
-      titulo: 'Recinto',
+      titulo: 'Comunidad',
       items: [
         {
           clave: 'propiedades', texto: 'Casas', unidad: true, icono: 'home-outline',
           hojas: [
             { id: 'registrarCasa', texto: 'Agregar casa', unidad: true, icono: 'add-circle-outline' },
             { id: 'listarCasas', texto: 'Lista casas', unidad: true, icono: 'list-outline' },
-            { id: 'tipoUnidad', texto: 'Tipo de recinto', icono: 'pricetag-outline' },
+            { id: 'tipoUnidad', texto: 'Tipo de comunidad', icono: 'pricetag-outline' },
           ],
         },
         {
@@ -133,7 +133,7 @@ export class GestionLocatariosPage {
             { id: 'listarVehiculos', texto: 'Lista vehículos', icono: 'list-outline' },
           ],
         },
-        { clave: 'comunidad', texto: 'Servicios del recinto', icono: 'notifications-outline', accion: 'comunidad' },
+        { clave: 'comunidad', texto: 'Servicios de la comunidad', icono: 'notifications-outline', accion: 'comunidad' },
       ],
     },
     {

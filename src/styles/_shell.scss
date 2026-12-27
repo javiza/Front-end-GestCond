@@ -3,7 +3,7 @@
 
 :root { --sidebar-w: 272px; }
 
-.dashboard-content { --background: var(--sentri-paper); }
+.dashboard-content { --background: var(--reg-paper); }
 
 .dashboard-layout { display: flex; min-height: 100%; }
 
@@ -16,7 +16,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--sentri-ink);
+  background: var(--reg-ink);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   z-index: 1000;
   padding-top: env(safe-area-inset-top);
@@ -77,19 +77,19 @@
 /* Acción principal (p. ej. «Registrar visita» del guardia): se distingue del resto del menú
    con un acento sobrio (fondo azul translúcido y barra lateral), sin degradado ni resplandor. */
 .menu-button.activo,
-.submenu button.activo { background: rgba(36, 87, 245, 0.45); color: #fff; box-shadow: inset 3px 0 0 var(--sentri-cyan); }
+.submenu button.activo { background: rgba(36, 87, 245, 0.45); color: #fff; box-shadow: inset 3px 0 0 var(--reg-cyan); }
 .menu-button.activo > span ion-icon,
-.submenu button.activo > ion-icon { color: var(--sentri-cyan); }
+.submenu button.activo > ion-icon { color: var(--reg-cyan); }
 .menu-button.destacado {
   margin-bottom: 6px;
   background: rgba(36, 87, 245, 0.22);
-  box-shadow: inset 3px 0 0 var(--sentri-blue);
+  box-shadow: inset 3px 0 0 var(--reg-blue);
   color: #fff;
 }
 .menu-button.destacado > span ion-icon { color: #9db6ff; }
 .menu-button.destacado:hover { background: rgba(36, 87, 245, 0.32); }
 .menu-button:has(+ .submenu) { background: rgba(36, 87, 245, 0.2); color: #fff; }
-.menu-button:has(+ .submenu) > span ion-icon { color: var(--sentri-cyan); }
+.menu-button:has(+ .submenu) > span ion-icon { color: var(--reg-cyan); }
 .rotate { transform: rotate(180deg); }
 
 .submenu {
@@ -110,7 +110,7 @@
 .submenu button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .submenu .submenu-title { font-weight: 600; color: #c9d1e6; }
 .submenu button:not(.submenu-title) > ion-icon { font-size: 17px; color: #8fa0c8; flex: none; }
-.submenu button:not(.submenu-title):hover > ion-icon { color: var(--sentri-cyan); }
+.submenu button:not(.submenu-title):hover > ion-icon { color: var(--reg-cyan); }
 .submenu .submenu-title ion-icon:not(:last-child) { font-size: 17px; color: #8fa0c8; flex: none; }
 .submenu .submenu-title > ion-icon:last-child { margin-left: auto; font-size: 15px; transition: transform 0.2s; }
 .nested-submenu { margin-left: 10px; margin-bottom: 4px; }
@@ -158,20 +158,20 @@
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--sentri-line);
+  border-bottom: 1px solid var(--reg-line);
 }
 .topbar-left { display: flex; align-items: center; gap: 12px; flex: none; max-width: 100%; }
 .topbar-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
 // Con poco espacio se recortan los nombres de la sesión, no el título ni los botones
 .topbar app-session-info { flex: 0 1 auto; min-width: 0; }
 .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
-.topbar p { margin: 0; font-size: 13px; color: var(--sentri-muted); }
+.topbar p { margin: 0; font-size: 13px; color: var(--reg-muted); }
 
 .user-badge {
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--sentri-blue-50);
-  color: var(--sentri-blue-600);
+  background: var(--reg-blue-50);
+  color: var(--reg-blue-600);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -179,10 +179,10 @@
 .topbar .logout-btn {
   width: auto;
   height: 38px;
-  border-color: var(--sentri-line-strong);
-  color: var(--sentri-text);
+  border-color: var(--reg-line-strong);
+  color: var(--reg-text);
 }
-.topbar .logout-btn:hover { background: #fdecef; border-color: var(--sentri-danger); color: var(--sentri-danger); }
+.topbar .logout-btn:hover { background: #fdecef; border-color: var(--reg-danger); color: var(--reg-danger); }
 
 .mobile-menu-btn {
   display: none;
@@ -190,10 +190,10 @@
   width: 40px;
   height: 40px;
   flex: none;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
-  background: var(--sentri-surface);
-  color: var(--sentri-text);
+  background: var(--reg-surface);
+  color: var(--reg-text);
   cursor: pointer;
 }
 .mobile-menu-btn ion-icon { font-size: 22px; }
@@ -209,15 +209,15 @@
 .content-wrapper { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 28px 8px; flex: 1; }
 
 .content-card {
-  background: var(--sentri-surface);
-  border: 1px solid var(--sentri-line);
+  background: var(--reg-surface);
+  border: 1px solid var(--reg-line);
   border-radius: var(--r-card);
   padding: 24px;
 }
 
 /* ---------- Inicio del panel ---------- */
 .welcome-card h2 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
-.welcome-card > p { margin: 0 0 22px; color: var(--sentri-muted); max-width: 56ch; }
+.welcome-card > p { margin: 0 0 22px; color: var(--reg-muted); max-width: 56ch; }
 
 .quick-grid {
   display: grid;
@@ -230,16 +230,16 @@
   align-items: flex-start;
   gap: 4px;
   padding: 18px;
-  border: 1px solid var(--sentri-line);
+  border: 1px solid var(--reg-line);
   border-radius: var(--r-card);
-  background: var(--sentri-surface);
-  color: var(--sentri-text);
+  background: var(--reg-surface);
+  color: var(--reg-text);
   font-family: var(--font-body);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.quick-tile:hover { border-color: var(--sentri-blue); box-shadow: 0 6px 20px rgba(36, 87, 245, 0.1); }
+.quick-tile:hover { border-color: var(--reg-blue); box-shadow: 0 6px 20px rgba(36, 87, 245, 0.1); }
 .quick-tile .tile-icon {
   display: grid;
   place-items: center;
@@ -247,12 +247,12 @@
   height: 42px;
   margin-bottom: 10px;
   border-radius: 12px;
-  background: var(--sentri-blue-50);
-  color: var(--sentri-blue);
+  background: var(--reg-blue-50);
+  color: var(--reg-blue);
   font-size: 22px;
 }
 .quick-tile strong { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
-.quick-tile span.tile-text { font-size: 13.5px; color: var(--sentri-muted); }
+.quick-tile span.tile-text { font-size: 13.5px; color: var(--reg-muted); }
 
 /* ---------- Pie ---------- */
 .app-footer {
@@ -260,7 +260,7 @@
   text-align: center;
   font-size: 12.5px;
   line-height: 1.6;
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
 }
 
 /* ---------- Tablet y móvil ---------- */

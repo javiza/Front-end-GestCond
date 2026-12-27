@@ -16,45 +16,45 @@ ion-button[size='small'] { min-height: 36px; font-size: 14px; }
 ion-button[fill='outline'] { --border-width: 1.5px; }
 ion-button[expand='block'] { margin-top: 4px; margin-bottom: 4px; }
 ion-button[color='medium'][fill='solid'] {
-  --background: var(--sentri-surface);
-  --color: var(--sentri-text);
-  --border-color: var(--sentri-line-strong);
+  --background: var(--reg-surface);
+  --color: var(--reg-text);
+  --border-color: var(--reg-line-strong);
   --border-width: 1px;
   --border-style: solid;
 }
 
 /* ---------- Campos de formulario ---------- */
 ion-item {
-  --background: var(--sentri-surface);
-  --color: var(--sentri-text);
+  --background: var(--reg-surface);
+  --color: var(--reg-text);
   --border-color: transparent;
   --border-radius: var(--r-control);
-  --highlight-color-focused: var(--sentri-blue);
+  --highlight-color-focused: var(--reg-blue);
   --min-height: 56px;
   --padding-start: 14px;
-  border: 1px solid var(--sentri-line-strong);
+  border: 1px solid var(--reg-line-strong);
   border-radius: var(--r-control);
   margin-bottom: 12px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 ion-item:focus-within {
-  border-color: var(--sentri-blue);
+  border-color: var(--reg-blue);
   box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.15);
 }
-ion-item ion-label { --color: var(--sentri-muted); }
-ion-item ion-icon[slot='start'] { color: var(--sentri-blue); }
+ion-item ion-label { --color: var(--reg-muted); }
+ion-item ion-icon[slot='start'] { color: var(--reg-blue); }
 ion-input, ion-select, ion-textarea {
-  --color: var(--sentri-text);
+  --color: var(--reg-text);
   --placeholder-color: #8b95ad;
   font-size: 15px;
 }
-ion-item ion-select::part(text) { color: var(--sentri-text); }
-ion-item ion-select::part(icon) { color: var(--sentri-muted); }
+ion-item ion-select::part(text) { color: var(--reg-text); }
+ion-item ion-select::part(icon) { color: var(--reg-muted); }
 ion-datetime { border-radius: var(--r-card); max-width: 100%; }
 
 /* ---------- Tarjeta de contenido ---------- */
 .content-card h2, .content-card h3 {
-  color: var(--sentri-text);
+  color: var(--reg-text);
   font-weight: 700;
 }
 .content-card h3 { font-size: 1.15rem; margin: 0 0 16px; }
@@ -70,19 +70,19 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
 .content-card [class*='shadow-'] { box-shadow: none; }
 .content-card .formulario { max-width: 560px; }
 .content-card .divider-gradient {
-  background: var(--sentri-line);
+  background: var(--reg-line);
   height: 1px;
   margin: 24px 0;
 }
-.content-card .no-data, .content-card .text-gray-500 { color: var(--sentri-muted); }
+.content-card .no-data, .content-card .text-gray-500 { color: var(--reg-muted); }
 .espaciador { height: 24px; background: transparent; }
 
 /* ---------- Tablas ---------- */
 .content-card .overflow-x-auto,
 .content-card .desktop-table {
-  border: 1px solid var(--sentri-line);
+  border: 1px solid var(--reg-line);
   border-radius: var(--r-card);
-  background: var(--sentri-surface);
+  background: var(--reg-surface);
 }
 
 .content-card table {
@@ -91,31 +91,31 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
-  color: var(--sentri-text);
+  color: var(--reg-text);
   text-align: left;
 }
-.content-card thead { background: #f6f8fc; color: var(--sentri-muted); }
+.content-card thead { background: #f6f8fc; color: var(--reg-muted); }
 .content-card th {
   padding: 12px 16px;
   border: 0;
-  border-bottom: 1px solid var(--sentri-line);
+  border-bottom: 1px solid var(--reg-line);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
   background: transparent;
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
 }
 .content-card td {
   padding: 14px 16px;
   border: 0;
-  border-bottom: 1px solid var(--sentri-line);
+  border-bottom: 1px solid var(--reg-line);
   text-align: left;
   vertical-align: middle;
 }
 .content-card tbody tr { background: transparent; }
 .content-card tbody tr:last-child td { border-bottom: 0; }
-.content-card tbody tr:hover { background: var(--sentri-blue-50); }
+.content-card tbody tr:hover { background: var(--reg-blue-50); }
 .content-card td ion-button { margin: 0; }
 
 // En pantallas angostas cada fila pasa a ser una ficha; app.component.ts rellena data-label.
@@ -133,12 +133,12 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
   }
   .content-card table.is-stackable tr {
     margin-bottom: 12px;
-    border: 1px solid var(--sentri-line);
+    border: 1px solid var(--reg-line);
     border-radius: var(--r-card);
-    background: var(--sentri-surface);
+    background: var(--reg-surface);
     overflow: hidden;
   }
-  .content-card table.is-stackable tbody tr:hover { background: var(--sentri-surface); }
+  .content-card table.is-stackable tbody tr:hover { background: var(--reg-surface); }
   .content-card table.is-stackable td {
     display: flex;
     align-items: center;
@@ -146,9 +146,9 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
     gap: 16px;
     padding: 10px 14px;
     text-align: right;
-    border-bottom: 1px solid var(--sentri-line);
+    border-bottom: 1px solid var(--reg-line);
   }
-  .content-card table.is-stackable tbody tr:last-child td { border-bottom: 1px solid var(--sentri-line); }
+  .content-card table.is-stackable tbody tr:last-child td { border-bottom: 1px solid var(--reg-line); }
   .content-card table.is-stackable tr td:last-child { border-bottom: 0; }
   .content-card table.is-stackable td::before {
     content: attr(data-label);
@@ -156,7 +156,7 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
     text-align: left;
     font-size: 12px;
     font-weight: 600;
-    color: var(--sentri-muted);
+    color: var(--reg-muted);
   }
   .content-card table.is-stackable td:not([data-label])::before,
   .content-card table.is-stackable td[data-label='']::before { content: none; }
@@ -169,17 +169,17 @@ ion-datetime { border-radius: var(--r-card); max-width: 100%; }
 
 /* Paginación */
 .content-card .gap-4 { gap: 12px; }
-.content-card .gap-4 span { color: var(--sentri-muted); font-size: 14px; }
+.content-card .gap-4 span { color: var(--reg-muted); font-size: 14px; }
 
 /* ---------- Overlays ---------- */
 ion-alert {
-  --background: var(--sentri-surface);
+  --background: var(--reg-surface);
   --border-radius: var(--r-sheet);
   --backdrop-opacity: 0.5;
 }
-ion-alert .alert-title { font-family: var(--font-display); color: var(--sentri-text); }
+ion-alert .alert-title { font-family: var(--font-display); color: var(--reg-text); }
 ion-alert .alert-message, ion-alert .alert-radio-label, ion-alert .alert-checkbox-label {
-  color: var(--sentri-muted);
+  color: var(--reg-muted);
 }
 ion-alert .alert-button { font-weight: 600; }
 ion-toast { --border-radius: var(--r-control); font-family: var(--font-body); }
@@ -206,16 +206,16 @@ ion-select-popover, ion-popover { --border-radius: var(--r-card); }
   // Secundarios: contorno neutro, igual que «Limpiar»
   ion-button[fill='outline']:not([color='danger']) {
     --background: transparent;
-    --color: var(--sentri-muted);
-    --border-color: var(--sentri-line-strong);
+    --color: var(--reg-muted);
+    --border-color: var(--reg-line-strong);
     --border-width: 1.5px;
     --border-style: solid;
   }
-  ion-button[fill='outline']:not([color='danger']):hover { --color: var(--sentri-text); }
+  ion-button[fill='outline']:not([color='danger']):hover { --color: var(--reg-text); }
   // Cualquier acción principal sólida usa el azul de la marca (sin verdes ni amarillos sueltos)
   ion-button:not([fill]):is([color='success'], [color='warning'], [color='secondary'], [color='tertiary']) {
-    --background: var(--sentri-blue);
-    --background-hover: var(--sentri-blue-600);
+    --background: var(--reg-blue);
+    --background-hover: var(--reg-blue-600);
     --color: #fff;
   }
   ion-button[expand='block'] { width: auto; }
@@ -239,6 +239,6 @@ ion-textarea .native-textarea::placeholder,
 /* Campos con etiqueta propia (label + labelPlacement="stacked"): aire entre etiqueta y valor. */
 ion-input.input-label-placement-stacked,
 ion-select.select-label-placement-stacked { min-height: 60px; }
-ion-input.input-label-placement-stacked .label-text-wrapper { color: var(--sentri-muted); margin-bottom: 4px; }
+ion-input.input-label-placement-stacked .label-text-wrapper { color: var(--reg-muted); margin-bottom: 4px; }
 ion-select.select-label-placement-stacked::part(text),
 ion-select.select-label-placement-stacked::part(placeholder) { margin-top: 4px; }

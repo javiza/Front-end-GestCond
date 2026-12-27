@@ -6,9 +6,9 @@
   gap: 14px;
   min-width: 0;
   padding: 6px 14px 6px 8px;
-  border: 1px solid var(--sentri-line);
+  border: 1px solid var(--reg-line);
   border-radius: 999px;
-  background: var(--sentri-surface, #fff);
+  background: var(--reg-surface, #fff);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
@@ -31,13 +31,13 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--sentri-muted);
+    color: var(--reg-muted);
   }
 
   strong {
     font-size: 13.5px;
     font-weight: 700;
-    color: var(--sentri-text);
+    color: var(--reg-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -56,13 +56,13 @@
 }
 
 .condo-icon {
-  background: var(--sentri-blue-50);
-  color: var(--sentri-blue-600);
+  background: var(--reg-blue-50);
+  color: var(--reg-blue-600);
   ion-icon { font-size: 18px; }
 }
 
 .user-avatar {
-  background: var(--sentri-blue-600, #1d4ed8);
+  background: var(--reg-blue-600, #1d4ed8);
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
@@ -73,7 +73,7 @@
   flex: none;
   width: 1px;
   height: 26px;
-  background: var(--sentri-line-strong, var(--sentri-line));
+  background: var(--reg-line-strong, var(--reg-line));
 }
 
 /* Pantallas angostas: se compacta a dos líneas (condominio / usuario), sin iconos */

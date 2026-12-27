@@ -7,7 +7,7 @@
       <ng-container *ngIf="!cargando && est && !puedeComprar">
         <div class="sus-header">
           <h1>{{ est.acceso_bloqueado ? 'Acceso pausado' : 'Tu cuenta está activa' }}</h1>
-          <p *ngIf="est.acceso_bloqueado">{{ 'El acceso de tu recinto está pausado. El plan no se puede gestionar desde esta app.' | unidad }}</p>
+          <p *ngIf="est.acceso_bloqueado">{{ 'El acceso de tu comunidad está pausado. El plan no se puede gestionar desde esta app.' | unidad }}</p>
           <p *ngIf="!est.acceso_bloqueado">El plan no se puede gestionar desde esta app.</p>
         </div>
         <div class="sus-links">
@@ -34,7 +34,7 @@
             Tienes 5 días de gracia desde el vencimiento. Activa o actualiza tu pago para evitar el corte.
           </p>
           <p *ngIf="est.estado === 'SUSPENDED' || est.estado === 'EXPIRED' || est.estado === 'CANCELLED'">
-            {{ 'El acceso de tu recinto está pausado. Paga para reactivarlo al instante.' | unidad }}
+            {{ 'El acceso de tu comunidad está pausado. Paga para reactivarlo al instante.' | unidad }}
           </p>
         </div>
 
