@@ -45,7 +45,7 @@
           </label>
           <label class="sx-field" *ngIf="cambiaCorreo">
             <span>Contraseña actual (para cambiar el correo)</span>
-            <input type="password" name="passwordCorreo" [(ngModel)]="datos.password_actual"
+            <input appVerPassword type="password" name="passwordCorreo" [(ngModel)]="datos.password_actual"
               autocomplete="current-password" />
           </label>
           <div class="sx-msg" role="status" *ngIf="avisoDatos" [class.is-ok]="avisoDatos.tipo === 'ok'"
@@ -61,16 +61,16 @@
           <h2>Cambiar contraseña</h2>
           <label class="sx-field">
             <span>Contraseña actual</span>
-            <input type="password" name="actual" [(ngModel)]="clave.actual" autocomplete="current-password" />
+            <input appVerPassword type="password" name="actual" [(ngModel)]="clave.actual" autocomplete="current-password" />
           </label>
           <label class="sx-field">
             <span>Contraseña nueva</span>
-            <input type="password" name="nueva" [(ngModel)]="clave.nueva" autocomplete="new-password" />
+            <input appVerPassword type="password" name="nueva" [(ngModel)]="clave.nueva" autocomplete="new-password" />
             <small>{{ ayuda }}</small>
           </label>
           <label class="sx-field">
             <span>Repite la contraseña nueva</span>
-            <input type="password" name="repetir" [(ngModel)]="clave.repetir" autocomplete="new-password" />
+            <input appVerPassword type="password" name="repetir" [(ngModel)]="clave.repetir" autocomplete="new-password" />
           </label>
           <div class="sx-msg" role="status" *ngIf="avisoClave" [class.is-ok]="avisoClave.tipo === 'ok'"
             [class.is-error]="avisoClave.tipo === 'error'">{{ avisoClave.texto }}</div>
@@ -127,7 +127,7 @@
           <div class="sx-msg" role="alert" *ngIf="avisoBaja" [class.is-ok]="avisoBaja.tipo === 'ok'"
                [class.is-error]="avisoBaja.tipo === 'error'">{{ avisoBaja.texto }}</div>
           <label>Tu contraseña
-            <input type="password" name="bajaPassword" [(ngModel)]="baja.password" autocomplete="current-password" />
+            <input appVerPassword type="password" name="bajaPassword" [(ngModel)]="baja.password" autocomplete="current-password" />
           </label>
           <label>Escribe ELIMINAR para confirmar
             <input type="text" name="bajaConfirmacion" [(ngModel)]="baja.confirmacion" autocomplete="off" />

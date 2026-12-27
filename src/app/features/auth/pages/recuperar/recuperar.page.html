@@ -4,7 +4,7 @@
       <img src="assets/img/logo1.png" alt="REGISTERIA" class="logo" />
       <h1>Recuperar contraseña</h1>
 
-      <div class="sx-msg is-error" role="alert" *ngIf="error">{{ error }}</div>
+      <div class="sx-msg is-error" role="alert" *ngIf="error && paso === 'correo'">{{ error }}</div>
       <div class="sx-msg is-info" role="status" *ngIf="aviso && paso === 'codigo'">{{ aviso }}</div>
 
       <form class="sx-form" *ngIf="paso === 'correo'" (ngSubmit)="pedirCodigo()">
@@ -30,13 +30,14 @@
         </label>
         <label class="sx-field">
           <span>Contraseña nueva</span>
-          <input type="password" name="password" [(ngModel)]="password" autocomplete="new-password" required />
+          <input appVerPassword type="password" name="password" [(ngModel)]="password" autocomplete="new-password" required />
           <small>{{ ayuda }}</small>
         </label>
         <label class="sx-field">
           <span>Repite la contraseña nueva</span>
-          <input type="password" name="repetir" [(ngModel)]="repetir" autocomplete="new-password" required />
+          <input appVerPassword type="password" name="repetir" [(ngModel)]="repetir" autocomplete="new-password" required />
         </label>
+        <div class="sx-msg is-error" role="alert" *ngIf="error">{{ error }}</div>
         <button class="sx-btn" type="submit" [disabled]="cargando">
           {{ cargando ? 'Guardando…' : 'Cambiar contraseña' }}
         </button>

@@ -19,6 +19,7 @@ import {
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 import { descargarBlob } from 'src/app/shared/utils/descargar-archivo';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
+import { VerPasswordDirective } from 'src/app/shared/directives/ver-password.directive';
 
 const INICIO: Record<string, string> = {
   administrador: '/gestion-locatarios',
@@ -36,7 +37,7 @@ interface Aviso {
 @Component({
   selector: 'app-mi-cuenta',
   standalone: true,
-  imports: [UnidadPipe, CommonModule, FormsModule, IonContent, IonIcon, RouterLink],
+  imports: [UnidadPipe, CommonModule, FormsModule, IonContent, IonIcon, RouterLink, VerPasswordDirective],
   templateUrl: './mi-cuenta.page.html',
   styleUrls: ['./mi-cuenta.page.scss'],
 })

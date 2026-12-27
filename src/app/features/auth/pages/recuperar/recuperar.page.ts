@@ -9,12 +9,13 @@ import {
   passwordSegura,
 } from 'src/app/core/services/cuenta/cuenta.service';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
+import { VerPasswordDirective } from 'src/app/shared/directives/ver-password.directive';
 
 /** Recuperación de contraseña: 1) pedir el código al correo, 2) definir la clave nueva. */
 @Component({
   selector: 'app-recuperar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IonContent],
+  imports: [CommonModule, FormsModule, RouterLink, IonContent, VerPasswordDirective],
   templateUrl: './recuperar.page.html',
   styleUrls: ['./recuperar.page.scss'],
 })
