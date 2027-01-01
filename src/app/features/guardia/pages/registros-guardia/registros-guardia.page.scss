@@ -29,6 +29,7 @@
 }
 .banner-turno.ok { background: #eaf8f0; border: 1px solid #12a150; color: #0b6b36; }
 .banner-turno.sin { background: #fff4e5; border: 1px solid #d9822b; color: #8a4a06; }
+.banner-turno button.terminar { background: var(--reg-danger, #d92d4a); }
 .banner-turno button, .sin-turno-bloque button {
   padding: 6px 16px; border: 0; border-radius: 8px; background: #2457f5; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
 }

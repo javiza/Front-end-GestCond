@@ -1,0 +1,42 @@
+<section class="caja">
+  <h2>Enviar boleta o factura</h2>
+  <form #formulario (ngSubmit)="subir(formulario)">
+    <label>Comunidad
+      <select name="cliente" [(ngModel)]="clienteId" (ngModelChange)="elegirComunidad()">
+        <option [ngValue]="null">Elige una comunidad</option>
+        <option *ngFor="let c of comunidades" [ngValue]="c.id">{{ c.nombre }}</option>
+      </select>
+    </label>
+    <p *ngIf="datos">Pide <strong>{{ datos.tipo_documento }}</strong> · {{ datos.razon_social }} · {{ datos.rut }} · {{ datos.giro }} · {{ datos.direccion }}, {{ datos.comuna }} · {{ datos.email }}</p>
+    <label>Tipo
+      <select name="tipo" [(ngModel)]="tipo">
+        <option value="BOLETA">Boleta</option>
+        <option value="FACTURA">Factura</option>
+        <option value="NOTA_CREDITO">Nota de crédito</option>
+      </select>
+    </label>
+    <label>Folio <input type="number" name="folio" [(ngModel)]="folio" min="1" /></label>
+    <label>Monto total en pesos, IVA incluido <input type="number" name="monto" [(ngModel)]="monto" min="1" /></label>
+    <label>PDF emitido en el SII <input type="file" accept="application/pdf" (change)="elegirArchivo($event)" /></label>
+    <p class="error" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="ok" role="status" *ngIf="aviso">{{ aviso }}</p>
+    <button type="submit" [disabled]="enviando || !datos">{{ enviando ? 'Enviando…' : 'Subir y enviar' }}</button>
+  </form>
+
+  <h2>Documentos</h2>
+  <p *ngIf="!documentos.length">Todavía no hay documentos.</p>
+  <ul>
+    <li *ngFor="let c of documentos">
+      <span>
+        {{ c.tipo.replace('_', ' ') }} N° {{ c.folio }} · {{ c.razon_social }} · ${{ c.monto | number }} · {{ c.estado }}
+        <small class="error" *ngIf="c.error">{{ c.error }}</small>
+      </span>
+      <span>
+        <button type="button" (click)="reenviar(c)" [disabled]="reenviando === c.id">
+          {{ c.estado === 'ENVIADO' ? 'Reenviar' : 'Reintentar' }}
+        </button>
+        <button type="button" (click)="descargar(c)">Descargar</button>
+      </span>
+    </li>
+  </ul>
+</section>

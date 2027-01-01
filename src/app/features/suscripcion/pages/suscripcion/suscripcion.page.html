@@ -47,9 +47,12 @@
           <ion-icon name="card-outline"></ion-icon>
           <div>
             <strong>Cobro automático con Mercado Pago</strong>
-            <span>Plan {{ est.plan.nombre }} · {{ precio }}/mes</span>
+            <span>Plan {{ est.plan.nombre }}</span>
+            <app-precio-plan [neto]="est.plan.precio_mensual" />
           </div>
         </div>
+
+        <app-precio-plan *ngIf="puedeActivar && !est.tarjeta" [neto]="est.plan.precio_mensual" />
 
         <button class="sus-btn primario" (click)="activarPago()" [disabled]="trabajando" *ngIf="puedeActivar">
           <ion-spinner *ngIf="trabajando" name="crescent"></ion-spinner>
@@ -78,6 +81,8 @@
           </div>
         </div>
       </ng-container>
+
+      <app-mis-comprobantes *ngIf="!cargando" />
 
       <div class="sus-aviso error" *ngIf="!cargando && !est && aviso">
         <ion-icon name="alert-circle-outline"></ion-icon><span>{{ aviso.texto }}</span>

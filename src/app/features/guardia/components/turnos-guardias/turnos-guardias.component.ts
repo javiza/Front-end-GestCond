@@ -1,6 +1,6 @@
 import { mensajeError } from 'src/app/shared/utils/errores';
 import { AlertasService } from 'src/app/core/services/alertas/alertas.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { take } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -34,6 +34,15 @@ export class TurnosGuardiasComponent implements OnInit {
   cargandoTurnos = true;
   /** La asistencia del turno en curso ya cargó: recién entonces se muestra el bloque completo. */
   asistenciaLista = false;
+
+  /** La página pide mostrar el cierre del turno (botón «Terminar turno»). */
+  @Input() set irAlCierre(ir: boolean) {
+    this.cierrePendiente = ir;
+    this.mostrarCierre();
+  }
+  @Output() cierreMostrado = new EventEmitter<void>();
+  @ViewChild('cierre', { read: ElementRef }) private cierre?: ElementRef<HTMLElement>;
+  private cierrePendiente = false;
 
   guardias: Guardia[] = [];
   /** Guardia a cargo del turno (fijo para un guardia; elegible para el administrador). */
@@ -78,6 +87,22 @@ export class TurnosGuardiasComponent implements OnInit {
       },
       error: () => {},
     });
+  }
+
+  alCargarAsistencia() {
+    this.asistenciaLista = true;
+    this.mostrarCierre();
+  }
+
+  /** Baja hasta el cierre cuando el bloque del turno ya está visible (antes no tiene posición). */
+  private mostrarCierre() {
+    if (!this.cierrePendiente || !this.asistenciaLista) return;
+    setTimeout(() => {
+      if (!this.cierrePendiente || !this.cierre) return;
+      this.cierrePendiente = false;
+      this.cierre.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.cierreMostrado.emit();
+    }, 150);
   }
 
   /** Si el guardia tiene portería asignada y aún no eligió otra, se propone la suya. */
@@ -144,6 +169,16 @@ export class TurnosGuardiasComponent implements OnInit {
    */
   get guardiasDisponibles(): Guardia[] {
     return this.guardias.filter((g) => g.id !== this.id_guardia);
+  }
+
+  /** Turno en curso de otro guardia en esa portería (el servidor admite uno por portería). */
+  turnoEnPorteria(id: number | null | undefined): Turno | null {
+    if (!id) return null;
+    return (
+      this.turnos.find(
+        (t) => !t.observacion_termino && t.porteria?.id === id && t.guardia?.id !== this.id_guardia,
+      ) ?? null
+    );
   }
 
   /** Texto que explica por qué un guardia no se puede elegir; vacío si está libre. */
@@ -256,14 +291,15 @@ export class TurnosGuardiasComponent implements OnInit {
             return;
           }
           this.mensaje = mensajeError(err, 'Error al iniciar el turno.');
-          this.cargarOcupados();
+          // Recarga turnos y ocupados: puede que otro guardia acabe de iniciar en esa portería
+          this.cargarTurnos();
           this.cargando = false;
         },
         complete: () => (this.cargando = false),
       });
   }
 
-  cerrarTurno() {
+  async cerrarTurno() {
     if (!this.turnoActivo) {
       this.mensaje = 'No hay un turno activo para cerrar.';
       return;
@@ -273,6 +309,16 @@ export class TurnosGuardiasComponent implements OnInit {
       this.mensaje = 'Debe ingresar una observación de término.';
       return;
     }
+
+    // El cierre no se puede deshacer: se confirma antes de enviarlo.
+    if (
+      !(await this.alertas.confirmar(
+        'Terminar turno',
+        '¿Cerrar el turno ahora? Después no se puede reabrir.',
+        'Cerrar turno',
+      ))
+    )
+      return;
 
     this.cargando = true;
     this.turnosService

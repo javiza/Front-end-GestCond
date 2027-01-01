@@ -258,6 +258,26 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
       pregunta: 'No tengo usuario',
       respuesta: 'Tu usuario lo crea el administrador de tu comunidad. Pídele que te registre y te entregue tus datos de acceso.',
     },
+    {
+      categoria: 'Sobre Registeria',
+      pregunta: '¿Qué es Registeria?',
+      respuesta: 'Un sistema para registrar visitas y controlar accesos en condominios, edificios y empresas.',
+    },
+    {
+      categoria: 'Sobre Registeria',
+      pregunta: '¿Cuánto cuesta?',
+      respuesta: 'Hay 14 días de prueba. Después, $47.588 al mes con IVA incluido ($39.990 más IVA).',
+    },
+    {
+      categoria: 'Sobre Registeria',
+      pregunta: '¿Puedo instalarla en mi equipo?',
+      respuesta: 'Sí. Pulsa «Descargar app». En iPhone o iPad usa Safari: «Compartir» y «Añadir a pantalla de inicio». Necesita internet para consultar y guardar información.',
+    },
+    {
+      categoria: 'Sobre Registeria',
+      pregunta: '¿Cómo contacto a soporte?',
+      respuesta: 'Escribe a soporte@registeria.cl.',
+    },
   ],
 
   administrador: [
@@ -358,6 +378,11 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
       respuesta: 'Administración › «Plan y suscripción». Ahí ves el estado, los pagos y la tarjeta registrada, y puedes cancelar la suscripción.',
     },
     {
+      categoria: 'Plan y pagos',
+      pregunta: '¿Recibo boleta o factura?',
+      respuesta: 'Elígelo en «Suscripción», en «Datos de facturación». La boleta no pide giro. La factura pide RUT, razón social, giro, dirección y comuna. El precio es el mismo y en ambos casos se paga el IVA.',
+    },
+    {
       categoria: 'Administración',
       pregunta: '¿Qué es «Derechos de datos»?',
       respuesta:
@@ -398,7 +423,7 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
     {
       categoria: 'Mi turno',
       pregunta: '¿Cómo termino mi turno?',
-      respuesta: 'En «Turno actual», con el turno activo, escribe la observación de término y ciérralo.',
+      respuesta: 'Pulsa «Terminar turno» (en el aviso verde «Turno en curso» o en el menú Mi turno), escribe la observación de término, pulsa «Cerrar Turno» y confirma.',
     },
     {
       categoria: 'Visitas',
@@ -557,6 +582,11 @@ export const FAQ: Record<RolAyuda, Pregunta[]> = {
   ],
 
   super_admin: [
+    {
+      categoria: 'Plataforma',
+      pregunta: '¿Cómo envío una boleta o factura?',
+      respuesta: 'Emítela en el SII. Luego, en tu panel, elige la comunidad, indica folio y monto con IVA, adjunta el PDF y pulsa «Subir y enviar». Si falla, usa «Reintentar».',
+    },
     {
       categoria: 'Plataforma',
       pregunta: '¿Qué puedo hacer en el panel de plataforma?',

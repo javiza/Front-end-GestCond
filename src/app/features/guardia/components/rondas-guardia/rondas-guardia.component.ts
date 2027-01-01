@@ -80,7 +80,8 @@ this.rondaActiva = data.find(r =>
       ...(this.id_guardia ? { id_guardia: this.id_guardia } : {}),
     }).subscribe({
       next: (res) => {
-        this.rondaActiva = res;
+        // El servidor la guarda ya terminada: solo sigue activa si no trae hora de término
+        this.rondaActiva = res.fecha_hora_termino ? null : res;
         this.observacion_inicio = '';
         this.mensaje = 'Ronda iniciada correctamente.';
       },

@@ -4,11 +4,12 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
 import { PlanPublico, SuscripcionService } from 'src/app/core/services/suscripcion/suscripcion.service';
+import { PrecioPlanComponent } from 'src/app/shared/components/precio-plan/precio-plan.component';
 
 @Component({
   selector: 'app-planes',
   standalone: true,
-  imports: [UnidadPipe, CommonModule, RouterLink, IonContent],
+  imports: [UnidadPipe, CommonModule, RouterLink, IonContent, PrecioPlanComponent],
   templateUrl: './planes.page.html',
   styleUrls: ['./planes.page.scss'],
 })

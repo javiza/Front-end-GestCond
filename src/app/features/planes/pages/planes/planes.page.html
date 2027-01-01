@@ -13,7 +13,8 @@
       <article *ngFor="let p of planes">
         <h2>{{ p.nombre }}</h2>
         <p>{{ p.descripcion || 'Herramientas para organizar el control de acceso y la operación de tu comunidad.' }}</p>
-        <strong>{{ precio(p.precio_mensual) }}<small *ngIf="p.precio_mensual !== null"> / mes</small></strong>
+        <app-precio-plan *ngIf="p.precio_mensual !== null" [neto]="p.precio_mensual" />
+        <strong *ngIf="p.precio_mensual === null">Consultar</strong>
         <ul><li>{{ diasTrial }} días de prueba inicial</li><li>Administración centralizada</li><li>Control de acceso por perfiles</li></ul>
         <a routerLink="/registro">Registrar mi organización</a>
       </article>

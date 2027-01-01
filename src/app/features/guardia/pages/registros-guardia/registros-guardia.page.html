@@ -63,6 +63,11 @@
                 <span><ion-icon name="time-outline"></ion-icon>Turno actual</span>
               </button>
             </div>
+            <div class="menu-group" *ngIf="tieneTurno">
+              <button class="menu-button" (click)="terminarTurno(); sidebarOpen=false">
+                <span><ion-icon name="exit-outline"></ion-icon>Terminar turno</span>
+              </button>
+            </div>
             <div class="menu-group">
               <button class="menu-button" [class.activo]="seccionActiva === 'observacionesTurno'"
                 (click)="mostrarSeccion('observacionesTurno'); sidebarOpen=false">
@@ -167,6 +172,7 @@
               <ng-container *ngIf="t.turno.guardias_apoyo?.length"> · Ronda: {{ nombresApoyo(t.turno) }}</ng-container>
               <ng-container *ngIf="t.turno.observaciones?.length"> · Observaciones: {{ t.turno.observaciones?.length }}</ng-container>
             </span>
+            <button type="button" class="terminar" (click)="terminarTurno()">Terminar turno</button>
           </div>
           <div class="banner-turno sin" *ngIf="t.cargado && !t.turno" role="alert">
             <span>
@@ -215,7 +221,10 @@
             *ngSwitchCase="'registrarTurnos'"
             class="content-card"
           >
-            <app-turnos-guardias></app-turnos-guardias>
+            <app-turnos-guardias
+              [irAlCierre]="irAlCierre"
+              (cierreMostrado)="irAlCierre = false"
+            ></app-turnos-guardias>
           </div>
 
           <!-- OBSERVACIONES DE LA GUARDIA -->

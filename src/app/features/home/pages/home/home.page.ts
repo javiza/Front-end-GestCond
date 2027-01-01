@@ -13,6 +13,7 @@ import { addIcons } from 'ionicons';
 import { settingsOutline } from 'ionicons/icons';
 import { InfoBannerComponent } from "src/app/shared/components/info-banner/info-banner.component";
 import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
+import { BotonDescargarComponent } from 'src/app/shared/components/boton-descargar/boton-descargar.component';
 
 @Component({
   selector: 'app-home',
@@ -29,7 +30,7 @@ import { UnidadPipe } from 'src/app/shared/pipes/unidad.pipe';
     InicioSesionComponent,
     IonFooter,
     IonIcon,
-    InfoBannerComponent
+    InfoBannerComponent, BotonDescargarComponent
 ],
 })
 export class HomePage {

@@ -5,12 +5,13 @@ import {
   SOPORTE_EMAIL,
   TITULAR_SISTEMA,
 } from '../../constants/legal';
+import { BotonDescargarComponent } from 'src/app/shared/components/boton-descargar/boton-descargar.component';
 
 /** Pie de página común de las vistas autenticadas: soporte, contacto y aviso de privacidad. */
 @Component({
   selector: 'app-footer-registeria',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BotonDescargarComponent],
   templateUrl: './app-footer.component.html',
   styleUrls: ['./app-footer.component.scss'],
 })

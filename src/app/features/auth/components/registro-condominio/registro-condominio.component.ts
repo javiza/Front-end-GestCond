@@ -19,6 +19,7 @@ import {
   AuthService,
   RegistroCondominioPayload,
 } from 'src/app/core/services/auth/auth.service';
+import { conIva } from 'src/app/shared/utils/iva';
 
 /** Valida RUT chileno (módulo 11). Acepta con o sin puntos. */
 function rutValido(valor: string): boolean {
@@ -106,7 +107,7 @@ export class RegistroCondominioComponent {
 
   // Plan: prueba gratis (por defecto) o pagar de inmediato
   modalidad: 'TRIAL' | 'PAGAR_AHORA' = 'TRIAL';
-  readonly precioMensual = '$39.990';
+  readonly precioMensual = `$${conIva(39990).total.toLocaleString('es-CL')} (IVA incluido: neto $39.990 + 19%)`;
 
   aceptaDatos = false;
   showPassword = false;

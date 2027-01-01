@@ -1,0 +1,30 @@
+<section class="caja">
+  <h2>Datos de facturación</h2>
+  <p *ngIf="cargando">Cargando…</p>
+  <form *ngIf="!cargando" (ngSubmit)="guardar()">
+    <label>Documento que necesitas
+      <select name="tipo_documento" [(ngModel)]="datos.tipo_documento">
+        <option value="BOLETA">Boleta (persona o comunidad sin giro)</option>
+        <option value="FACTURA">Factura (empresa con giro, usa el IVA como crédito)</option>
+      </select>
+    </label>
+    <label>RUT <input name="rut" [(ngModel)]="datos.rut" placeholder="76086428-5" required /></label>
+    <label>Nombre o razón social <input name="razon_social" [(ngModel)]="datos.razon_social" maxlength="150" required /></label>
+    <label *ngIf="datos.tipo_documento === 'FACTURA'">Giro <input name="giro" [(ngModel)]="datos.giro" maxlength="150" /></label>
+    <label>Dirección <input name="direccion" [(ngModel)]="datos.direccion" maxlength="200" [required]="datos.tipo_documento === 'FACTURA'" /></label>
+    <label>Comuna <input name="comuna" [(ngModel)]="datos.comuna" maxlength="80" [required]="datos.tipo_documento === 'FACTURA'" /></label>
+    <label>Correo para recibir documentos <input type="email" name="email" [(ngModel)]="datos.email" maxlength="150" required /></label>
+    <p class="error" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="ok" role="status" *ngIf="aviso">{{ aviso }}</p>
+    <button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar datos' }}</button>
+  </form>
+
+  <h2>Boletas y facturas</h2>
+  <p *ngIf="!documentos.length">Todavía no hay documentos.</p>
+  <ul>
+    <li *ngFor="let c of documentos">
+      <span>{{ c.tipo.replace('_', ' ') }} N° {{ c.folio }} · ${{ c.monto | number }}</span>
+      <button type="button" (click)="descargar(c)">Descargar</button>
+    </li>
+  </ul>
+</section>

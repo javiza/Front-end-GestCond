@@ -20,6 +20,9 @@ import {
   SuscripcionEstado,
   SuscripcionService,
 } from 'src/app/core/services/suscripcion/suscripcion.service';
+import { MisComprobantesComponent } from '../../components/mis-comprobantes/mis-comprobantes.component';
+import { conIva } from 'src/app/shared/utils/iva';
+import { PrecioPlanComponent } from 'src/app/shared/components/precio-plan/precio-plan.component';
 
 type Aviso = { tipo: 'ok' | 'error' | 'info'; texto: string };
 
@@ -28,7 +31,7 @@ type Aviso = { tipo: 'ok' | 'error' | 'info'; texto: string };
   templateUrl: './suscripcion.page.html',
   styleUrls: ['./suscripcion.page.scss'],
   standalone: true,
-  imports: [UnidadPipe, CommonModule, IonContent, IonIcon, IonSpinner],
+  imports: [UnidadPipe, CommonModule, IonContent, IonIcon, IonSpinner, MisComprobantesComponent, PrecioPlanComponent],
 })
 export class SuscripcionPage implements OnInit {
   readonly puedeComprar = inject(PUEDE_COMPRAR);
@@ -111,7 +114,7 @@ export class SuscripcionPage implements OnInit {
   // ---------- Presentación ----------
   get precio(): string {
     const p = this.est?.plan.precio_mensual;
-    return p ? `$${this.moneda.format(p)}` : '';
+    return p ? `$${this.moneda.format(conIva(p).total)}` : ''; // con IVA
   }
 
   fecha(iso: string | null | undefined): string {

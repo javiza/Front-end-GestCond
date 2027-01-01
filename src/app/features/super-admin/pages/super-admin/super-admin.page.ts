@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
+import { ComprobantesPlataformaComponent } from '../../components/comprobantes/comprobantes.component';
 import { AuthService } from 'src/app/core/services/auth/auth.service';
 
 /**
@@ -12,7 +13,7 @@ import { AuthService } from 'src/app/core/services/auth/auth.service';
 @Component({
   selector: 'app-super-admin',
   standalone: true,
-  imports: [CommonModule, IonContent],
+  imports: [CommonModule, IonContent, ComprobantesPlataformaComponent],
   templateUrl: './super-admin.page.html',
   styleUrls: ['./super-admin.page.scss'],
 })

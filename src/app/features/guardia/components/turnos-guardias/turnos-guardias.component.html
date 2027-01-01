@@ -45,9 +45,23 @@
       <ion-select
         label="Portería (opcional)"
         labelPlacement="stacked" [(ngModel)]="id_porteria" name="id_porteria" placeholder="Sin portería" (ionChange)="alCambiarPorteria()">
-        <ion-select-option *ngFor="let p of porterias" [value]="p.id">{{ p.nombre }}</ion-select-option>
+        <ion-select-option *ngFor="let p of porterias" [value]="p.id">{{ p.nombre }}{{ turnoEnPorteria(p.id) ? ' (en turno: ' + turnoEnPorteria(p.id)?.guardia?.nombre + ')' : '' }}</ion-select-option>
       </ion-select>
     </ion-item>
+
+    <!-- La portería elegida ya está cubierta: se explica quién la tiene y qué hacer -->
+    <div *ngIf="turnoEnPorteria(id_porteria) as ocupado" class="w-full rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-gray-800" role="alert">
+      <p>
+        La portería <strong>{{ ocupado.porteria?.nombre }}</strong> ya tiene un turno en curso a cargo de
+        <strong>{{ ocupado.guardia?.nombre }}</strong>.
+      </p>
+      <p *ngIf="esGuardia">
+        Si vas a trabajar en ese turno, no inicies otro: pide a {{ ocupado.guardia?.nombre }} que registre tu llegada en «Turno actual».
+        Si vienes a reemplazarlo, primero debe cerrar su turno.
+      </p>
+      <p *ngIf="!esGuardia">Para iniciar otro turno ahí, primero se debe cerrar el que está en curso.</p>
+      <ion-button fill="outline" size="small" type="button" (click)="cargarTurnos()">Revisar de nuevo</ion-button>
+    </div>
 
     <ion-item>
       <ion-input
@@ -60,7 +74,7 @@
       queda en un historial que no se puede modificar, con un compañero como responsable.
     </p>
 
-    <ion-button expand="block" type="submit" [disabled]="cargando">
+    <ion-button expand="block" type="submit" [disabled]="cargando || !!turnoEnPorteria(id_porteria)">
       {{ cargando ? 'Registrando...' : 'Iniciar Turno' }}
     </ion-button>
   </form>
@@ -74,7 +88,7 @@
       [puedeRegistrar]="true"
       [esAdmin]="!esGuardia"
       (cambio)="alCambiarObservaciones()"
-      (cargado)="asistenciaLista = true"
+      (cargado)="alCargarAsistencia()"
     ></app-asistencia-turno>
   </div>
 
@@ -95,7 +109,9 @@
   </section>
 
   <!-- Formulario cierre turno -->
-  <form (ngSubmit)="cerrarTurno()" class="flex flex-col gap-3 w-full">
+  <form #cierre (ngSubmit)="cerrarTurno()" class="cierre-turno flex flex-col gap-3 w-full">
+    <h4 class="font-semibold">Terminar mi turno</h4>
+    <p class="text-xs text-gray-500">Escribe la observación de término y pulsa «Cerrar Turno». Con eso finaliza tu turno.</p>
     <p class="text-sm text-gray-700 text-center">
       Guardia a cargo: <strong>{{ turnoActivo.guardia?.nombre }}</strong>
       <ng-container *ngIf="turnoActivo.guardias_apoyo?.length">

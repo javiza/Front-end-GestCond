@@ -6,6 +6,7 @@ import {
   bookOutline,
   clipboardOutline,
   createOutline,
+  exitOutline,
   listOutline,
   locationOutline,
   logInOutline,
@@ -212,6 +213,15 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     this.avisoSinTurno = true;
   }
 
+  /** Pide a «Turno actual» que baje hasta el cierre del turno. */
+  irAlCierre = false;
+
+  /** Acceso directo al cierre: abre «Turno actual»; el turno se cierra recién al confirmar allí. */
+  terminarTurno() {
+    this.irAlCierre = true;
+    this.mostrarSeccion('registrarTurnos');
+  }
+
   cerrarAviso(irATurno = false) {
     this.avisoSinTurno = false;
     if (irATurno) this.seccionActiva = 'registrarTurnos';
@@ -228,7 +238,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
     private terreno: TerrenoService,
     private terminologia: TerminologiaService,
   ) {
-    addIconsMenu({ chevronDownOutline, addCircleOutline, albumsOutline, bookOutline, clipboardOutline, createOutline, listOutline, locationOutline, logInOutline, logOutOutline, menuOutline, notificationsOutline, personAddOutline, personCircleOutline, searchOutline, timeOutline, walkOutline });
+    addIconsMenu({ chevronDownOutline, addCircleOutline, albumsOutline, bookOutline, clipboardOutline, createOutline, exitOutline, listOutline, locationOutline, logInOutline, logOutOutline, menuOutline, notificationsOutline, personAddOutline, personCircleOutline, searchOutline, timeOutline, walkOutline });
     this.turno$ = this.turnoActual.estado$;
     // Se relee cuando cambia el estado del turno (al iniciar o cerrar cambia la portería vigente).
     this.miPorteria$ = this.turnoActual.estado$.pipe(
@@ -263,6 +273,7 @@ export class RegistrosGuardiaPage implements OnInit, OnDestroy {
       return;
     }
     this.seccionActiva = seccion;
+    if (seccion !== 'registrarTurnos') this.irAlCierre = false;
 
     setTimeout(() => {
 
